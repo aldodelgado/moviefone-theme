@@ -2,7 +2,7 @@
 
 This development fixture runs [Jellyfin 12.4](https://github.com/jellyfin/jellyfin/releases/tag/v12.4) and the Web client bundled in the [official image](https://hub.docker.com/r/jellyfin/jellyfin/tags?name=12.4). It binds the container to the local loopback interface on port 18096. Use a local Docker engine, Python 3.10+, FFmpeg 6+ with libx264 and ffprobe. The checkout must support hard links. No server address or existing credentials are accepted.
 
-Run from the repository root.
+Run from the repository root. Install the [browser test dependencies](../visual/README.md) before starting a server. If the bundled JavaScript splits the version string, the fixture uses Playwright Chromium to read the Web startup banner on loopback.
 
 ```sh
 python3 tests/fixture/test_lab.py
