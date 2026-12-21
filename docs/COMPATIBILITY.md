@@ -1,10 +1,10 @@
 # Compatibility
 
-Test target on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4, stock Dark. The [disposable-server rehearsal](https://github.com/aldodelgado/moviefone-theme/actions/runs/50773830942) confirmed Server 12.4.0, Web 12.4.0 and Chromium 151.0.7922.34 at both `/` and `/jellyfin`. The member's immediate reload made no new branding request. See [cache troubleshooting](TROUBLESHOOTING.md). Tests use synthetic media and isolated containers. No personal server was accessed.
+Test target on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4, stock Dark. The [disposable-server rehearsal](https://github.com/aldodelgado/moviefone-theme/actions/runs/50773830942) confirmed Server 12.4.0, Web 12.4.0 and Chromium 151.0.7922.34 at both `/` and `/jellyfin`. The member's immediate reload made no new branding request. See [cache troubleshooting](TROUBLESHOOTING.md). After accounting for the cache and control transitions, the [0.1.0 installation rehearsal](https://github.com/aldodelgado/moviefone-theme/actions/runs/50775125761) passed on both paths, including personal CSS, reinstallation, removal and administrative recovery. Full browser and visual acceptance remain separate checks. Tests use synthetic media and isolated containers. No personal server was accessed.
 
 | Theme | Server | Web | Layout | Browser and version | Viewports | Date | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.1.0 | 12.4.0 | 12.4.0 | Stock Dark, desktop | Chromium 151.0.7922.34 | 1440×900 | 2026-12-21 | Sign-in and administrator save exercised. End-to-end verification pending |
+| 0.1.0 | 12.4.0 | 12.4.0 | Stock Dark, desktop | Chromium 151.0.7922.34 | 1440×900 | 2026-12-21 | Both installation rehearsals passed. Visual acceptance pending |
 | 0.2.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 0.3.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 0.4.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
@@ -19,10 +19,10 @@ Test target on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4, stock
 | Modern mobile | 390×844, 844×390, 820×1180 | Chromium, Firefox, WebKit | Review pending |
 | Legacy desktop and mobile | 1440×900, 390×844 | Chromium, Firefox, WebKit | Review pending |
 | Legacy TV Web | 1920×1080 | Chromium, Firefox, WebKit | Review pending |
-| Admin dashboard | 1440×900 | Chromium | Source excludes custom CSS. Recovery untested |
+| Admin dashboard | 1440×900 | Chromium | 0.1.0 recovery passed on both paths. Later milestones pending |
 | Android TV, Swiftfin | Native UI | None | Unsupported CSS. Shared artwork depends on the client |
 
-Playwright 1.62.1 is pinned. Browser versions are unknown until launched. Record the real browser version, engine, base path, test date, system fonts, layout, server and client versions, image ID and hardware in each review. No physical device has been verified. No stable build or live deployment is represented here. 0.1 adds foundation only, 0.2 sign-in and Home, 0.3 library browsing, 0.4 details and player, 0.5 accessibility and responsive refinements. The candidate adds hardening. The automated matrix uses emulated viewports. Review actual zoom, slow hardware and displays separately.
+Playwright 1.62.1 is pinned. The visual reports record each engine version when it launches. Record the real browser version, engine, base path, test date, system fonts, layout, server and client versions, image ID and hardware in each review. No physical device has been verified. No stable build or live deployment is represented here. 0.1 adds foundation only, 0.2 sign-in and Home, 0.3 library browsing, 0.4 details and player, 0.5 accessibility and responsive refinements. The candidate adds hardening. The automated matrix uses emulated viewports. Review actual zoom, slow hardware and displays separately.
 
 ## Pre-upgrade checklist
 
