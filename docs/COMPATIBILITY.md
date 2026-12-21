@@ -1,24 +1,24 @@
 # Compatibility
 
-Target from static source review on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4 (manifest 12.4.0), stock Dark. An installed server version, active layout, branding and extensions cannot be inferred from the supplied design references. No live instance was accessed.
+Test target on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4, stock Dark. The [disposable-server rehearsal](https://github.com/aldodelgado/moviefone-theme/actions/runs/50773830942) confirmed Server 12.4.0, Web 12.4.0 and Chromium 151.0.7922.34 at both `/` and `/jellyfin`. The member's immediate reload made no new branding request. See [cache troubleshooting](TROUBLESHOOTING.md). Tests use synthetic media and isolated containers. No personal server was accessed.
 
 | Theme | Server | Web | Layout | Browser and version | Viewports | Date | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 0.1.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
+| 0.1.0 | 12.4.0 | 12.4.0 | Stock Dark, desktop | Chromium 151.0.7922.34 | 1440×900 | 2026-12-21 | Sign-in and administrator save exercised. End-to-end verification pending |
 | 0.2.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 0.3.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 0.4.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 0.5.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
-| 1.0.0-rc.1 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
+| 1.0.0-rc.1 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | See Actions reports | Matrix below | 2026-12-21 | Package build passed. Upgrade testing needs a published 0.5.x |
 
-## Matrix applied to every row
+## Required coverage for each version
 
 | Layout | Dimensions in CSS pixels | Intended engines | Status |
 | --- | --- | --- | --- |
-| Modern desktop | 1440×900, 720×450 reflow | Chromium, Firefox, WebKit | Untested |
-| Modern mobile | 390×844, 844×390, 820×1180 | Chromium, Firefox, WebKit | Untested |
-| Legacy desktop and mobile | 1440×900, 390×844 | Chromium, Firefox, WebKit | Untested |
-| Legacy TV Web | 1920×1080 | Chromium, Firefox, WebKit | Untested |
+| Modern desktop | 1440×900, 720×450 reflow | Chromium, Firefox, WebKit | Review pending |
+| Modern mobile | 390×844, 844×390, 820×1180 | Chromium, Firefox, WebKit | Review pending |
+| Legacy desktop and mobile | 1440×900, 390×844 | Chromium, Firefox, WebKit | Review pending |
+| Legacy TV Web | 1920×1080 | Chromium, Firefox, WebKit | Review pending |
 | Admin dashboard | 1440×900 | Chromium | Source excludes custom CSS. Recovery untested |
 | Android TV, Swiftfin | Native UI | None | Unsupported CSS. Shared artwork depends on the client |
 

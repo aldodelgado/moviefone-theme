@@ -65,6 +65,7 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - name: Install lab dependencies only
+        id: setup
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y ffmpeg
@@ -103,10 +104,14 @@ jobs:
           node tests/lifecycle/run.cjs artifacts "${prior[@]}"
           python3 tests/fixture/lab.py down
       - name: Verify the packaged CSS against reviewed snapshots
+        # Collect visual evidence even when an earlier release is unavailable.
+        # This does not change the outcome of a failed lifecycle check.
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         env:
           LAB_MOUNT: ${{ matrix.path }}
         run: |
           set -euo pipefail
+          python3 tests/fixture/lab.py down
           mount=()
           if [[ "$LAB_MOUNT" = subpath ]]; then mount+=(--subpath); fi
           python3 tests/fixture/lab.py up "${mount[@]}"

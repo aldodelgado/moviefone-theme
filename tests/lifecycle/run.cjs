@@ -63,9 +63,26 @@ async function main() {
     const adminSave = '#brandingPage button[type=submit]';
     const signIn = '#loginPage button[type=submit]';
     let admin, member;
+    // Web 12.4 persists branding queries for 60 seconds across page reloads.
+    // Advance only Date in the isolated browser. Keep normal timers, HTTP cache
+    // and IndexedDB active, and require the actual server to deliver the update.
+    const dates = new WeakMap();
+    async function reloadBranding(target) {
+        const time = Math.max(Date.now(), dates.get(target) || 0) + 65000;
+        dates.set(target, time);
+        await target.clock.setFixedTime(new Date(time));
+        const [response] = await Promise.all([
+            target.waitForResponse(r => /\/branding\/configuration$/i.test(new URL(r.url()).pathname)
+                && r.request().method() === 'GET' && r.ok()),
+            target.reload()
+        ]);
+        const config = await response.json();
+        const saved = await lab.getBrand();
+        check(config.CustomCss === saved.CustomCss, 'stale server CSS after cache expiry');
+    }
     async function dashboard() {
         await admin.goto(f.baseURL + '/web/#/dashboard/branding');
-        await admin.reload();
+        await reloadBranding(admin);
         await admin.locator(cssField).waitFor();
         await applied(admin, '');
         await expect(admin.locator(adminSave)).toBeEnabled();
@@ -116,9 +133,10 @@ async function main() {
             await p.context().close();
         }
     }
+    const home = () => member.locator('.card:visible, a[href*="topParentId="]:visible').first().waitFor();
     async function refresh(version) {
-        await member.reload();
-        await member.locator('.card:visible, a[href*="topParentId="]:visible').first().waitFor();
+        await reloadBranding(member);
+        await home();
         await applied(member, version);
     }
 
@@ -134,6 +152,13 @@ async function main() {
         step('clean copy-and-paste installation without optional assets');
         const originalMessage = lab.before.LoginDisclaimer || '';
         await change(pkg.css, originalMessage);
+        // Inspect the immediate warm reload as well. A new context must see the theme right away.
+        await member.reload();
+        await home();
+        const immediate = await member.evaluate(() =>
+            getComputedStyle(document.documentElement).getPropertyValue('--mf-version').trim().replace(/['"]/g, ''));
+        check(immediate === '' || immediate === pkg.version, 'unexpected warm-cache theme version');
+        console.log('Immediate warm reload', immediate ? 'updated' : 'pending branding refresh');
         await refresh(pkg.version);
         const themed = await signedOut(pkg.version);
         if (pkg.hasLogin) check(!isDeepStrictEqual(stock, themed), 'sign-in control did not change');

@@ -17,8 +17,11 @@ async function openLogin(page, f) {
   await page.goto(f.baseURL + '/web/', { waitUntil: 'domcontentloaded' });
   const manual = page.locator('#loginPage .btnManual:visible');
   const name = page.locator('#txtManualName:visible');
-  await name.or(manual).first().waitFor();
-  if (await manual.isVisible()) await manual.click();
+  // The manual button starts visible while Jellyfin still fetches public users.
+  // Wait for the controller to choose manual mode or render an actual profile.
+  const profile = page.locator('#divUsers .card:visible').first();
+  await name.or(profile).first().waitFor();
+  if (await profile.isVisible()) await manual.click();
   await name.waitFor();
   await page.locator('#txtManualPassword').waitFor();
 }
@@ -49,7 +52,23 @@ async function applied(page, version) {
       (key) => getComputedStyle(document.documentElement).getPropertyValue(key).trim().replace(/['"]/g, ''),
       name,
     );
-  await expect.poll(() => token('--mf-version'), { timeout: 10000 }).toBe(version || '');
+  try {
+    await expect.poll(() => token('--mf-version'), { timeout: 10000 }).toBe(version || '');
+  } catch (error) {
+    // Never print URLs, account names, response bodies or the contents of a style block.
+    const state = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      return {
+        markerInStyle: [...document.querySelectorAll('style')].some(el => el.textContent.includes('--mf-version')),
+        markerComputed: Boolean(root.getPropertyValue('--mf-version').trim()),
+        paletteComputed: Boolean(root.getPropertyValue('--mf-primary').trim()),
+        login: Boolean(document.querySelector('#txtManualName')?.getClientRects().length),
+        home: Boolean(document.querySelector('#indexPage')?.getClientRects().length)
+      };
+    });
+    console.error('CSS probe', { expectedInstalled: Boolean(version), ...state });
+    throw error;
+  }
   if (version) await expect.poll(async () => (await token('--mf-primary')).toLowerCase()).toBe('#ff2e97');
 }
 
