@@ -1,4 +1,4 @@
-/*! Moviefone 0.2.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
+/*! Moviefone 0.3.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
 /*
  * MIT License
  *
@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 
-:root { --mf-version: '0.2.0'; }
+:root { --mf-version: '0.3.0'; }
 
 /* 00-variables.css */
 /* Public theme palette. Use a trailing html:root block for overrides. */
@@ -244,3 +244,80 @@ html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left
   background-color: rgb(9 9 18 / 94%);
   background-image: linear-gradient(115deg, #1a12308f, #10102566);
 }
+
+/* 06-libraries.css */
+/* The grid and list engines retain their own item widths and row heights. */
+:is(#moviesPage, #tvshowsPage, #tvRecommendedPage, #boxsetsPage, #searchPage)
+:is(.vertical-list, .searchResults) .listItem {
+  color: var(--mf-text);
+  box-shadow: inset 0 -1px rgb(181 177 200 / 14%);
+}
+:is(#moviesPage, #tvshowsPage, #tvRecommendedPage, #boxsetsPage, #searchPage)
+.listItem:focus-within {
+  background-color: var(--mf-panel);
+  box-shadow: inset 0 0 0 2px var(--mf-secondary);
+}
+:is(#filter-popover, #sort-popover, #selectview-popover) .MuiPaper-root {
+  background-color: var(--mf-surface);
+  background-image: none;
+  color: var(--mf-text);
+  border-radius: var(--mf-radius-medium);
+  box-shadow: 0 1rem 3rem #02020980, inset 0 0 0 1px var(--mf-border);
+}
+:is(#filter-popover, #sort-popover, #selectview-popover) .MuiMenuItem-root.Mui-selected,
+html .alphaPickerButton-selected {
+  background-color: var(--mf-panel);
+  color: var(--mf-secondary);
+}
+#searchPage #searchTextInput {
+  color: var(--mf-text);
+  caret-color: var(--mf-secondary);
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-medium);
+}
+#searchPage .noItemsMessage,
+:is(#moviesPage, #tvshowsPage, #boxsetsPage) .noItemsMessage { color: var(--mf-text-muted); }
+
+/* 07-cards.css */
+/* Both React and the legacy builder place art under .cardScalable. */
+html .card .cardScalable .cardImageContainer {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: inset 0 0 0 1px rgb(245 243 255 / 15%);
+  transition: box-shadow var(--mf-motion) ease;
+}
+html :is(.portraitCard, .overflowPortraitCard) .cardScalable {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: -.16rem 0 #453952, 0 .27rem .65rem #0005;
+}
+html .card:is(:focus-visible, :focus-within, .selected) .cardScalable,
+html .card[aria-selected="true"] .cardScalable {
+  outline: var(--mf-focus);
+  outline-offset: 1px;
+  box-shadow: var(--mf-glow);
+}
+@media (hover: hover) and (pointer: fine) {
+  html .card:hover .cardScalable .cardImageContainer {
+    box-shadow: inset 0 0 0 2px var(--mf-secondary);
+  }
+}
+html .card .cardText-first {
+  color: var(--mf-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+html .card .cardText-secondary { color: var(--mf-text-muted); }
+html .card .playedIndicator,
+html .card .unplayedItemCount,
+html .card .countIndicator {
+  background-color: var(--mf-secondary);
+  color: var(--mf-ink);
+  box-shadow: 0 1px .32rem #0009;
+}
+html .card .unplayedItemCount { background-color: var(--mf-gold); }
+html .card .cardOverlayButton:focus-visible {
+  background-color: var(--mf-surface);
+  color: var(--mf-secondary);
+}
+html .card .itemProgressBarForeground,
+html .card .itemLinearProgress .MuiLinearProgress-bar { background-color: var(--mf-secondary); }
+html .starRatingContainer .starIcon { color: var(--mf-gold); }

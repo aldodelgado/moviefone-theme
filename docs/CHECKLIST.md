@@ -11,3 +11,4 @@ Every milestone here is local until CI, an annotated tag, release verification a
 | Live rollout | INSTALL.md | No live change authorized or made |
 | 0.1.0 Visual foundation | Brand kit, modules 00–03, setup guides and isolated lab | Local structure and package checks. Browser acceptance pending |
 | 0.2.0 Membership and aisles | Modules 04–05, login disclaimer, splash and primary image workflow | Local structure and package checks. Browser acceptance pending |
+| 0.3.0 Library and cassette sleeves | Modules 06–07 using both card builders without replacing native media artwork | Local structure and package checks. Browser acceptance pending |
