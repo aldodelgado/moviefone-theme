@@ -1,6 +1,6 @@
 html.layout-mobile #loginPage > .margin-auto-y {
   width: min(95%, 36rem);
-  padding-inline: 0;
+  padding-inline: clamp(.65rem, 3vw, 1.25rem);
 }
 @media (max-width: 48rem) {
   #loginPage > .margin-auto-y {

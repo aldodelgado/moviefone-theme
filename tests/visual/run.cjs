@@ -182,7 +182,20 @@ async function main() {
           };
           matrix.push(row);
           try {
-            await lab.setBrand({ ...lab.before, CustomCss: stock ? '' : css });
+            if (stock) await lab.restore();
+            if (!stock && !version.startsWith('0.1.')) {
+              const pkg = require('../lifecycle/lab.cjs').bundle(
+                path.dirname(process.env.MF_CSS || path.join(root, 'artifacts/moviefone.css')),
+              );
+              assert.equal(css, pkg.css);
+              await lab.installArt(pkg);
+            }
+            const greeting = 'Hello, and welcome to Moviefone!\n\nYour favorite movies are just a click away.\n\nNo late fees. No rewind required.';
+            await lab.setBrand({
+              ...lab.before,
+              CustomCss: stock ? '' : css,
+              LoginDisclaimer: stock || version.startsWith('0.1.') ? lab.before.LoginDisclaimer : greeting,
+            });
             await run(browser, f, target, stock, version, diag, row);
           } catch (e) {
             // Test URLs and errors may contain tokens. Report only safe identifiers.

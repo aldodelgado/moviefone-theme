@@ -23,3 +23,10 @@ html.layout-tv #loginPage > .margin-auto-y {
   background-color: var(--mf-background);
   box-shadow: none;
 }
+/* Stock TV allocates a square brand slot for the header. */
+html.layout-tv .skinHeader .pageTitleWithDefaultLogo {
+  background-image: var(--mf-icon);
+}
+html.layout-tv #homeTab .card:focus .cardImageContainer {
+  box-shadow: inset 0 0 0 .17em var(--mf-secondary);
+}

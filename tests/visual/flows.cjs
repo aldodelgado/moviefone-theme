@@ -148,6 +148,16 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   await page.locator('#txtManualName').focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('#txtManualPassword')).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const focused = page.locator('#txtManualPassword');
+  if (version) {
+    await expect(focused).toHaveCSS('border-color', 'rgb(0, 229, 255)');
+    await expect(page.locator('#loginPage button[type=submit]')).toHaveCSS('background-color', 'rgb(255, 46, 151)');
+    if (info.name === 'reflow' || layout === 'tv') {
+      await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement)
+        .getPropertyValue('--mf-motion').trim())).toBe('0ms');
+    }
+  }
   await shot('login');
   if (primary && !stock && !smoke) {
     setStep('auth-error-recovery');
@@ -160,6 +170,10 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   await applied(page, version);
   const movies = page.locator('.card[data-id="' + f.ids.movies + '"]:visible').first();
   await movies.waitFor();
+  if (version) {
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement)
+      .getPropertyValue('--jf-palette-primary-main').trim().toLowerCase())).toBe('#ff2e97');
+  }
   await shot('home');
   if (smoke) return;
   setStep('open-library');

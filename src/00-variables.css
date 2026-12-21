@@ -47,3 +47,14 @@ html:root {
   --jf-palette-AppBar-gradient: linear-gradient(105deg, #18112b, #101025 60%, #0c1927);
   --jf-card-borderRadius: var(--mf-radius-medium);
 }
+
+/* Keep Material hover/dark states consistent with high-contrast dark ink. */
+html:root {
+  --jf-palette-primary-dark: #ee308a;
+  --jf-palette-primary-light: #ff75b9;
+  --jf-palette-secondary-dark: #00bed5;
+  --jf-palette-secondary-light: #74f0ff;
+  --jf-palette-text-primaryChannel: 245 243 255;
+  --jf-palette-text-secondaryChannel: 181 177 200;
+  --jf-palette-starIcon-main: var(--mf-gold);
+}

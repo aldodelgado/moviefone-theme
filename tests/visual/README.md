@@ -7,6 +7,7 @@ npm install --ignore-scripts
 ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
 npm run test:harness
 ./scripts/build.sh
+./scripts/package.sh
 python3 tests/fixture/lab.py up
 trap 'python3 tests/fixture/lab.py down' EXIT
 npm run test:visual

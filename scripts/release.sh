@@ -15,6 +15,7 @@ fail() { printf '%s\n' "$*" >&2; exit 1; }
 [[ -s docs/releases/$version.md ]] || fail "Missing release notes"
 ./scripts/build.sh
 ./scripts/check.sh
+python3 scripts/acceptance.py
 ./scripts/package.sh
 ./scripts/release-verify.sh artifacts "$version" dist/moviefone.css
 [[ -z $(git status --porcelain) ]] || fail "Commit generated changes before releasing"

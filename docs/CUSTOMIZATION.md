@@ -32,3 +32,21 @@ For an optional licensed heading font place your own WOFF2 and its license in th
 }
 html:root { --mf-heading: "Local Display", var(--mf-font); }
 ```
+
+## Public interface proposed for 1.0
+
+The archive contains moviefone.css at root, assets/brand/{icon,wordmark,flat}.svg, assets/backgrounds/storefront.jpg and assets/libraries/{collections,movies,tv-shows,live-tv}.{png,svg}. Source checkout builds dist/moviefone.css. The public output names are moviefone.css, moviefone-theme-X.Y.Z.zip and SHA256SUMS. Copyable CSS embeds the decorative SVGs. Built-in uploads configure backgrounds separately.
+
+All names in the table use the --mf- prefix. The version string is read-only. Use the values in src/00-variables.css as defaults for your version.
+
+| Suffix | Value |
+| --- | --- |
+| background, surface, panel, text, text-muted, ink | CSS colors |
+| primary, secondary, accent, gold | CSS colors for action, focus, decoration and rating |
+| font, heading, mono | Complete family stacks |
+| radius-small, radius-medium, radius-large, space | Nonnegative lengths |
+| motion | Time, overridden under reduced motion and TV |
+| border, focus, glow | Border color, outline shorthand and box shadow |
+| stripe, wordmark, icon, storefront | CSS images or none. Storefront defaults to none so the uploaded splash can show |
+
+A future breaking change to these names, files or override behavior requires a major version after 1.0. Upstream --jf- variables, individual internal CSS selectors and image positions remain version-dependent. Keep the matching primary, secondary, text, paper and background RGB channels in sync with custom values. Do not override an accessibility preference when choosing a custom animation duration.

@@ -19,3 +19,5 @@ Use a clean checkout on macOS or Linux with a POSIX shell, base64, sed and ordin
 ```
 
 The first command creates `dist/moviefone.css`. The last two also need Python 3.10+ and Bash for validation and packaging. The ZIP contains `moviefone.css` at its root. Work from the source repository for development and see [contributing](CONTRIBUTING.md). MIT applies to original code. Original artwork uses CC BY 4.0. See [notices](THIRD_PARTY.md). This independent tribute is unaffiliated with the Moviefone service and the Jellyfin project.
+
+See [release gates](docs/RELEASING.md), [delivery checklist](docs/CHECKLIST.md) and [version-specific Web hooks](docs/SELECTORS.md). Only use builds whose recorded test coverage matches your intended deployment.

@@ -172,7 +172,7 @@ async function main() {
                     {contentType:'image/svg+xml', body:pkg.file('assets/brand/wordmark.svg')} :
                     {contentType:'image/jpeg', body:pkg.file('assets/backgrounds/storefront.jpg')});
             }));
-            check(served.size > 0, 'optional artwork was not requested');
+            check(served.size === 2, 'optional artwork was not requested');
             step('missing optional versioned artwork and restrictive image policy');
             const missing = f.baseURL + '/themes/' + pkg.version + '/missing/';
             await change(pkg.css + '\n' + options(missing), greeting.join('\n\n'));
@@ -181,7 +181,7 @@ async function main() {
                 hits.add(route.request().url());
                 return route.fulfill({status:404, body:''});
             }));
-            check(hits.size > 0 && isDeepStrictEqual(themed, fallback), 'missing artwork fallback failed');
+            check(hits.size === 2 && isDeepStrictEqual(themed, fallback), 'missing artwork fallback failed');
             await change(pkg.css, greeting.join('\n\n'));
             let policySeen = false;
             await signedOut(pkg.version, true, p => p.route('**/web/', async route => {

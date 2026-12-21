@@ -1,4 +1,4 @@
-/*! Moviefone 0.5.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
+/*! Moviefone 1.0.0-rc.1 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
 /*
  * MIT License
  *
@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 
-:root { --mf-version: '0.5.0'; }
+:root { --mf-version: '1.0.0-rc.1'; }
 
 /* 00-variables.css */
 /* Public theme palette. Use a trailing html:root block for overrides. */
@@ -74,6 +74,17 @@ html:root {
   --jf-palette-AppBar-transparentBg: rgb(9 9 18 / 92%);
   --jf-palette-AppBar-gradient: linear-gradient(105deg, #18112b, #101025 60%, #0c1927);
   --jf-card-borderRadius: var(--mf-radius-medium);
+}
+
+/* Keep Material hover/dark states consistent with high-contrast dark ink. */
+html:root {
+  --jf-palette-primary-dark: #ee308a;
+  --jf-palette-primary-light: #ff75b9;
+  --jf-palette-secondary-dark: #00bed5;
+  --jf-palette-secondary-light: #74f0ff;
+  --jf-palette-text-primaryChannel: 245 243 255;
+  --jf-palette-text-secondaryChannel: 181 177 200;
+  --jf-palette-starIcon-main: var(--mf-gold);
 }
 
 /* 01-typography.css */
@@ -165,7 +176,8 @@ html:root { --mf-storefront: none; }
 }
 #loginPage > .margin-auto-y {
   box-sizing: border-box;
-  max-inline-size: min(46rem, 94%);
+  width: min(94%, 45rem);
+  padding-inline: clamp(.8rem, 4vw, 3.5rem);
   margin-inline: auto;
   padding-block: clamp(.8rem, 3vh, 2rem);
   color: var(--mf-text);
@@ -216,6 +228,12 @@ html:root { --mf-storefront: none; }
 #loginPage .loginDisclaimer a,
 :is(#forgotPasswordPage, .forgotPasswordPinPage) .emby-button:not(.button-submit) {
   color: var(--mf-secondary);
+}
+/* Leave space for user lists and persistent errors on narrow screens. */
+#loginPage .loginDisclaimer p { margin-block: .4em; }
+#loginPage .manualLoginForm .button-submit:focus-visible {
+  outline: var(--mf-focus);
+  outline-offset: 3px;
 }
 
 /* 05-home.css */
@@ -439,7 +457,7 @@ html .dialog .emby-input,
 /* 12-mobile.css */
 html.layout-mobile #loginPage > .margin-auto-y {
   width: min(95%, 36rem);
-  padding-inline: 0;
+  padding-inline: clamp(.65rem, 3vw, 1.25rem);
 }
 @media (max-width: 48rem) {
   #loginPage > .margin-auto-y {
@@ -498,6 +516,13 @@ html.layout-tv #itemDetailPage .detailLogo { filter: none; }
 html.layout-tv #loginPage > .margin-auto-y {
   background-color: var(--mf-background);
   box-shadow: none;
+}
+/* Stock TV allocates a square brand slot for the header. */
+html.layout-tv .skinHeader .pageTitleWithDefaultLogo {
+  background-image: var(--mf-icon);
+}
+html.layout-tv #homeTab .card:focus .cardImageContainer {
+  box-shadow: inset 0 0 0 .17em var(--mf-secondary);
 }
 
 /* 14-accessibility.css */

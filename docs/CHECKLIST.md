@@ -14,3 +14,4 @@ Every milestone here is local until CI, an annotated tag, release verification a
 | 0.3.0 Library and cassette sleeves | Modules 06–07 using both card builders without replacing native media artwork | Local structure and package checks. Browser acceptance pending |
 | 0.4.0 Details, playback and guide | Modules 08–11 and a guard against targeting video, caption or timeline geometry | Local structure and package checks. Browser acceptance pending |
 | 0.5.0 Responsive Web and accessibility | Modules 12–14, TV focus and motion preferences | Local structure and package checks. Browser acceptance pending |
+| 1.0.0-rc.1 Acceptance candidate | Proposed public contract, release procedure, compatibility matrix and verified offline packaging | Local structure and package checks. Browser acceptance pending |

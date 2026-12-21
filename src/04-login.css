@@ -10,7 +10,8 @@ html:root { --mf-storefront: none; }
 }
 #loginPage > .margin-auto-y {
   box-sizing: border-box;
-  max-inline-size: min(46rem, 94%);
+  width: min(94%, 45rem);
+  padding-inline: clamp(.8rem, 4vw, 3.5rem);
   margin-inline: auto;
   padding-block: clamp(.8rem, 3vh, 2rem);
   color: var(--mf-text);
@@ -61,4 +62,10 @@ html:root { --mf-storefront: none; }
 #loginPage .loginDisclaimer a,
 :is(#forgotPasswordPage, .forgotPasswordPinPage) .emby-button:not(.button-submit) {
   color: var(--mf-secondary);
+}
+/* Leave space for user lists and persistent errors on narrow screens. */
+#loginPage .loginDisclaimer p { margin-block: .4em; }
+#loginPage .manualLoginForm .button-submit:focus-visible {
+  outline: var(--mf-focus);
+  outline-offset: 3px;
 }

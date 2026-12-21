@@ -21,3 +21,7 @@ Adds a readable synopsis gradient, metadata labels, Play action, playback contro
 ## 0.5.0 · 2026-12-21 · Responsive Web and accessibility
 
 Adds compact portrait and landscape presentation, touch sizing, distance focus in the Web TV layout, reduced motion and forced-color rules. Emulated tests require a running fixture. No physical device result is implied. No migration or breaking change.
+
+## 1.0.0-rc.1 · 2026-12-21 · Acceptance candidate
+
+Consolidates all 15 modules. Adds compact TV branding, stronger field focus, branded visual test inputs and stricter computed-color and artwork checks. The stable tag is withheld until all browser and lifecycle gates pass. No migration or breaking change.
