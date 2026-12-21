@@ -53,10 +53,23 @@ async function main() {
         return p;
     }
     async function fingerprint(target) {
+        // Compare resting buttons, after any hover/focus transitions and font loading.
+        await target.page().mouse.move(1, 1);
+        await target.waitFor({state: 'visible'});
         return target.evaluate(async element => {
             await document.fonts.ready;
-            const s = getComputedStyle(element);
-            return [s.color, s.backgroundColor, s.fontFamily, s.fontSize, s.borderRadius, s.borderColor];
+            const fields = ['color', 'backgroundColor', 'fontFamily', 'fontSize', 'borderRadius', 'borderColor'];
+            let previous, stable = 0;
+            for (let attempt = 0; attempt < 30; attempt++) {
+                await new Promise(resolve => setTimeout(resolve, 100));
+                const s = getComputedStyle(element);
+                const sample = fields.map(key => s[key]);
+                const moving = element.getAnimations().some(a => a.playState === 'running');
+                stable = !moving && previous && sample.every((v, i) => v === previous[i]) ? stable + 1 : 0;
+                if (stable >= 3) return sample;
+                previous = sample;
+            }
+            throw new Error('Button styles did not settle');
         });
     }
     const cssField = '#brandingPage textarea[name=CustomCss]';
@@ -128,6 +141,7 @@ async function main() {
             if (branded) {
                 for (const line of greeting) await expect(p.locator('#loginPage .loginDisclaimer')).toContainText(line);
             }
+            await p.locator('#txtManualName').focus();
             return await fingerprint(p.locator(signIn));
         } finally {
             await p.context().close();
