@@ -419,7 +419,8 @@ def live_tv(api, cid):
     if not populated():
         api.call("ScheduledTasks/Running/" + task["Id"], {})
     channel = wait_for("loopback guide", populated)
-    if "14701" not in docker("top", cid, "-eo", "args"):
+    # Docker needs the PID column to filter the host process list by container.
+    if "udp://127.0.0.1:14701" not in docker("top", cid, "-eo", "pid,args"):
         raise RuntimeError("Live transmitter failed")
     return channel
 
