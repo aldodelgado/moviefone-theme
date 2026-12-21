@@ -9,7 +9,21 @@ Test target on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4, stock
 | 0.3.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 0.4.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 0.5.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
-| 1.0.0-rc.1 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | See Actions reports | Matrix below | 2026-12-21 | Package build passed. Upgrade testing needs a published 0.5.x |
+| 1.0.0-rc.1 | 12.4.0 | 12.4.0 | Dark, Modern + Legacy | Chromium 151.0.7922.34, Firefox 153.0, WebKit 26.5 | Matrix below | 2026-12-21 | Package build passed. Browser checks failed. Upgrade testing needs a published 0.5.x |
+
+## First browser comparison
+
+The [candidate run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50780735622) failed on both mounts. Its root report covered 48 cases across eight profiles, three engines and two appearances. The [four preview images](BRAND.md#moviefone-in-jellyfin-web) come directly from the WebKit tablet case. None count as an approved baseline.
+
+| Observation at commit 1b0239c | Stock Dark | Moviefone |
+| --- | --- | --- |
+| Desktop, desktop legacy and reflow stopped at a Home clipping check | 9 | 9 |
+| Other Chromium profiles reached movie details and reported browser errors | 5 | 5 |
+| Remaining Firefox and WebKit cases lacked reviewed baselines | 10 | 10 |
+
+All 16 Chromium cases recorded a blocked script and console error, including those stopped on Home. The first report did not identify the script. Matching counts alone cannot rule out theme regressions. The next run measures the page after transitions settle, reports document and sign-in button geometry separately and distinguishes the [stock Cast script](https://github.com/jellyfin/jellyfin-web/blob/v12.4/src/plugins/chromecastPlayer/castSenderApi.js#L12-L22) from unknown requests. The browser still blocks external connections and fails the run for these findings.
+
+Playback, full keyboard navigation, guide alignment and signed-in settings remain unverified for the candidate. The [0.1.0 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50780646024) passed both installation checks and failed visual verification. No milestone qualifies for publication yet.
 
 ## Required coverage for each version
 

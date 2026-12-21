@@ -1,5 +1,19 @@
 # Friday night. Be kind, rewind.
 
+## Moviefone in Jellyfin Web
+
+These are actual 1.0.0-rc.1 screens from [the disposable test server](https://github.com/aldodelgado/moviefone-theme/actions/runs/50780735622). WebKit 26.5 rendered Jellyfin Web 12.4.0 in the mobile layout at 820 × 1180. The sign-in screen includes the optional splash and welcome text. The plain gradient covers are synthetic test posters. Jellyfin displays your own artwork in those slots.
+
+| Sign in | Home |
+| --- | --- |
+| [![Sign-in form with the handset wordmark and cyan password focus](previews/login.png)](previews/login.png) | [![Home with library cards and a cyan progress bar](previews/home.png)](previews/home.png) |
+| **Movies** | **Movie details** |
+| [![Movie grid with the synthetic library, toolbar and alphabet picker](previews/movies.png)](previews/movies.png) | [![Night Shift with play, audio and subtitle controls](previews/movie.png)](previews/movie.png) |
+
+Open any image at full size. These previews document the current appearance. [Browser acceptance](COMPATIBILITY.md) is still open, and the screenshots are separate from approved regression baselines.
+
+## Concept art
+
 Classic contributes numbered departments and cassette spines. Neon Nights supplies the Miami rental shop and its cyan/pink lighting. Premiere keeps gold selective and puts artwork first. The three concept pairs below are design studies with fictional media, not captures or promises of new Jellyfin features. The final single theme leaves all real labels and navigation in Jellyfin's hands.
 
 | Direction | Login | Home |

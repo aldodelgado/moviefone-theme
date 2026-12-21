@@ -89,7 +89,9 @@ async function run(browser, f, info, stock, current, diag, row) {
     await context.route('**/*', (route) => {
       const url = new URL(route.request().url());
       if (url.origin === origin || ['data:', 'blob:'].includes(url.protocol)) return route.continue();
-      diag.issues.push('external-' + route.request().resourceType());
+      // Identify the stock Cast loader without recording any arbitrary network locations.
+      const cast = url.href === 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js';
+      diag.issues.push('external-' + route.request().resourceType() + (cast ? '-cast-sender' : ''));
       return route.abort('blockedbyclient');
     });
     const page = await context.newPage();
@@ -103,8 +105,6 @@ async function run(browser, f, info, stock, current, diag, row) {
     );
     const shot = async (name, masks = []) => {
       progress(name);
-      const auditCount = await audit(page);
-      row.solidPairs += auditCount;
       const failed = await capture(
         page,
         path.join(output, env),
@@ -115,6 +115,14 @@ async function run(browser, f, info, stock, current, diag, row) {
       );
       row.views.push(name);
       if (failed) row.regressions.push(failed);
+      const { count, failures } = await audit(page);
+      row.solidPairs += count;
+      // Preserve every failure, but let subsequent views produce evidence too.
+      for (const [kind, detail] of Object.entries(failures)) {
+        diag.issues.push(name + '-' + kind);
+        row.audits.push({ name, kind, detail });
+        console.error('Visual audit', name, kind, JSON.stringify(detail));
+      }
     };
     await browse({
       page,
@@ -200,6 +208,7 @@ async function main() {
             stock,
             status: 'running',
             views: [],
+            audits: [],
             regressions: [],
             solidPairs: 0,
           };
@@ -226,6 +235,7 @@ async function main() {
             // Test URLs and errors may contain tokens. Report only safe identifiers.
             row.status = 'failed';
             row.stoppedAt = phase;
+            row.testLine = e.stack?.match(/visual[\\/](flows|helpers|review)\.cjs:\d+/)?.[0];
             row.reason = [
               'clipping',
               'contrast',
@@ -241,7 +251,8 @@ async function main() {
             errors.push([engine, target.name, stock ? 'dark' : 'theme', phase, row.reason].join('/'));
           } finally {
             saveMatrix();
-            console.log('Visual result', engine, target.name, stock ? 'dark' : 'theme', row.status, row.reason || '');
+            console.log('Visual result', engine, target.name, stock ? 'dark' : 'theme',
+              row.status, row.reason || '', row.testLine || '', (row.issues || []).join(','));
           }
         }
       }

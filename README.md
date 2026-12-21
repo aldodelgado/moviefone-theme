@@ -2,9 +2,13 @@
 
 **Friday night. Be kind, rewind.** A 1990s video rental theme for Jellyfin Web. A single copyable stylesheet preserves the stock routes, player and language strings. No plugin, injected script, third-party CDN or webroot patch.
 
-![Neon Nights home concept, a design study](docs/concepts/neon-nights-home.jpg)
+**Development preview · 1.0.0-rc.1**. Use [the full stylesheet](dist/moviefone.css) on a disposable server. See [current test results](docs/COMPATIBILITY.md) before testing. The [main branch](https://github.com/aldodelgado/moviefone-theme/tree/main) advances one milestone at a time. The admin dashboard and native apps such as Swiftfin and Android TV are outside the CSS scope.
 
-**Development preview.** This illustration is a design concept. The [development branch](https://github.com/aldodelgado/moviefone-theme/tree/development) contains the full theme, including sign-in, library, playback and accessibility styles. The [main branch](https://github.com/aldodelgado/moviefone-theme/tree/main) advances one milestone at a time. Follow the [automated checks](https://github.com/aldodelgado/moviefone-theme/actions/workflows/verify.yml) and read [compatibility](docs/COMPATIBILITY.md) before testing. The admin dashboard and native apps such as Swiftfin and Android TV are outside the CSS scope.
+| Sign in | Movies | Details |
+| --- | --- | --- |
+| ![Sign-in screen with optional greeting](docs/previews/login.png) | ![Movies grid with test art](docs/previews/movies.png) | ![Night Shift movie details](docs/previews/movie.png) |
+
+[View all four Jellyfin Web screenshots](docs/BRAND.md#moviefone-in-jellyfin-web). Captured in WebKit with synthetic media on the isolated server.
 
 Start with [installation and rollback](docs/INSTALL.md). Explore [design studies](docs/BRAND.md), [customization](docs/CUSTOMIZATION.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [changes](CHANGELOG.md). View [source](https://github.com/aldodelgado/moviefone-theme) and [published versions when available](https://github.com/aldodelgado/moviefone-theme/releases).
 
