@@ -1,4 +1,4 @@
-/*! Moviefone 0.4.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
+/*! Moviefone 0.5.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
 /*
  * MIT License
  *
@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 
-:root { --mf-version: '0.4.0'; }
+:root { --mf-version: '0.5.0'; }
 
 /* 00-variables.css */
 /* Public theme palette. Use a trailing html:root block for overrides. */
@@ -434,4 +434,100 @@ html .dialog .emby-input,
   background-color: var(--mf-background);
   border-color: #766c87;
   color: var(--mf-text);
+}
+
+/* 12-mobile.css */
+html.layout-mobile #loginPage > .margin-auto-y {
+  width: min(95%, 36rem);
+  padding-inline: 0;
+}
+@media (max-width: 48rem) {
+  #loginPage > .margin-auto-y {
+    padding-block: var(--mf-space);
+    border-radius: var(--mf-radius-medium);
+  }
+  #loginPage > .margin-auto-y::before {
+    inline-size: min(70%, 15rem);
+    filter: none;
+  }
+  #itemDetailPage .detailSectionContent .overview {
+    padding: var(--mf-space);
+    line-height: 1.48;
+  }
+  #itemDetailPage .itemMiscInfo .mediaInfoText { padding-inline: .18em; }
+  #homeTab .verticalSection .sectionTitle {
+    padding-inline-start: var(--mf-space);
+    letter-spacing: normal;
+  }
+}
+@media (orientation: landscape) and (max-height: 32rem) {
+  #loginPage > .margin-auto-y { padding-block: .35rem; }
+  #loginPage > .margin-auto-y::before {
+    inline-size: 11rem;
+    margin-block: .2rem;
+  }
+}
+@media (pointer: coarse) {
+  #loginPage :is(.btnQuick, .btnForgotPassword, .btnManual, .button-submit),
+  #displayPreferencesPage .button-submit { min-block-size: 44px; }
+  html .card .cardScalable .cardImageContainer { transition: none; }
+}
+
+/* 13-tv.css */
+/* Jellyfin Web's TV layout. No scaling or focus-order changes. */
+html.layout-tv {
+  --mf-focus: .19em solid var(--mf-secondary);
+  --mf-motion: 0ms;
+  --mf-glow: none;
+}
+html.layout-tv .card:focus .cardScalable,
+html.layout-tv .card:focus-within .cardScalable {
+  outline: var(--mf-focus);
+  outline-offset: .08em;
+  box-shadow: 0 0 0 .36em var(--mf-ink);
+}
+html.layout-tv .emby-button:focus,
+html.layout-tv .navMenuOption:focus {
+  background: var(--mf-secondary);
+  color: var(--mf-ink);
+  outline: 2px solid var(--mf-ink);
+  outline-offset: 1px;
+}
+html.layout-tv #loginPage > .margin-auto-y::before,
+html.layout-tv #itemDetailPage .detailLogo { filter: none; }
+html.layout-tv #loginPage > .margin-auto-y {
+  background-color: var(--mf-background);
+  box-shadow: none;
+}
+
+/* 14-accessibility.css */
+/* Freeze only presentation. Preserve native scroll and dialog lifecycles. */
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  html:root { --mf-motion: 0ms; --mf-glow: none; }
+  html .card.show-animation .cardBox,
+  html .card.show-animation:focus > .cardBox,
+  html .card.show-animation:hover > .cardBox {
+    transition: none;
+    transform: none;
+  }
+  html #loginPage > .margin-auto-y::before,
+  html #itemDetailPage .detailLogo { filter: none; }
+}
+@media (prefers-contrast: more) {
+  html:root { --mf-border: #b5b1c8; --mf-text-muted: var(--mf-text); }
+  #loginPage > .margin-auto-y,
+  #itemDetailPage .detailSectionContent .overview,
+  #videoOsdPage .videoOsdBottom .osdControls {
+    background: var(--mf-background);
+  }
+}
+@media (forced-colors: active) {
+  html:root { --mf-focus: 3px solid Highlight; --mf-glow: none; }
+  html :is(button, a, input, select, textarea, [tabindex]):focus-visible,
+  html .card:focus-within .cardScalable,
+  html .tvguide .programCell:focus {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  #loginPage > .margin-auto-y { border-color: CanvasText; }
 }

@@ -17,3 +17,7 @@ Adds restrained edge lighting to portrait posters and supports the list and grid
 ## 0.4.0 · 2026-12-21 · Details, playback and guide
 
 Adds a readable synopsis gradient, metadata labels, Play action, playback controls, guide emphasis, preferences, dialogs and notifications. Title artwork, cue rendering and schedule geometry stay with Jellyfin. No migration or breaking change.
+
+## 0.5.0 · 2026-12-21 · Responsive Web and accessibility
+
+Adds compact portrait and landscape presentation, touch sizing, distance focus in the Web TV layout, reduced motion and forced-color rules. Emulated tests require a running fixture. No physical device result is implied. No migration or breaking change.

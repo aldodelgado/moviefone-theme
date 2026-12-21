@@ -1,0 +1,30 @@
+/* Freeze only presentation. Preserve native scroll and dialog lifecycles. */
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  html:root { --mf-motion: 0ms; --mf-glow: none; }
+  html .card.show-animation .cardBox,
+  html .card.show-animation:focus > .cardBox,
+  html .card.show-animation:hover > .cardBox {
+    transition: none;
+    transform: none;
+  }
+  html #loginPage > .margin-auto-y::before,
+  html #itemDetailPage .detailLogo { filter: none; }
+}
+@media (prefers-contrast: more) {
+  html:root { --mf-border: #b5b1c8; --mf-text-muted: var(--mf-text); }
+  #loginPage > .margin-auto-y,
+  #itemDetailPage .detailSectionContent .overview,
+  #videoOsdPage .videoOsdBottom .osdControls {
+    background: var(--mf-background);
+  }
+}
+@media (forced-colors: active) {
+  html:root { --mf-focus: 3px solid Highlight; --mf-glow: none; }
+  html :is(button, a, input, select, textarea, [tabindex]):focus-visible,
+  html .card:focus-within .cardScalable,
+  html .tvguide .programCell:focus {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  #loginPage > .margin-auto-y { border-color: CanvasText; }
+}
