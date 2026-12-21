@@ -1,4 +1,4 @@
-/*! Moviefone 0.1.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
+/*! Moviefone 0.2.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
 /*
  * MIT License
  *
@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 
-:root { --mf-version: '0.1.0'; }
+:root { --mf-version: '0.2.0'; }
 
 /* 00-variables.css */
 /* Public theme palette. Use a trailing html:root block for overrides. */
@@ -150,4 +150,97 @@ html .skinHeader .pageTitleWithDefaultLogo {
 /* Modern keeps the real server name alongside a decorative icon. */
 html .MuiToolbar-root.padded-left a.MuiButton-root .MuiButton-startIcon img[aria-hidden="true"] {
   content: var(--mf-icon);
+}
+
+/* 04-login.css */
+/* The native splash remains behind this transparent scrim. Optional self-hosting
+   overrides only the bottom image layer. Avoid painting over the backdrop. */
+html:root { --mf-storefront: none; }
+#loginPage {
+  background-image:
+    linear-gradient(180deg, rgb(9 9 18 / 16%), rgb(9 9 18 / 52%)),
+    var(--mf-storefront);
+  background-size: cover;
+  background-position: center;
+}
+#loginPage > .margin-auto-y {
+  box-sizing: border-box;
+  max-inline-size: min(46rem, 94%);
+  margin-inline: auto;
+  padding-block: clamp(.8rem, 3vh, 2rem);
+  color: var(--mf-text);
+  background-color: rgb(9 9 18 / 94%);
+  background-image: var(--mf-stripe);
+  background-size: 100% .18rem;
+  background-repeat: no-repeat;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-large);
+  box-shadow: 0 1rem 4rem #04040bb3;
+}
+#loginPage > .margin-auto-y::before {
+  content: "";
+  display: block;
+  inline-size: min(70%, 20rem);
+  margin: var(--mf-space) auto;
+  aspect-ratio: 6.64;
+  background: var(--mf-wordmark) center / contain no-repeat;
+  filter: drop-shadow(0 0 .45rem rgb(255 46 151 / 22%));
+  pointer-events: none;
+}
+#loginPage .manualLoginForm .emby-input {
+  background: var(--mf-surface);
+  border-color: #766c87;
+  min-block-size: 2.8em;
+}
+#loginPage .manualLoginForm .emby-input:focus {
+  border-color: var(--mf-secondary);
+  box-shadow: var(--mf-glow);
+}
+#loginPage .manualLoginForm .button-submit:not(:disabled) {
+  background: var(--mf-primary);
+  color: var(--mf-ink);
+  letter-spacing: .025em;
+  min-block-size: 2.8em;
+}
+#loginPage :is(.btnQuick, .btnManual, .btnForgotPassword) {
+  color: var(--mf-secondary);
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-medium);
+}
+#loginPage .loginDisclaimer {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: var(--mf-text-muted);
+  text-align: center;
+}
+#loginPage .loginDisclaimer a,
+:is(#forgotPasswordPage, .forgotPasswordPinPage) .emby-button:not(.button-submit) {
+  color: var(--mf-secondary);
+}
+
+/* 05-home.css */
+/* Section order is user-defined. Aisle labels belong to the uploaded artwork. */
+#homeTab .verticalSection .sectionTitle {
+  padding-inline-start: calc(1.5 * var(--mf-space));
+  border-inline-start: .17em solid var(--mf-primary);
+}
+#homeTab .card[data-collectiontype] .cardImageContainer {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+#homeTab .card[data-collectiontype]:focus-within .cardImageContainer {
+  box-shadow: inset 0 0 0 3px var(--mf-secondary);
+}
+#homeTab .card .itemProgressBar {
+  background-color: rgb(9 9 18 / 88%);
+}
+#homeTab .card .itemProgressBarForeground,
+#homeTab .itemLinearProgress .MuiLinearProgress-bar {
+  background-color: var(--mf-secondary);
+  background-image: repeating-linear-gradient(115deg, transparent 0 .65rem, #10102540 .65rem .8rem);
+}
+html:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader),
+html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left) {
+  background-color: rgb(9 9 18 / 94%);
+  background-image: linear-gradient(115deg, #1a12308f, #10102566);
 }

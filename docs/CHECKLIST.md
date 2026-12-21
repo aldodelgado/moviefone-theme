@@ -10,3 +10,4 @@ Every milestone here is local until CI, an annotated tag, release verification a
 | Test and release process | tests/, scripts/release*.sh, GitHub workflow | Offline units and lint. Docker and CI pending |
 | Live rollout | INSTALL.md | No live change authorized or made |
 | 0.1.0 Visual foundation | Brand kit, modules 00–03, setup guides and isolated lab | Local structure and package checks. Browser acceptance pending |
+| 0.2.0 Membership and aisles | Modules 04–05, login disclaimer, splash and primary image workflow | Local structure and package checks. Browser acceptance pending |

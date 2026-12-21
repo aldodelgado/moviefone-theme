@@ -5,3 +5,4 @@ Target from static source review on 2026-12-21 is Jellyfin Server v12.4 and Jell
 | Theme | Server | Web | Layout | Browser and version | Viewports | Date | Result |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 0.1.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
+| 0.2.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |

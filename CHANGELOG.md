@@ -5,3 +5,7 @@ Theme versions follow Semantic Versioning independently from Jellyfin. Dates bel
 ## 0.1.0 · 2026-12-21 · Visual foundation
 
 Introduces the wordmark and department art, a Dark palette, text styles, focus rings and navigation. Includes offline build and release tooling. No migration or breaking change.
+
+## 0.2.0 · 2026-12-21 · Membership and aisles
+
+Adds signed-out membership styling, an illuminated handset wordmark, cyan field focus, a pink submit button, department framing, a translucent header and striped resume bars. For the storefront use the supplied splash upload and optional greeting. No migration or breaking change.
