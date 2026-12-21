@@ -120,7 +120,7 @@ async function modernControls(page, shot, setStep, ids) {
   }
 }
 
-async function playback(page, shot) {
+async function playback(page, shot, setStep) {
   await page.locator('#itemDetailPage .btnPlay:visible').first().click();
   const video = page.locator('video:visible').first();
   const resume = page
@@ -151,15 +151,20 @@ async function playback(page, shot) {
     ['Audio', /Spanish|Español|spa\b/i],
     ['Subtitles', /English|eng\b/i],
   ]) {
+    setStep('playback-' + name.toLowerCase());
     await button(name);
     const option = page.locator('.actionSheetMenuItem:visible').filter({ hasText: language }).first();
     await option.click();
     await option.waitFor({ state: 'hidden' });
     await button(name);
     await option.locator('.check:visible').waitFor();
-    await page.keyboard.press('Escape');
+    // Desktop action sheets use buttons. Confirm the checked track with
+    // Enter instead of relying on the TV layout's Escape-to-Back shortcut.
+    await option.press('Enter');
     await option.waitFor({ state: 'hidden' });
+    await expect(page.locator('.actionSheetMenuItem:visible')).toHaveCount(0);
   }
+  setStep('playback-cues');
   if (await video.evaluate((v) => v.paused)) await button('Pause');
   await expect.poll(active, { timeout: 30000 }).toBeTruthy();
   await expect
@@ -174,10 +179,12 @@ async function playback(page, shot) {
       { timeout: 15000 },
     )
     .toBeTruthy();
+  setStep('playback-fullscreen');
   await button('Fullscreen');
   await page.waitForFunction(() => !!document.fullscreenElement);
   await button('Fullscreen');
   await page.waitForFunction(() => !document.fullscreenElement);
+  setStep('playback-return');
   await page.goBack();
   await page.locator('#itemDetailPage .btnPlay:visible').first().waitFor();
 }
@@ -315,7 +322,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   if (!stock) {
     await route('details?id=' + f.ids.movie, '#itemDetailPage .btnPlay:visible');
     setStep('playback');
-    await playback(page, shot);
+    await playback(page, shot, setStep);
   }
   const fixed = new Date();
   fixed.setUTCMinutes(12, 0, 0);

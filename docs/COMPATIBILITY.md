@@ -20,6 +20,8 @@ In the [first rc.2 run](https://github.com/aldodelgado/moviefone-theme/actions/r
 
 The root report recorded desktop overflow in stock Dark and none in the rc.2 views it reached. The first shelf test lost track of the controls when Next became disabled. The revised test keeps the same pair of buttons and checks the return position to within one pixel. Missing visual references and intermittent WebKit timeouts still require review. See the [latest results](https://github.com/aldodelgado/moviefone-theme/actions/workflows/verify.yml).
 
+In the [second rc.2 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50788342023), all three engines on both mounts passed the themed desktop shelf round trip, filter and sort changes, list and grid switching, pause and seek. The player showed the selected audio track, then the test timed out waiting for Escape to dismiss the menu. The next test confirms the selected button with Enter and checks that the menu closes. Captions, fullscreen and guide alignment still need verification.
+
 ## First browser comparison
 
 The [candidate run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50780735622) failed on both mounts. Its root report covered 48 cases across eight profiles, three engines and two appearances. The [four preview images](BRAND.md#moviefone-in-jellyfin-web) come directly from the WebKit tablet case. None count as an approved baseline.
@@ -32,7 +34,7 @@ The [candidate run](https://github.com/aldodelgado/moviefone-theme/actions/runs/
 
 All 16 Chromium cases recorded a blocked script and console error, including those stopped on Home. The first report did not identify the script. Matching counts alone cannot rule out theme regressions. The next run measures the page after transitions settle, reports document and sign-in button geometry separately and distinguishes the [stock Cast script](https://github.com/jellyfin/jellyfin-web/blob/v12.4/src/plugins/chromecastPlayer/castSenderApi.js#L12-L22) from unknown requests. The browser still blocks external connections and fails the run for these findings.
 
-Playback, full keyboard navigation, guide alignment and signed-in settings remain unverified for the candidate. The [0.1.0 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50780646024) passed both installation checks and failed visual verification. No milestone qualifies for publication yet.
+That first candidate run did not verify playback, full keyboard navigation, guide alignment or signed-in settings. The [0.1.0 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50780646024) passed both installation checks and failed visual verification. No milestone qualifies for publication yet.
 
 ## Required coverage for each version
 
