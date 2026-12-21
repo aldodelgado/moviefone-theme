@@ -13,3 +13,7 @@ Adds signed-out membership styling, an illuminated handset wordmark, cyan field 
 ## 0.3.0 · 2026-12-21 · Library and cassette sleeves
 
 Adds restrained edge lighting to portrait posters and supports the list and grid presentations, collection views, search, filters, sorting, visible selection, watched and count chips and star ratings. No migration or breaking change.
+
+## 0.4.0 · 2026-12-21 · Details, playback and guide
+
+Adds a readable synopsis gradient, metadata labels, Play action, playback controls, guide emphasis, preferences, dialogs and notifications. Title artwork, cue rendering and schedule geometry stay with Jellyfin. No migration or breaking change.

@@ -1,4 +1,4 @@
-/*! Moviefone 0.3.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
+/*! Moviefone 0.4.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
 /*
  * MIT License
  *
@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 
-:root { --mf-version: '0.3.0'; }
+:root { --mf-version: '0.4.0'; }
 
 /* 00-variables.css */
 /* Public theme palette. Use a trailing html:root block for overrides. */
@@ -321,3 +321,117 @@ html .card .cardOverlayButton:focus-visible {
 html .card .itemProgressBarForeground,
 html .card .itemLinearProgress .MuiLinearProgress-bar { background-color: var(--mf-secondary); }
 html .starRatingContainer .starIcon { color: var(--mf-gold); }
+
+/* 08-details.css */
+/* Shared movie, series, season and episode detail controller.
+   Preserve original backdrop and title images and native action order. */
+#itemDetailPage .detailRibbon {
+  background-color: rgb(9 9 18 / 90%);
+  background-image: linear-gradient(100deg, #1a123080, #09091280 78%);
+}
+#itemDetailPage .detailLogo { filter: drop-shadow(0 .2rem .45rem #000a); }
+#itemDetailPage .detailSectionContent .overview {
+  line-height: 1.58;
+  color: var(--mf-text);
+  background-image: linear-gradient(100deg, #090912e6, #090912c9);
+  border-radius: var(--mf-radius-small);
+  padding: calc(1.5 * var(--mf-space));
+  overflow-wrap: anywhere;
+}
+#itemDetailPage .itemMiscInfo .mediaInfoText {
+  color: var(--mf-text);
+  font-family: var(--mf-mono);
+  font-size: .92em;
+  background-color: var(--mf-panel);
+  border-radius: .22em;
+  padding: .12em .35em;
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+#itemDetailPage .detailTrackSelect {
+  background-color: var(--mf-surface);
+  color: var(--mf-text);
+  border-radius: var(--mf-radius-small);
+}
+#itemDetailPage .mainDetailButtons .btnPlay:not(:disabled) {
+  background-color: var(--mf-primary);
+  color: var(--mf-ink);
+  border-radius: var(--mf-radius-medium);
+  font-weight: 750;
+}
+#itemDetailPage .mainDetailButtons .btnPlay:focus-visible {
+  background-color: var(--mf-secondary);
+  box-shadow: var(--mf-glow);
+}
+
+/* 09-player.css */
+/* No decoration on the media plane. Keep pointer, subtitle, seek and menu layers native. */
+#videoOsdPage .videoOsdBottom .osdControls {
+  color: var(--mf-text);
+  background: linear-gradient(180deg, #090912b8, #090912ed);
+  border-radius: var(--mf-radius-medium);
+}
+#videoOsdPage .osdControls .paper-icon-button-light:not(:disabled),
+html .osdHeader .paper-icon-button-light:not(:disabled) {
+  color: var(--mf-text);
+  text-shadow: 0 1px 3px #000;
+}
+#videoOsdPage .osdControls :is(.btnPause, .btnAudio, .btnSubtitles, .btnFullscreen):focus-visible {
+  background-color: var(--mf-surface);
+  outline: var(--mf-focus);
+}
+#videoOsdPage .mdl-slider-background-lower:not(.mdl-slider-background-lower-clear),
+#videoOsdPage .sliderMarker.watched { background-color: var(--mf-secondary); }
+#videoOsdPage .osdPositionText { font-variant-numeric: tabular-nums; }
+
+/* 10-live-tv.css */
+/* Only color and shadows here. The schedule computes its own time geometry. */
+html .tvguide .guide-headerTimeslots,
+html .tvguide .guide-channelHeaderCell {
+  background-color: var(--mf-surface);
+  color: var(--mf-text);
+}
+html .tvguide .programCell {
+  color: var(--mf-text);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+html .tvguide .programCell-active {
+  color: var(--mf-text);
+  background-color: var(--mf-panel);
+  box-shadow: inset .22rem 0 var(--mf-primary);
+}
+html .tvguide .programCell:is(:focus, :focus-within, .focused) {
+  color: var(--mf-secondary);
+  background-color: var(--mf-surface);
+  box-shadow: inset 0 0 0 3px var(--mf-secondary);
+}
+
+/* 11-dialogs.css */
+html .dialog,
+html .MuiDialog-root .MuiDialog-paper,
+html .paperList,
+#displayPreferencesPage .MuiPaper-root {
+  color: var(--mf-text);
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-medium);
+}
+html .formDialogHeader,
+html .formDialogFooter,
+html .actionSheetContent { background-color: var(--mf-surface); }
+html .toast,
+html .MuiSnackbarContent-root {
+  color: var(--mf-text);
+  background-color: var(--mf-panel);
+  box-shadow: inset 0 -2px var(--mf-secondary), 0 .6rem 1.9rem #0008;
+}
+html .dialog .actionSheetMenuItem:focus-visible,
+#displayPreferencesPage .listItem:focus-within {
+  background-color: var(--mf-panel);
+  color: var(--mf-secondary);
+}
+html .dialog .emby-input,
+#displayPreferencesPage .emby-select,
+#displayPreferencesPage .emby-textarea {
+  background-color: var(--mf-background);
+  border-color: #766c87;
+  color: var(--mf-text);
+}
