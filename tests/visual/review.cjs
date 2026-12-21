@@ -84,11 +84,24 @@ function ratio(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
+function findings({ width, scrollWidth, buttons, pairs }) {
+  const failures = {};
+  if (scrollWidth > width + 1 || buttons.length) {
+    failures.clipping = { width, scrollWidth, buttons };
+  }
+  const low = pairs.filter(({ fg, bg, aa }) => ratio(fg, bg) < aa);
+  if (low.length) failures.contrast = low.slice(0, 3);
+  return { count: pairs.length, failures };
+}
+
 async function audit(page) {
-  const result = await page.evaluate(() => {
+  // Measure the real DOM after screenshot-only masking and styles have been removed.
+  const result = await page.evaluate(async () => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const width = document.documentElement.clientWidth;
     const pairs = [];
-    let overflow = document.documentElement.scrollWidth > width + 1;
+    const buttons = [];
+    const scrollWidth = document.documentElement.scrollWidth;
     const color = (s) => /^rgb\(\d+, \d+, \d+\)$/.test(s) && s.match(/\d+/g).map(Number);
     for (const el of document.querySelectorAll(
       'label, button, h1, h2, .cardText, .inputLabel, .listItemBodyText, .sectionTitle, .MuiTypography-root',
@@ -98,7 +111,9 @@ async function audit(page) {
         continue;
       const s = getComputedStyle(el);
       if (s.visibility !== 'visible' || !el.textContent.trim() || el.disabled) continue;
-      if (el.matches('#loginPage button:enabled') && (r.left < -1 || r.right > width + 1)) overflow = true;
+      if (el.matches('#loginPage button:enabled') && (r.left < -1 || r.right > width + 1)) {
+        buttons.push([Math.floor(r.left), Math.ceil(r.right)]);
+      }
       if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
       const fg = color(s.color);
       const size = parseFloat(s.fontSize);
@@ -112,11 +127,9 @@ async function audit(page) {
         break;
       }
     }
-    return { overflow, pairs };
+    return { width, scrollWidth, buttons, pairs };
   });
-  if (result.overflow) throw new Error('clipping');
-  if (result.pairs.some(({ fg, bg, aa }) => ratio(fg, bg) < aa)) throw new Error('contrast');
-  return result.pairs.length;
+  return findings(result);
 }
 
-module.exports = { capture, audit, compare, ratio, waitForAssets };
+module.exports = { capture, audit, compare, ratio, waitForAssets, findings };

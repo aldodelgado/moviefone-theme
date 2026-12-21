@@ -14,7 +14,7 @@ async function recover(page, f, shot) {
   await shot('notification');
   await page.locator('#loginPage .btnForgotPassword').click();
   await page.locator('#forgotPasswordPage #txtName').fill(f.user.username);
-  await shot('recovery');
+  await shot('recovery', ['#forgotPasswordPage #txtName']);
   const response = page.waitForResponse((r) => /\/Users\/ForgotPassword$/i.test(new URL(r.url()).pathname));
   await page.locator('#forgotPasswordPage #btnSubmit').click();
   assert.ok((await response).ok(), 'Recovery request failed');
@@ -160,6 +160,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   await applied(page, version);
   const movies = page.locator('.card[data-id="' + f.ids.movies + '"]:visible').first();
   await movies.waitFor();
+  await page.locator('#loginPage').waitFor({ state: 'hidden' });
   await shot('home');
   if (smoke) return;
   setStep('open-library');

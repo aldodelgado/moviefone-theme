@@ -3,7 +3,19 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { PNG } = require('pngjs');
 const { checkFixture } = require('./helpers.cjs');
-const { compare, ratio, waitForAssets } = require('./review.cjs');
+const { compare, ratio, waitForAssets, findings } = require('./review.cjs');
+
+test('audit keeps the one-pixel tolerance and reports clipping alongside low contrast', () => {
+  const sample = { width: 720, scrollWidth: 721, buttons: [], pairs: [] };
+  assert.deepEqual(findings(sample), { count: 0, failures: {} });
+  assert.equal(findings({ ...sample, scrollWidth: 722 }).failures.clipping.scrollWidth, 722);
+  const buttons = [[-2, 200]];
+  const pairs = [{ fg: [255, 255, 255], bg: [192, 192, 192], aa: 4.5 }];
+  const result = findings({ ...sample, buttons, pairs });
+  assert.equal(result.count, 1);
+  assert.deepEqual(result.failures.clipping.buttons, buttons);
+  assert.deepEqual(result.failures.contrast, pairs);
+});
 
 test('an unresolved image or font fails the view before the whole job times out', async () => {
   await waitForAssets({ evaluate: async () => undefined });

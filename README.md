@@ -8,6 +8,8 @@
 
 Start with [installation and rollback](docs/INSTALL.md). Explore [design studies](docs/BRAND.md), [customization](docs/CUSTOMIZATION.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [changes](CHANGELOG.md). View [source](https://github.com/aldodelgado/moviefone-theme) and [published versions when available](https://github.com/aldodelgado/moviefone-theme/releases).
 
+For a closer look, see [the current theme in Jellyfin Web](https://github.com/aldodelgado/moviefone-theme/blob/development/docs/BRAND.md) and [the development stylesheet](https://github.com/aldodelgado/moviefone-theme/blob/development/dist/moviefone.css). This branch contains the 0.1.0 foundation. All versions are still in testing.
+
 ## Build from source
 
 Use a clean checkout on macOS or Linux with a POSIX shell, base64, sed and ordinary system utilities. No network is needed for the CSS build.
