@@ -3,7 +3,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { PNG } = require('pngjs');
 const { checkFixture } = require('./helpers.cjs');
-const { compare, ratio } = require('./review.cjs');
+const { compare, ratio, waitForAssets } = require('./review.cjs');
+
+test('an unresolved image or font fails the view before the whole job times out', async () => {
+  await waitForAssets({ evaluate: async () => undefined });
+  await assert.rejects(waitForAssets({ evaluate: () => new Promise(() => {}) }, 10), /assets timed out/);
+});
 
 test('guard refuses remote, redirected and malformed fixture roots', () => {
   const admin = { username: 'Clerk', password: 'example', token: 'example' };
