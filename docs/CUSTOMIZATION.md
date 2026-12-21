@@ -47,6 +47,6 @@ All names in the table use the --mf- prefix. The version string is read-only. Us
 | radius-small, radius-medium, radius-large, space | Nonnegative lengths |
 | motion | Time, overridden under reduced motion and TV |
 | border, focus, glow | Border color, outline shorthand and box shadow |
-| stripe, wordmark, icon, storefront | CSS images or none. Storefront defaults to none so the uploaded splash can show |
+| stripe, aisle-mark, wordmark, icon, storefront | CSS images or none. The aisle mark is the group of three slashes beside Home headings. Storefront defaults to none so the uploaded splash can show |
 
 A future breaking change to these names, files or override behavior requires a major version after 1.0. Upstream --jf- variables, individual internal CSS selectors and image positions remain version-dependent. Keep the matching primary, secondary, text, paper and background RGB channels in sync with custom values. Do not override an accessibility preference when choosing a custom animation duration.

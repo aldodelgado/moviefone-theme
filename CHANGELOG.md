@@ -25,3 +25,7 @@ Adds compact portrait and landscape presentation, touch sizing, distance focus i
 ## 1.0.0-rc.1 · 2026-12-21 · Acceptance candidate
 
 Consolidates all 15 modules. Adds compact TV branding, stronger field focus, branded visual test inputs and stricter computed-color and artwork checks. The stable tag is withheld until all browser and lifecycle gates pass. No migration or breaking change.
+
+## 1.0.0-rc.2 · 2026-12-21 · Aisle navigation
+
+Restores Jellyfin's own shelf margins, marks each section with three slanted stripes and gives shelf arrows clearer focus and hover states. Contains wide desktop carousels at the frame. Shortens the sign-in form and wraps secondary actions to fit smaller screens. Adds asset readiness tests and verifies filter results and restoration. No new runtime dependencies, artwork upload or settings migration.

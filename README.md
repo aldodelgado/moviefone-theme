@@ -2,7 +2,9 @@
 
 **Friday night. Be kind, rewind.** A 1990s video rental theme for Jellyfin Web. A single copyable stylesheet preserves the stock routes, player and language strings. No plugin, injected script, third-party CDN or webroot patch.
 
-**Development preview · 1.0.0-rc.1**. Use [the full stylesheet](dist/moviefone.css) on a disposable server. See [current test results](docs/COMPATIBILITY.md) before testing. The [main branch](https://github.com/aldodelgado/moviefone-theme/tree/main) advances one milestone at a time. The admin dashboard and native apps such as Swiftfin and Android TV are outside the CSS scope.
+**[Development preview · 1.0.0-rc.2](docs/releases/1.0.0-rc.2.md)** improves sign-in, shelf alignment, desktop scrolling and navigation. Try [the full stylesheet](dist/moviefone.css) on a disposable server. See [current test results](docs/COMPATIBILITY.md) before testing. The [main branch](https://github.com/aldodelgado/moviefone-theme/tree/main) advances one milestone at a time. The admin dashboard and native apps such as Swiftfin and Android TV are outside the CSS scope.
+
+The following images show the previous rc.1 build in Jellyfin Web.
 
 | Sign in | Movies | Details |
 | --- | --- | --- |

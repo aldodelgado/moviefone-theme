@@ -10,6 +10,13 @@ Test target on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4, stock
 | 0.4.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 0.5.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 1.0.0-rc.1 | 12.4.0 | 12.4.0 | Dark, Modern + Legacy | Chromium 151.0.7922.34, Firefox 153.0, WebKit 26.5 | Matrix below | 2026-12-21 | Package build passed. Browser checks failed. Upgrade testing needs a published 0.5.x |
+| 1.0.0-rc.2 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | Browser matrix below | Emulated | 2026-12-21 | Candidate. [See verification runs](https://github.com/aldodelgado/moviefone-theme/actions/workflows/verify.yml) |
+
+## Candidate checks
+
+The [later rc.1 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50783040872) identified the Chromium request as Jellyfin's own Cast sender. It remained blocked in both variants. Desktop carousel tracks extended the document past the visible frame and WebKit sometimes timed out on assets. The rc.2 tests keep both the document-width limit and the network block. Review each variant separately.
+
+Development builds can rehearse upgrades and rollbacks with the pinned 0.5.0 source snapshot. That rehearsal does not qualify a release. The upgrade check still requires a verified 0.5.x download.
 
 ## First browser comparison
 

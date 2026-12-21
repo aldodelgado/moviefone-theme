@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const vm = require('node:vm');
 const { PNG } = require('pngjs');
 const { checkFixture } = require('./helpers.cjs');
 const { compare, ratio, waitForAssets, findings } = require('./review.cjs');
@@ -20,6 +21,63 @@ test('audit keeps the one-pixel tolerance and reports clipping alongside low con
 test('an unresolved image or font fails the view before the whole job times out', async () => {
   await waitForAssets({ evaluate: async () => undefined });
   await assert.rejects(waitForAssets({ evaluate: () => new Promise(() => {}) }, 10), /assets timed out/);
+});
+
+// Exercise the exact browser callback with an isolated document and controlled frames.
+function assetPage(images, nextFrame = () => {}, fonts = []) {
+  let frame = 0;
+  const context = {
+    document: { images, fonts },
+    innerWidth: 720,
+    innerHeight: 450,
+    getComputedStyle: () => ({ visibility: 'visible' }),
+    requestAnimationFrame(callback) {
+      assert.ok(++frame <= 12, 'asset scan failed to settle');
+      nextFrame(frame);
+      callback();
+    },
+  };
+  return { evaluate: fn => vm.runInNewContext('(' + fn.toString() + ')()', context) };
+}
+
+function poster(left = 0) {
+  return {
+    currentSrc: 'poster.jpg',
+    complete: true,
+    naturalWidth: 100,
+    getBoundingClientRect: () => ({ left, right: left + 100, top: 0, bottom: 150, width: 100, height: 150 }),
+    decode: async () => {},
+  };
+}
+
+test('waits for partially visible posters and skips deferred images beyond both shelf edges', async () => {
+  let decodes = 0;
+  const visible = { ...poster(719), complete: false, decode: async () => { decodes++; } };
+  const offscreen = left => ({ ...poster(left), decode: () => assert.fail('offscreen decode') });
+  await waitForAssets(assetPage([offscreen(-100), visible, offscreen(720)], frame => {
+    if (frame === 4) visible.complete = true;
+  }));
+  assert.equal(decodes, 1);
+});
+
+test('resolves a recycled poster even when its old decode never settles', async () => {
+  const sources = [];
+  const img = poster();
+  img.decode = async () => {
+    sources.push(img.currentSrc);
+    if (img.currentSrc === 'poster.jpg') await new Promise(() => {});
+  };
+  await waitForAssets(assetPage([img], frame => {
+    if (frame === 2) img.currentSrc = 'replacement.jpg';
+  }));
+  assert.deepEqual(sources, ['poster.jpg', 'replacement.jpg']);
+});
+
+test('visible broken images, decode failures and failed fonts block capture', async () => {
+  await assert.rejects(waitForAssets(assetPage([{ ...poster(), naturalWidth: 0 }])), /visible image failed/);
+  const corrupt = { ...poster(), decode: async () => { throw new Error('decode'); } };
+  await assert.rejects(waitForAssets(assetPage([corrupt])), /visible image failed/);
+  await assert.rejects(waitForAssets(assetPage([], undefined, [{ status: 'error' }])), /font load failed/);
 });
 
 test('guard refuses remote, redirected and malformed fixture roots', () => {

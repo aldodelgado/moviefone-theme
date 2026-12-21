@@ -25,7 +25,29 @@ async function recover(page, f, shot) {
   // Do not screenshot a recovery PIN or the path of a reset file.
 }
 
-async function modernControls(page, shot) {
+async function homeShelf(page) {
+  // Use Jellyfin's actual controls. Shrinking scrollWidth by hiding cards
+  // would pass the document-width test but fail this navigation check.
+  const controls = page.locator('#homeTab .emby-scrollbuttons')
+    .filter({ has: page.locator('button[data-direction="right"]:enabled:visible') }).first();
+  const next = controls.locator('button[data-direction="right"]');
+  const back = controls.locator('button[data-direction="left"]');
+  await next.waitFor();
+  const position = () => controls.evaluate(el => {
+    const frame = el.nextElementSibling;
+    const track = frame.querySelector('.scrollSlider');
+    return Math.round(track.getBoundingClientRect().left - frame.getBoundingClientRect().left);
+  });
+  const initial = await position();
+  await next.click();
+  await expect.poll(position).toBeLessThan(initial - 20);
+  await expect(back).toBeEnabled();
+  await back.click();
+  await expect.poll(async () => Math.abs(await position() - initial)).toBeLessThanOrEqual(1);
+  await expect(back).toBeDisabled();
+}
+
+async function modernControls(page, shot, setStep, ids) {
   const open = async (title) => {
     const button = page.locator('button[title="' + title + '"]:visible').first();
     await button.focus();
@@ -35,37 +57,55 @@ async function modernControls(page, shot) {
       await expect(button).toBeFocused();
     };
   };
+  setStep('filter-unplayed');
   const closeFilter = await open('Filter');
   await page.locator('#filtersStatus-header').click();
-  const filter = page.locator('#filter-popover input[value=IsUnplayed]');
-  await filter.check();
+  const filters = page.locator('#filter-popover');
+  const filter = filters.getByRole('checkbox', { name: 'Unplayed', exact: true });
+  const label = filters.getByText('Unplayed', { exact: true });
+  const watched = page.locator('#moviesPage .card[data-id="' + ids.watched + '"]');
+  const unplayed = page.locator('#moviesPage .card[data-id="' + ids.movie + '"]');
+  // Web 12.4 cancels the native checkbox change and updates it via React.
+  // Use the visible label and wait for the controlled input and results to agree.
+  await expect(filter).not.toBeChecked();
+  await label.click();
+  await expect(watched).toHaveCount(0);
+  await expect(unplayed).toBeVisible();
   await expect(filter).toBeChecked();
   await shot('filter-dialog');
-  await filter.uncheck();
+  setStep('restore-filter');
+  await label.click();
+  await expect(watched).toBeVisible();
+  await expect(filter).not.toBeChecked();
   await closeFilter();
+  setStep('sort');
   const closeSort = await open('Sort');
-  const options = page.locator('#sort-popover [role=menuitem]');
-  const original = options.filter({ has: page.locator('svg') }).first();
-  const label = (await original.innerText()).trim();
-  const pick = options.filter({ hasNot: page.locator('svg') }).first();
-  const replacement = (await pick.innerText()).trim();
-  await pick.click();
-  await page.locator('#sort-popover').getByText(replacement, { exact: true }).waitFor();
-  await expect.poll(() => original.innerText()).toContain(replacement);
-  await page.locator('#sort-popover').getByText(label, { exact: true }).click();
+  const sort = page.locator('#sort-popover');
+  const selected = sort.getByRole('menuitem').filter({ has: page.locator('svg') });
+  const original = (await selected.innerText()).trim();
+  // The first unselected option after Name is Random in Web 12.4.
+  const replacement = original === 'Runtime' ? 'Name' : 'Runtime';
+  await sort.getByRole('menuitem', { name: replacement, exact: true }).click();
+  await expect(selected).toHaveText(replacement);
+  await sort.getByRole('menuitem', { name: original, exact: true }).click();
+  await expect(selected).toHaveText(original);
   await closeSort();
-  for (const [mode, item] of [
-    ['List View', '.listItem'],
-    ['Grid View', '.card'],
+  for (const [mode, item, name] of [
+    ['List View', '.vertical-list .listItem', 'list'],
+    ['Grid View', '.vertical-wrap .card', 'grid'],
   ]) {
+    setStep('switch-' + name);
     const closeView = await open('View settings');
-    await page.locator('#selectview-popover').getByText(mode, { exact: true }).click();
+    const option = page.locator('#selectview-popover [role=menuitem]').filter({ hasText: mode });
+    await option.getByText(mode, { exact: true }).click();
+    // The Grid row always has a settings icon. Only its leading icon denotes selection.
+    await expect(option.locator('.MuiListItemIcon-root svg')).toBeVisible();
     await closeView();
     await page
       .locator('#moviesPage ' + item + ':visible')
       .first()
       .waitFor();
-    await shot(mode === 'List View' ? 'list' : 'grid');
+    await shot(name);
   }
 }
 
@@ -177,6 +217,10 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   }
   await shot('home');
   if (smoke) return;
+  if (primary) {
+    setStep('home-shelf-forward-back');
+    await homeShelf(page);
+  }
   setStep('open-library');
   if (layout === 'tv') {
     await movies.focus();
@@ -219,7 +263,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
     const longTitle = page.getByText(/^An Exceptionally Long Title/).first();
     await longTitle.scrollIntoViewIfNeeded();
     await expect(longTitle).toBeInViewport();
-    await modernControls(page, shot);
+    await modernControls(page, shot, setStep, f.ids);
   }
   const detail = async (id, kind, title) => {
     await route('details?id=' + id, '#itemDetailPage:not(.hide) .mainDetailButtons');

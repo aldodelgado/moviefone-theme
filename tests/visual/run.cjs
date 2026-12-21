@@ -243,6 +243,8 @@ async function main() {
               'visual-regression',
               'unstable frame',
               'assets timed out',
+              'visible image failed',
+              'font load failed',
             ].includes(e.message)
               ? e.message
               : e.name === 'TimeoutError'

@@ -1,4 +1,4 @@
-/*! Moviefone 1.0.0-rc.1 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
+/*! Moviefone 1.0.0-rc.2 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
 /*
  * MIT License
  *
@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 
-:root { --mf-version: '1.0.0-rc.1'; }
+:root { --mf-version: '1.0.0-rc.2'; }
 
 /* 00-variables.css */
 /* Public theme palette. Use a trailing html:root block for overrides. */
@@ -50,6 +50,7 @@ html:root {
   --mf-heading: "Avenir Next Condensed", "Arial Narrow", var(--mf-font);
   --mf-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --mf-stripe: linear-gradient(100deg, var(--mf-secondary) 53%, var(--mf-gold) 53% 73%, var(--mf-primary) 73%);
+  --mf-aisle-mark: linear-gradient(90deg, var(--mf-secondary) 25%, transparent 25% 37.5%, var(--mf-gold) 37.5% 62.5%, transparent 62.5% 75%, var(--mf-primary) 75%);
   --mf-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJvbGU9ImltZyI+PHRpdGxlPk1vdmllZm9uZTwvdGl0bGU+CjxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgcng9IjI0IiBmaWxsPSIjMTAxMDI1IiBzdHJva2U9IiMwMGU1ZmYiIHN0cm9rZS13aWR0aD0iMyIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkgOSkiPjxwYXRoIGQ9Ik0yMiAxMVExMiAxMiA5IDI0UTEwIDM4IDI5IDU2UTQ3IDcyIDYxIDcyUTcxIDcwIDczIDYwTDYwIDQ3UTU2IDQ0IDUzIDQ3TDQ2IDUzUTMxIDQ1IDI2IDM0TDMyIDI3UTM1IDIzIDMyIDIwWiIgZmlsbD0iIzAwZTVmZiIvPjxwYXRoIGQ9Ik00NCA5UTY4IDEwIDc0IDM1TTQ0IDIxUTU4IDIxIDYyIDM1IiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmMmU5NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgo8L3N2Zz4=");
   --mf-wordmark: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgNjY0IDEwMCIgd2lkdGg9IjY2NCIgaGVpZ2h0PSIxMDAiIHJvbGU9ImltZyI+PHRpdGxlPk1vdmllZm9uZTwvdGl0bGU+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQgNykiPjxwYXRoIGQ9Ik0yMiAxMVExMiAxMiA5IDI0UTEwIDM4IDI5IDU2UTQ3IDcyIDYxIDcyUTcxIDcwIDczIDYwTDYwIDQ3UTU2IDQ0IDUzIDQ3TDQ2IDUzUTMxIDQ1IDI2IDM0TDMyIDI3UTM1IDIzIDMyIDIwWiIgZmlsbD0iIzAwZTVmZiIvPjxwYXRoIGQ9Ik00NCA5UTY4IDEwIDc0IDM1TTQ0IDIxUTU4IDIxIDYyIDM1IiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmMmU5NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDkgMTIpIHNrZXdYKC0xMCkiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggaWQ9ImxldHRlci0wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwKSIgZmlsbD0iI2Y1ZjNmZiIgZD0iTTAgNjZWMEgxN0wzMyAyOCA0OSAwSDY1VjY2SDQ4VjMwTDMzIDU0IDE3IDMwVjY2WiIvPgo8cGF0aCBpZD0ibGV0dGVyLTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcyKSIgZmlsbD0iI2Y1ZjNmZiIgZD0iTTE0IDBINDRRNTggMCA1OCAxNFY1MlE1OCA2NiA0NCA2NkgxNFEwIDY2IDAgNTJWMTRRMCAwIDE0IDBaTTE4IDE2VjUwSDQwVjE2WiIvPgo8cGF0aCBpZD0ibGV0dGVyLTIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzNykiIGZpbGw9IiNmNWYzZmYiIGQ9Ik0wIDBIMTlMMzEgNDUgNDQgMEg2M0w0MSA2NkgyMVoiLz4KPHBhdGggaWQ9ImxldHRlci0zIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDcpIiBmaWxsPSIjZjVmM2ZmIiBkPSJNMCAwSDE4VjY2SDBaIi8+CjxwYXRoIGlkPSJsZXR0ZXItNCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjMyKSIgZmlsbD0iI2Y1ZjNmZiIgZD0iTTAgMEg1M1YxNUgxOFYyNUg0OFY0MEgxOFY1MUg1M1Y2NkgwWiIvPgo8cGF0aCBpZD0ibGV0dGVyLTUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI5MikiIGZpbGw9IiNmZjJlOTciIGQ9Ik0wIDBINTNWMTZIMThWMjdINDdWNDNIMThWNjZIMFoiLz4KPHBhdGggaWQ9ImxldHRlci02IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTIpIiBmaWxsPSIjZmYyZTk3IiBkPSJNMTQgMEg0NFE1OCAwIDU4IDE0VjUyUTU4IDY2IDQ0IDY2SDE0UTAgNjYgMCA1MlYxNFEwIDAgMTQgMFpNMTggMTZWNTBINDBWMTZaIi8+CjxwYXRoIGlkPSJsZXR0ZXItNyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDE3KSIgZmlsbD0iI2ZmMmU5NyIgZD0iTTAgNjZWMEgxN0w0MSAzNVYwSDU4VjY2SDQxTDE3IDMxVjY2WiIvPgo8cGF0aCBpZD0ibGV0dGVyLTgiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4MikiIGZpbGw9IiNmZjJlOTciIGQ9Ik0wIDBINTNWMTVIMThWMjVINDhWNDBIMThWNTFINTNWNjZIMFoiLz4KPHBhdGggZmlsbD0iIzAwZTVmZiIgZD0iTTAgNzNIMjgyVjc3SDBaIi8+CjxwYXRoIGZpbGw9IiNmZmQxNjYiIGQ9Ik0yODkgNzNIMzc3Vjc3SDI4OVoiLz4KPHBhdGggZmlsbD0iI2ZmMmU5NyIgZD0iTTM4NCA3M0g1NDJWNzdIMzg0WiIvPjwvZz4KPC9zdmc+");
 }
@@ -137,8 +138,11 @@ html .emby-button.button-submit:focus-visible {
 /* 03-navigation.css */
 /* Do not change header position, dimensions, drawer toggles or content offsets. */
 html .skinHeader:not(.osdHeader):not(.semiTransparent),
-html .MuiAppBar-root:has(.MuiToolbar-root.padded-left) {
-  background-image: var(--jf-palette-AppBar-gradient);
+html .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
+  background-image: var(--mf-stripe), var(--jf-palette-AppBar-gradient);
+  background-repeat: no-repeat;
+  background-position: center bottom, center;
+  background-size: 100% 2px, cover;
   box-shadow: inset 0 -1px var(--mf-border);
 }
 html .mainDrawer,
@@ -162,6 +166,19 @@ html .skinHeader .pageTitleWithDefaultLogo {
 html .MuiToolbar-root.padded-left a.MuiButton-root .MuiButton-startIcon img[aria-hidden="true"] {
   content: var(--mf-icon);
 }
+html .MuiToolbar-root.padded-left :is(a, button):focus-visible,
+html .mainDrawer .navMenuOption:focus-visible {
+  outline: var(--mf-focus);
+  outline-offset: -3px;
+  border-radius: var(--mf-radius-small);
+}
+@media (hover: hover) and (pointer: fine) {
+  html .MuiToolbar-root.padded-left a.MuiButton-root:hover,
+  html .mainDrawer .navMenuOption:hover {
+    color: var(--mf-secondary);
+    background-color: var(--mf-panel);
+  }
+}
 
 /* 04-login.css */
 /* The native splash remains behind this transparent scrim. Optional self-hosting
@@ -182,12 +199,12 @@ html:root { --mf-storefront: none; }
   padding-block: clamp(.8rem, 3vh, 2rem);
   color: var(--mf-text);
   background-color: rgb(9 9 18 / 94%);
-  background-image: var(--mf-stripe);
-  background-size: 100% .18rem;
+  background-image: var(--mf-stripe), radial-gradient(ellipse at top, rgb(77 52 136 / 24%), transparent 65%);
+  background-size: 100% .2rem, 100% 16rem;
   background-repeat: no-repeat;
   border: 1px solid var(--mf-border);
   border-radius: var(--mf-radius-large);
-  box-shadow: 0 1rem 4rem #04040bb3;
+  box-shadow: 0 1rem 4rem #04040bb3, inset 0 1px rgb(245 243 255 / 12%);
 }
 #loginPage > .margin-auto-y::before {
   content: "";
@@ -235,16 +252,62 @@ html:root { --mf-storefront: none; }
   outline: var(--mf-focus);
   outline-offset: 3px;
 }
+/* Keep every native sign-in action in DOM order. Longer labels and phones wrap. */
+#loginPage .readOnlyContent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space);
+}
+#loginPage .readOnlyContent > .emby-button {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+#loginPage .loginDisclaimerContainer {
+  flex: 1 0 100%;
+  margin-block-start: var(--mf-space);
+}
+#loginPage .loginDisclaimerContainer:has(.loginDisclaimer:empty) { margin-block-start: 0; }
+#loginPage .manualLoginForm :is(.inputContainer, .checkboxContainer) {
+  margin-block-end: clamp(.8rem, 2.2vh, 1.5rem);
+}
+#loginPage .manualLoginForm h1 { margin-block: .35em .55em; }
+@media (max-height: 50rem) {
+  #loginPage > .margin-auto-y { padding-block-start: var(--mf-space); }
+  #loginPage > .margin-auto-y::before { inline-size: min(68%, 17rem); }
+  #loginPage .manualLoginForm :is(.inputContainer, .checkboxContainer) { margin-block-end: .75rem; }
+}
+@media (hover: hover) and (pointer: fine) {
+  #loginPage .readOnlyContent > .emby-button:not(:disabled):hover {
+    background: var(--mf-panel);
+    box-shadow: inset 0 0 0 1px var(--mf-secondary);
+  }
+}
 
 /* 05-home.css */
 /* Section order is user-defined. Aisle labels belong to the uploaded artwork. */
-#homeTab .verticalSection .sectionTitle {
-  padding-inline-start: calc(1.5 * var(--mf-space));
-  border-inline-start: .17em solid var(--mf-primary);
+/* Leave padding to Jellyfin. Some headings inherit the gutter from their parent. */
+#homeTab .verticalSection .sectionTitle::before {
+  content: "";
+  display: inline-block;
+  inline-size: .9em;
+  block-size: .68em;
+  margin-inline: .1em .48em;
+  transform: skewX(-16deg);
+  background-image: var(--mf-aisle-mark);
+  pointer-events: none;
 }
 #homeTab .card[data-collectiontype] .cardImageContainer {
   border-radius: var(--mf-radius-medium);
-  box-shadow: inset 0 0 0 1px var(--mf-border);
+  box-shadow: inset 0 0 0 1px var(--mf-border), 0 .25rem .65rem #0006;
+}
+#homeTab .card[data-collectiontype] .cardText-first {
+  color: var(--mf-text);
+  letter-spacing: .025em;
 }
 #homeTab .card[data-collectiontype]:focus-within .cardImageContainer {
   box-shadow: inset 0 0 0 3px var(--mf-secondary);
@@ -257,10 +320,22 @@ html:root { --mf-storefront: none; }
   background-color: var(--mf-secondary);
   background-image: repeating-linear-gradient(115deg, transparent 0 .65rem, #10102540 .65rem .8rem);
 }
-html:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader),
-html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left) {
+html:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader):not(.semiTransparent),
+html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
   background-color: rgb(9 9 18 / 94%);
-  background-image: linear-gradient(115deg, #1a12308f, #10102566);
+  background-image: var(--mf-stripe), linear-gradient(115deg, #1a12308f, #10102566);
+}
+/* Only the native Live TV shortcuts use bare raised links in a Home slider. */
+#homeTab .scrollSlider > a.raised.emby-button {
+  background: var(--mf-surface);
+  color: var(--mf-text);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+  border-radius: var(--mf-radius-medium);
+}
+#homeTab .scrollSlider > a.raised.emby-button:is(:hover, :focus-visible) {
+  color: var(--mf-secondary);
+  background-color: var(--mf-panel);
+  box-shadow: inset 0 0 0 1px var(--mf-secondary);
 }
 
 /* 06-libraries.css */
@@ -339,6 +414,30 @@ html .card .cardOverlayButton:focus-visible {
 html .card .itemProgressBarForeground,
 html .card .itemLinearProgress .MuiLinearProgress-bar { background-color: var(--mf-secondary); }
 html .starRatingContainer .starIcon { color: var(--mf-gold); }
+/* On desktop Jellyfin translates the inner track. Contain its paint at the
+   stationary frame. A keyboard-focused track must still scroll into view. */
+html.layout-desktop :is(#homeTab, #itemDetailPage)
+.emby-scroller[data-scroll-mode-x="custom"]:has(> .scrollSlider.animatedScrollX) {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage)
+.emby-scroller[data-scroll-mode-x="custom"]:has(> .scrollSlider.animatedScrollX :focus-visible) {
+  overflow-x: hidden;
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button {
+  background-color: var(--mf-surface);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+  color: var(--mf-text);
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:disabled {
+  color: var(--mf-text-muted);
+  background-color: transparent;
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:enabled:is(:hover, :focus-visible) {
+  background-color: var(--mf-secondary);
+  color: var(--mf-ink);
+}
 
 /* 08-details.css */
 /* Shared movie, series, season and episode detail controller.
@@ -473,10 +572,8 @@ html.layout-mobile #loginPage > .margin-auto-y {
     line-height: 1.48;
   }
   #itemDetailPage .itemMiscInfo .mediaInfoText { padding-inline: .18em; }
-  #homeTab .verticalSection .sectionTitle {
-    padding-inline-start: var(--mf-space);
-    letter-spacing: normal;
-  }
+  #homeTab .verticalSection .sectionTitle { letter-spacing: normal; }
+  #homeTab .verticalSection .sectionTitle::before { inline-size: .75em; }
 }
 @media (orientation: landscape) and (max-height: 32rem) {
   #loginPage > .margin-auto-y { padding-block: .35rem; }

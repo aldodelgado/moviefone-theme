@@ -15,4 +15,18 @@ root.walkRules(r=>{
   });
 });
 assert(count>10);
+// Keep horizontal containment out of the page, mobile/TV and the moving track.
+const frames = [];
+root.walkDecls('overflow-x', d => {
+  const selector = d.parent.selector;
+  assert.match(selector, /^html\.layout-desktop .*\.emby-scroller\[data-scroll-mode-x="custom"\]:has\(> \.scrollSlider\.animatedScrollX/s);
+  if (d.value === 'hidden') assert.match(selector, /:focus-visible/);
+  frames.push(d.value);
+});
+assert.deepEqual(frames, ['clip', 'hidden']);
+root.walkRules(rule => {
+  if (rule.selector.includes('#homeTab') && rule.selector.includes('.sectionTitle')) {
+    assert(!rule.nodes.some(d => d.prop?.startsWith('padding')), 'keep native heading alignment');
+  }
+});
 console.log('PostCSS parsed '+count+' rules');

@@ -1,7 +1,10 @@
 /* Do not change header position, dimensions, drawer toggles or content offsets. */
 html .skinHeader:not(.osdHeader):not(.semiTransparent),
-html .MuiAppBar-root:has(.MuiToolbar-root.padded-left) {
-  background-image: var(--jf-palette-AppBar-gradient);
+html .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
+  background-image: var(--mf-stripe), var(--jf-palette-AppBar-gradient);
+  background-repeat: no-repeat;
+  background-position: center bottom, center;
+  background-size: 100% 2px, cover;
   box-shadow: inset 0 -1px var(--mf-border);
 }
 html .mainDrawer,
@@ -24,4 +27,17 @@ html .skinHeader .pageTitleWithDefaultLogo {
 /* Modern keeps the real server name alongside a decorative icon. */
 html .MuiToolbar-root.padded-left a.MuiButton-root .MuiButton-startIcon img[aria-hidden="true"] {
   content: var(--mf-icon);
+}
+html .MuiToolbar-root.padded-left :is(a, button):focus-visible,
+html .mainDrawer .navMenuOption:focus-visible {
+  outline: var(--mf-focus);
+  outline-offset: -3px;
+  border-radius: var(--mf-radius-small);
+}
+@media (hover: hover) and (pointer: fine) {
+  html .MuiToolbar-root.padded-left a.MuiButton-root:hover,
+  html .mainDrawer .navMenuOption:hover {
+    color: var(--mf-secondary);
+    background-color: var(--mf-panel);
+  }
 }

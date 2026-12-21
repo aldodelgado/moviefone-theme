@@ -40,3 +40,27 @@ html .card .cardOverlayButton:focus-visible {
 html .card .itemProgressBarForeground,
 html .card .itemLinearProgress .MuiLinearProgress-bar { background-color: var(--mf-secondary); }
 html .starRatingContainer .starIcon { color: var(--mf-gold); }
+/* On desktop Jellyfin translates the inner track. Contain its paint at the
+   stationary frame. A keyboard-focused track must still scroll into view. */
+html.layout-desktop :is(#homeTab, #itemDetailPage)
+.emby-scroller[data-scroll-mode-x="custom"]:has(> .scrollSlider.animatedScrollX) {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage)
+.emby-scroller[data-scroll-mode-x="custom"]:has(> .scrollSlider.animatedScrollX :focus-visible) {
+  overflow-x: hidden;
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button {
+  background-color: var(--mf-surface);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+  color: var(--mf-text);
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:disabled {
+  color: var(--mf-text-muted);
+  background-color: transparent;
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:enabled:is(:hover, :focus-visible) {
+  background-color: var(--mf-secondary);
+  color: var(--mf-ink);
+}

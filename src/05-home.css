@@ -1,11 +1,22 @@
 /* Section order is user-defined. Aisle labels belong to the uploaded artwork. */
-#homeTab .verticalSection .sectionTitle {
-  padding-inline-start: calc(1.5 * var(--mf-space));
-  border-inline-start: .17em solid var(--mf-primary);
+/* Leave padding to Jellyfin. Some headings inherit the gutter from their parent. */
+#homeTab .verticalSection .sectionTitle::before {
+  content: "";
+  display: inline-block;
+  inline-size: .9em;
+  block-size: .68em;
+  margin-inline: .1em .48em;
+  transform: skewX(-16deg);
+  background-image: var(--mf-aisle-mark);
+  pointer-events: none;
 }
 #homeTab .card[data-collectiontype] .cardImageContainer {
   border-radius: var(--mf-radius-medium);
-  box-shadow: inset 0 0 0 1px var(--mf-border);
+  box-shadow: inset 0 0 0 1px var(--mf-border), 0 .25rem .65rem #0006;
+}
+#homeTab .card[data-collectiontype] .cardText-first {
+  color: var(--mf-text);
+  letter-spacing: .025em;
 }
 #homeTab .card[data-collectiontype]:focus-within .cardImageContainer {
   box-shadow: inset 0 0 0 3px var(--mf-secondary);
@@ -18,8 +29,20 @@
   background-color: var(--mf-secondary);
   background-image: repeating-linear-gradient(115deg, transparent 0 .65rem, #10102540 .65rem .8rem);
 }
-html:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader),
-html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left) {
+html:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader):not(.semiTransparent),
+html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
   background-color: rgb(9 9 18 / 94%);
-  background-image: linear-gradient(115deg, #1a12308f, #10102566);
+  background-image: var(--mf-stripe), linear-gradient(115deg, #1a12308f, #10102566);
+}
+/* Only the native Live TV shortcuts use bare raised links in a Home slider. */
+#homeTab .scrollSlider > a.raised.emby-button {
+  background: var(--mf-surface);
+  color: var(--mf-text);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+  border-radius: var(--mf-radius-medium);
+}
+#homeTab .scrollSlider > a.raised.emby-button:is(:hover, :focus-visible) {
+  color: var(--mf-secondary);
+  background-color: var(--mf-panel);
+  box-shadow: inset 0 0 0 1px var(--mf-secondary);
 }

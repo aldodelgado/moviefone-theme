@@ -15,24 +15,51 @@ function compare(before, actual) {
 
 async function waitForAssets(page, timeout = 15000) {
   const ready = page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all(
-      Array.from(document.images)
-        .filter((img) => {
-          const b = img.getBoundingClientRect();
-          return img.currentSrc && b.width && b.top < innerHeight && b.bottom >= 0;
-        })
-        .map((img) => img.decode().catch(() => undefined)),
-    );
+    // Jellyfin recycles lazy images as shelves move. A detached image can leave
+    // decode() pending in WebKit, so re-evaluate the visible set on each frame.
+    const decoding = new WeakMap();
+    let stable = false;
+    for (;;) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      await document.fonts.ready;
+      if (Array.from(document.fonts).some(face => face.status === 'error')) return 'font load failed';
+      let pending = false;
+      for (const img of document.images) {
+        if (!img.currentSrc && !img.getAttribute('src') && !img.getAttribute('srcset')) continue;
+        const b = img.getBoundingClientRect();
+        if (!b.width || !b.height || b.right <= 0 || b.left >= innerWidth ||
+            b.top >= innerHeight || b.bottom <= 0 || getComputedStyle(img).visibility !== 'visible')
+          continue;
+        if (!img.complete) {
+          pending = true;
+          continue;
+        }
+        if (!img.naturalWidth) return 'visible image failed';
+        let entry = decoding.get(img);
+        if (!entry || entry.src !== img.currentSrc) {
+          entry = { src: img.currentSrc, status: 'pending' };
+          decoding.set(img, entry);
+          img.decode().then(
+            () => { entry.status = 'ready'; },
+            () => { entry.status = 'failed'; },
+          );
+        }
+        if (entry.status === 'failed') return 'visible image failed';
+        if (entry.status !== 'ready') pending = true;
+      }
+      if (!pending && stable) return;
+      stable = !pending;
+    }
   });
   let timer;
   try {
-    await Promise.race([
+    const failure = await Promise.race([
       ready,
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('assets timed out')), timeout);
       }),
     ]);
+    if (failure) throw new Error(failure);
   } finally {
     clearTimeout(timer);
   }
