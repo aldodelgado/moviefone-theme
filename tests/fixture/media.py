@@ -29,13 +29,13 @@ def ffmpeg(*args):
 
 
 def test_pattern(path, color, width=640, height=960):
-    # Synthetic calibration frame. No images, fonts or user files are read.
+    # Only the first frame is used. FFmpeg 6 rejects an explicit speed of zero.
     ffmpeg(
         "-f",
         "lavfi",
         "-i",
         f"gradients=s={width}x{height}:c0=0x0a0a1c:c1=0x{color}:x0=0:y0=0:"
-        f"x1={width}:y1={height}:seed=4:speed=0,"
+        f"x1={width}:y1={height}:seed=4,"
         f"drawbox=x=28:y=28:w=iw-56:h=ih-56:color=white@0.65:t=2,"
         "drawbox=x=55:y=ih-85:w=iw/3:h=6:color=white@0.85:t=fill",
         "-frames:v",

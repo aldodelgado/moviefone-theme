@@ -12,7 +12,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 
@@ -80,8 +80,13 @@ class API:
             headers["Content-Type"] = "application/json"
             body = json.dumps(body).encode()
         request = Request(address, headers=headers, data=body)
-        with HTTP.open(request, timeout=30) as response:
-            data = response.read()
+        try:
+            with HTTP.open(request, timeout=30) as response:
+                data = response.read()
+        except HTTPError as exc:
+            # A fixture failure needs a route and status, never a request body or query string.
+            print(f"{request.get_method()} {path.split('?')[0]} returned HTTP {exc.code}", file=sys.stderr)
+            raise
         if raw or not data:
             return data
         return json.loads(data)
@@ -110,7 +115,20 @@ class API:
             )
             if match:
                 return match[1]
-        raise RuntimeError("Web bootstrap version could not be independently verified")
+        # Optimized bundles can construct the banner from several fragments.
+        probe = Path(__file__).with_name("web-version.cjs")
+        version = subprocess.check_output(["node", str(probe), self.url], text=True, timeout=50).strip()
+        if not re.fullmatch(r"\d+\.\d+(?:\.\d+)?", version):
+            raise RuntimeError("Web bootstrap version could not be independently verified")
+        return version
+
+    def startup_info(self):
+        info = self.call("System/Info/Public")
+        if info.get("StartupWizardCompleted") is True:
+            raise RuntimeError("Refusing to configure an existing installation")
+        if info.get("StartupWizardCompleted") is False and info.get("Id") and info.get("Version"):
+            return info
+        return None
 
 
 def ownership():
@@ -189,9 +207,9 @@ def create_lab(version, subpath):
         docker("cp", str(config), cid + ":/config/")
     docker("start", cid)
     api = API(subpath)
-    info = wait_for("fresh Jellyfin", lambda: api.call("System/Info/Public"))
-    if info.get("StartupWizardCompleted") is not False:
-        raise RuntimeError("Refusing to configure an existing installation")
+    # The temporary setup server can already answer System/Info/Public.
+    wait_for("main Jellyfin server", lambda: api.call("Branding/Configuration", raw=True))
+    info = wait_for("fresh Jellyfin startup information", api.startup_info)
     web = api.web_version()
     for actual in (info["Version"], web):
         if not re.fullmatch(re.escape(version) + r"(?:\.0)*", actual):

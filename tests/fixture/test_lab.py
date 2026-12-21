@@ -25,8 +25,24 @@ class FixtureTests(unittest.TestCase):
         with patch.object(api, "call", side_effect=lambda path, **_: chunks[path]):
             self.assertEqual(api.web_version(), "12.4.0")
             chunks["web/main.jellyfin.bundle.js"] = b"version: 12.4.0"
-            with self.assertRaisesRegex(RuntimeError, "independently verified"):
-                api.web_version()
+            with patch.object(lab.subprocess, "check_output", return_value="12.4.0\n") as probe:
+                self.assertEqual(api.web_version(), "12.4.0")
+                self.assertEqual(probe.call_args.args[0][-1], api.url)
+            with patch.object(lab.subprocess, "check_output", return_value="unverified"):
+                with self.assertRaisesRegex(RuntimeError, "independently verified"):
+                    api.web_version()
+
+    def test_wait_for_complete_info_without_reconfiguring_an_existing_server(self):
+        api = lab.API()
+        ready = {"Id": "example", "Version": "12.4.0", "StartupWizardCompleted": False}
+        with patch.object(api, "call", side_effect=[
+            {}, {"StartupWizardCompleted": False}, ready, {"StartupWizardCompleted": True}
+        ]):
+            self.assertIsNone(api.startup_info())
+            self.assertIsNone(api.startup_info())
+            self.assertEqual(api.startup_info(), ready)
+            with self.assertRaisesRegex(RuntimeError, "existing installation"):
+                api.startup_info()
 
     def test_reject_redirect(self):
         with self.assertRaisesRegex(RuntimeError, "redirect"):
