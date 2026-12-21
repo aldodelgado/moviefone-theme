@@ -28,11 +28,14 @@ async function recover(page, f, shot) {
 async function homeShelf(page) {
   // Use Jellyfin's actual controls. Shrinking scrollWidth by hiding cards
   // would pass the document-width test but fail this navigation check.
+  // The right button becomes disabled on reaching the end. Keep the same
+  // controls selected during the whole round trip, including that state.
   const controls = page.locator('#homeTab .emby-scrollbuttons')
-    .filter({ has: page.locator('button[data-direction="right"]:enabled:visible') }).first();
+    .filter({ has: page.locator('button[data-direction="right"]:visible') }).first();
   const next = controls.locator('button[data-direction="right"]');
   const back = controls.locator('button[data-direction="left"]');
-  await next.waitFor();
+  await expect(next).toBeEnabled();
+  await expect(back).toBeDisabled();
   const position = () => controls.evaluate(el => {
     const frame = el.nextElementSibling;
     const track = frame.querySelector('.scrollSlider');
@@ -42,6 +45,14 @@ async function homeShelf(page) {
   await next.click();
   await expect.poll(position).toBeLessThan(initial - 20);
   await expect(back).toBeEnabled();
+  // Wait for the translated shelf to settle before reversing direction.
+  let previous = initial;
+  await expect.poll(async () => {
+    const current = await position();
+    const settled = current === previous && current < initial - 20;
+    previous = current;
+    return settled;
+  }).toBeTruthy();
   await back.click();
   await expect.poll(async () => Math.abs(await position() - initial)).toBeLessThanOrEqual(1);
   await expect(back).toBeDisabled();

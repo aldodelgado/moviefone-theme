@@ -15,7 +15,7 @@ Milestones are available as source on GitHub. For a verified release, require pa
 | 0.4.0 Details, playback and guide | Modules 08–11 and a guard against targeting video, caption or timeline geometry | Local structure and package checks. Browser acceptance pending |
 | 0.5.0 Responsive Web and accessibility | Modules 12–14, TV focus and motion preferences | Local structure and package checks. Browser acceptance pending |
 | 1.0.0-rc.1 Acceptance candidate | Proposed public contract, release procedure, compatibility matrix and [real Web captures](BRAND.md#moviefone-in-jellyfin-web) | Package checks passed. Visual checks failed. Upgrade rehearsal awaits a published 0.5.x |
-| 1.0.0-rc.2 Aisle navigation | [Shorter login, shelf alignment, navigation and browser tests](releases/1.0.0-rc.2.md) | See [latest checks](https://github.com/aldodelgado/moviefone-theme/actions/workflows/verify.yml). Publication pending |
+| 1.0.0-rc.2 Aisle navigation | [Shorter login, shelf alignment, navigation and browser tests](releases/1.0.0-rc.2.md) | [Installation and recovery](https://github.com/aldodelgado/moviefone-theme/actions/runs/50786450785) passed on both mounts with the source predecessor. Browser acceptance open |
 
 ## Source snapshots
 
@@ -29,4 +29,5 @@ These commits record the first implementation of each milestone. Subsequent test
 | 0.4.0 | [4d9297f](https://github.com/aldodelgado/moviefone-theme/commit/4d9297f163d8da70a2abfdf75b566f4b5836ae77) | [CSS](https://github.com/aldodelgado/moviefone-theme/blob/4d9297f163d8da70a2abfdf75b566f4b5836ae77/dist/moviefone.css) | [Source ZIP](https://github.com/aldodelgado/moviefone-theme/archive/4d9297f163d8da70a2abfdf75b566f4b5836ae77.zip) |
 | 0.5.0 | [1c02b29](https://github.com/aldodelgado/moviefone-theme/commit/1c02b290b485941fd9cced6b7371a6cb3e3dc42e) | [CSS](https://github.com/aldodelgado/moviefone-theme/blob/1c02b290b485941fd9cced6b7371a6cb3e3dc42e/dist/moviefone.css) | [Source ZIP](https://github.com/aldodelgado/moviefone-theme/archive/1c02b290b485941fd9cced6b7371a6cb3e3dc42e.zip) |
 | 1.0.0-rc.1 | [85a0895](https://github.com/aldodelgado/moviefone-theme/commit/85a0895f8ce8b9c85685fd329bc04316eba861f5) | [CSS](https://github.com/aldodelgado/moviefone-theme/blob/85a0895f8ce8b9c85685fd329bc04316eba861f5/dist/moviefone.css) | [Source ZIP](https://github.com/aldodelgado/moviefone-theme/archive/85a0895f8ce8b9c85685fd329bc04316eba861f5.zip) |
+| 1.0.0-rc.2 | [9ad9ec0](https://github.com/aldodelgado/moviefone-theme/commit/9ad9ec0c7a0ba1c8c71c3d0aafbe31881c978dcb) | [CSS](https://github.com/aldodelgado/moviefone-theme/blob/9ad9ec0c7a0ba1c8c71c3d0aafbe31881c978dcb/dist/moviefone.css) | [Source ZIP](https://github.com/aldodelgado/moviefone-theme/archive/9ad9ec0c7a0ba1c8c71c3d0aafbe31881c978dcb.zip) |
 | 1.0.0 | Awaiting acceptance | — | — |

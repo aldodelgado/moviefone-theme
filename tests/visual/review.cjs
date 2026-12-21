@@ -18,9 +18,17 @@ async function waitForAssets(page, timeout = 15000) {
     // Jellyfin recycles lazy images as shelves move. A detached image can leave
     // decode() pending in WebKit, so re-evaluate the visible set on each frame.
     const decoding = new WeakMap();
+    const deadline = performance.now() + 14000;
+    let waitingFor = 'assets timed out';
     let stable = false;
     for (;;) {
       await new Promise(resolve => requestAnimationFrame(resolve));
+      if (performance.now() >= deadline) return waitingFor;
+      if (document.fonts.status === 'loading') {
+        waitingFor = 'font readiness timed out';
+        stable = false;
+        continue;
+      }
       await document.fonts.ready;
       if (Array.from(document.fonts).some(face => face.status === 'error')) return 'font load failed';
       let pending = false;
@@ -31,21 +39,33 @@ async function waitForAssets(page, timeout = 15000) {
             b.top >= innerHeight || b.bottom <= 0 || getComputedStyle(img).visibility !== 'visible')
           continue;
         if (!img.complete) {
+          waitingFor = 'image load timed out';
           pending = true;
           continue;
         }
         if (!img.naturalWidth) return 'visible image failed';
         let entry = decoding.get(img);
         if (!entry || entry.src !== img.currentSrc) {
-          entry = { src: img.currentSrc, status: 'pending' };
+          entry = { src: img.currentSrc, status: 'pending', attempts: 0 };
           decoding.set(img, entry);
+        }
+        // WebKit can leave a decode pending across a source swap, even when
+        // currentSrc ends up the same. Require a successful decode on the live
+        // element, under the same deadline. Never retry a rejected image.
+        if (entry.status === 'pending' && (!entry.attempts ||
+            (entry.attempts === 1 && performance.now() - entry.started >= 2000))) {
+          entry.started = performance.now();
+          entry.attempts++;
           img.decode().then(
-            () => { entry.status = 'ready'; },
+            () => { if (entry.status !== 'failed') entry.status = 'ready'; },
             () => { entry.status = 'failed'; },
           );
         }
         if (entry.status === 'failed') return 'visible image failed';
-        if (entry.status !== 'ready') pending = true;
+        if (entry.status !== 'ready') {
+          waitingFor = 'image decode timed out';
+          pending = true;
+        }
       }
       if (!pending && stable) return;
       stable = !pending;

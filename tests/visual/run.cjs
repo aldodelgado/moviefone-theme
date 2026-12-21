@@ -245,6 +245,9 @@ async function main() {
               'assets timed out',
               'visible image failed',
               'font load failed',
+              'image load timed out',
+              'image decode timed out',
+              'font readiness timed out',
             ].includes(e.message)
               ? e.message
               : e.name === 'TimeoutError'

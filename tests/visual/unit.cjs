@@ -28,6 +28,7 @@ function assetPage(images, nextFrame = () => {}, fonts = []) {
   let frame = 0;
   const context = {
     document: { images, fonts },
+    performance: { now: () => frame * 500 },
     innerWidth: 720,
     innerHeight: 450,
     getComputedStyle: () => ({ visibility: 'visible' }),
@@ -71,6 +72,16 @@ test('resolves a recycled poster even when its old decode never settles', async 
     if (frame === 2) img.currentSrc = 'replacement.jpg';
   }));
   assert.deepEqual(sources, ['poster.jpg', 'replacement.jpg']);
+});
+
+test('a stalled decode needs a fresh successful decode of the same source', async () => {
+  let attempts = 0;
+  const img = poster();
+  img.decode = async () => {
+    if (++attempts === 1) await new Promise(() => {});
+  };
+  await waitForAssets(assetPage([img]));
+  assert.equal(attempts, 2);
 });
 
 test('visible broken images, decode failures and failed fonts block capture', async () => {

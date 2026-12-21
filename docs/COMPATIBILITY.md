@@ -10,13 +10,15 @@ Test target on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4, stock
 | 0.4.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 0.5.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 1.0.0-rc.1 | 12.4.0 | 12.4.0 | Dark, Modern + Legacy | Chromium 151.0.7922.34, Firefox 153.0, WebKit 26.5 | Matrix below | 2026-12-21 | Package build passed. Browser checks failed. Upgrade testing needs a published 0.5.x |
-| 1.0.0-rc.2 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | Browser matrix below | Emulated | 2026-12-21 | Candidate. [See verification runs](https://github.com/aldodelgado/moviefone-theme/actions/workflows/verify.yml) |
+| 1.0.0-rc.2 | 12.4.0 | 12.4.0 | Dark, Modern + Legacy | Chromium 151.0.7922.34, Firefox 153.0, WebKit 26.5 | Matrix below | 2026-12-21 | Chromium installation rehearsal passed on both mounts using source packages. Full acceptance open |
 
 ## Candidate checks
 
 The [later rc.1 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50783040872) identified the Chromium request as Jellyfin's own Cast sender. It remained blocked in both variants. Desktop carousel tracks extended the document past the visible frame and WebKit sometimes timed out on assets. The rc.2 tests keep both the document-width limit and the network block. Review each variant separately.
 
-Development builds can rehearse upgrades and rollbacks with the pinned 0.5.0 source snapshot. That rehearsal does not qualify a release. The upgrade check still requires a verified 0.5.x download.
+In the [first rc.2 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50786450785), installation, recovery, artwork restoration and the upgrade and downgrade rehearsal passed on both mounts. The source predecessor was the pinned 0.5.0 snapshot. That rehearsal does not qualify a release. The upgrade check still requires a verified 0.5.x download.
+
+The root report recorded desktop overflow in stock Dark and none in the rc.2 views it reached. The first shelf test lost track of the controls when Next became disabled. The revised test keeps the same pair of buttons and checks the return position to within one pixel. Missing visual references and intermittent WebKit timeouts still require review. See the [latest results](https://github.com/aldodelgado/moviefone-theme/actions/workflows/verify.yml).
 
 ## First browser comparison
 
@@ -40,7 +42,7 @@ Playback, full keyboard navigation, guide alignment and signed-in settings remai
 | Modern mobile | 390×844, 844×390, 820×1180 | Chromium, Firefox, WebKit | Review pending |
 | Legacy desktop and mobile | 1440×900, 390×844 | Chromium, Firefox, WebKit | Review pending |
 | Legacy TV Web | 1920×1080 | Chromium, Firefox, WebKit | Review pending |
-| Admin dashboard | 1440×900 | Chromium | 0.1.0 recovery passed on both paths. Later milestones pending |
+| Admin dashboard | 1440×900 | Chromium | 0.1.0 and rc.2 recovery passed on both paths |
 | Android TV, Swiftfin | Native UI | None | Unsupported CSS. Shared artwork depends on the client |
 
 Playwright 1.62.1 is pinned. The visual reports record each engine version when it launches. Record the real browser version, engine, base path, test date, system fonts, layout, server and client versions, image ID and hardware in each review. No physical device has been verified. No stable build or live deployment is represented here. 0.1 adds foundation only, 0.2 sign-in and Home, 0.3 library browsing, 0.4 details and player, 0.5 accessibility and responsive refinements. The candidate adds hardening. The automated matrix uses emulated viewports. Review actual zoom, slow hardware and displays separately.
