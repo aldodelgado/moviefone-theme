@@ -13,8 +13,8 @@ function compare(before, actual) {
   return { ratio: count / (a.width * a.height), diff: count && PNG.sync.write(diff) };
 }
 
-async function capture(page, output, baseline, name, verify, masks = []) {
-  await page.evaluate(async () => {
+async function waitForAssets(page, timeout = 15000) {
+  const ready = page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(
       Array.from(document.images)
@@ -25,6 +25,21 @@ async function capture(page, output, baseline, name, verify, masks = []) {
         .map((img) => img.decode().catch(() => undefined)),
     );
   });
+  let timer;
+  try {
+    await Promise.race([
+      ready,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error('assets timed out')), timeout);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function capture(page, output, baseline, name, verify, masks = []) {
+  await waitForAssets(page);
   const options = {
     animations: 'disabled',
     caret: 'hide',
@@ -104,4 +119,4 @@ async function audit(page) {
   return result.pairs.length;
 }
 
-module.exports = { capture, audit, compare, ratio };
+module.exports = { capture, audit, compare, ratio, waitForAssets };

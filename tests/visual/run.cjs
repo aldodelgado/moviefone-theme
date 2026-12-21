@@ -24,6 +24,32 @@ const matrix = [];
 const output = path.join(root, 'test-results/visual');
 const errors = [];
 let phase = 'setup';
+let timer;
+function progress(next) {
+  phase = next;
+  if (process.env.GITHUB_ACTIONS !== 'true') return;
+  clearTimeout(timer);
+  const row = matrix.at(-1);
+  const label = row ? [row.engine, row.name, row.stock ? 'dark' : 'theme', phase].join('/') : phase;
+  console.log('Visual check', label);
+  // A stalled browser must fail early enough for the workflow to upload partial evidence.
+  timer = setTimeout(() => {
+    if (row?.status === 'running') {
+      row.stoppedAt = phase;
+      row.status = 'failed';
+      row.reason = 'no progress';
+      saveMatrix();
+    }
+    console.error('Visual check stalled for two minutes at ' + label);
+    // GitHub Actions always disposes this isolated container after a failed step.
+    process.exit(1);
+  }, 120000);
+  timer.unref();
+}
+
+function saveMatrix() {
+  fs.writeFileSync(path.join(output, 'matrix.json'), JSON.stringify(matrix, null, 2) + '\n');
+}
 
 function watch(page, diag) {
   function issue(label) {
@@ -76,7 +102,7 @@ async function run(browser, f, info, stock, current, diag, row) {
       stock ? 'dark' : 'theme',
     );
     const shot = async (name, masks = []) => {
-      phase = name;
+      progress(name);
       const auditCount = await audit(page);
       row.solidPairs += auditCount;
       const failed = await capture(
@@ -98,9 +124,7 @@ async function run(browser, f, info, stock, current, diag, row) {
       version: stock ? '' : current,
       smoke,
       stock,
-      setStep: (s) => {
-        phase = s;
-      },
+      setStep: progress,
       diagnostics: diag,
     });
     row.issues = [...new Set(diag.issues)];
@@ -122,7 +146,7 @@ async function main() {
   const version = fs.readFileSync(path.join(root, 'VERSION'), 'utf8').trim();
   const css = fs.readFileSync(process.env.MF_CSS || path.join(root, 'dist/moviefone.css'), 'utf8');
   assert.equal(css.match(/--mf-version:\s*["']?([\d.\w-]+)/)?.[1], version);
-  phase = 'fixture-identity';
+  progress('fixture-identity');
   const lab = await connect(f);
   async function resetResume() {
     // Re-seed the same disposable title before each browser engine starts.
@@ -154,16 +178,15 @@ async function main() {
   fs.mkdirSync(output, { recursive: true });
   const targetsToRun = smoke ? targets.slice(-1) : targets;
   for (const engine of smoke ? ['chromium'] : ['chromium', 'firefox', 'webkit']) {
-    phase = 'launch-' + engine;
+    progress('launch-' + engine);
     let browser;
     try {
       browser = await pw[engine].launch();
-      phase = 'resume-fixture';
+      progress('resume-fixture');
       await resetResume();
       for (const target of targetsToRun) {
         const diag = {};
         for (const stock of smoke ? [false] : [true, false]) {
-          phase = 'install';
           const row = {
             version,
             date: new Date().toISOString().slice(0, 10),
@@ -175,17 +198,20 @@ async function main() {
             ...target,
             emulated: true,
             stock,
-            status: 'failed',
+            status: 'running',
             views: [],
             regressions: [],
             solidPairs: 0,
           };
           matrix.push(row);
+          progress('install');
+          saveMatrix();
           try {
             await lab.setBrand({ ...lab.before, CustomCss: stock ? '' : css });
             await run(browser, f, target, stock, version, diag, row);
           } catch (e) {
             // Test URLs and errors may contain tokens. Report only safe identifiers.
+            row.status = 'failed';
             row.stoppedAt = phase;
             row.reason = [
               'clipping',
@@ -193,6 +219,7 @@ async function main() {
               'browser-errors',
               'visual-regression',
               'unstable frame',
+              'assets timed out',
             ].includes(e.message)
               ? e.message
               : e.name === 'TimeoutError'
@@ -200,14 +227,15 @@ async function main() {
                 : 'assertion-or-operation';
             errors.push([engine, target.name, stock ? 'dark' : 'theme', phase, row.reason].join('/'));
           } finally {
-            fs.writeFileSync(path.join(output, 'matrix.json'), JSON.stringify(matrix, null, 2) + '\n');
+            saveMatrix();
+            console.log('Visual result', engine, target.name, stock ? 'dark' : 'theme', row.status, row.reason || '');
           }
         }
       }
     } catch {
       errors.push(phase);
     } finally {
-      phase = 'restore-' + engine;
+      progress('restore-' + engine);
       try {
         if (browser) await browser.close();
       } finally {
