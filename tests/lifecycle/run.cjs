@@ -246,6 +246,8 @@ async function main() {
 }
 main().catch(error => {
     // Playwright errors can include form values, tokens or API paths. Never log the raw exception.
-    console.error('FAIL ' + phase + ' (' + error.name + '). Check synthetic fixture and version prerequisites.');
+    const frames = [...String(error.stack || '').matchAll(/tests\/(?:lifecycle|visual)\/[a-z-]+\.cjs:\d+:\d+/g)];
+    const locations = frames.slice(0, 4).map(match => match[0]).join(' <- ');
+    console.error('FAIL ' + phase + ' (' + error.name + '). ' + locations);
     process.exitCode = 1;
 });
