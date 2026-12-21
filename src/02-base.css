@@ -1,0 +1,29 @@
+/* Avoid html/body background paints. The player can render below the shell. */
+html .backgroundContainer:not(.withBackdrop):not(.backgroundContainer-transparent) {
+  background-color: var(--mf-background);
+}
+html .emby-input,
+html .emby-textarea,
+html .emby-select {
+  color: var(--mf-text);
+  background-color: var(--mf-surface);
+  border-color: var(--mf-border);
+  border-radius: var(--mf-radius-small);
+}
+html .emby-input:focus,
+html .emby-select:focus,
+html .emby-textarea:focus { border-color: var(--mf-secondary); }
+html :is(button, a, input, select, textarea, [tabindex]):focus-visible,
+html .show-focus:focus {
+  outline: var(--mf-focus);
+  outline-offset: 2px;
+}
+html .emby-button.button-submit:not(:disabled) {
+  background-color: var(--mf-primary);
+  color: var(--mf-ink);
+  border-radius: var(--mf-radius-medium);
+  font-weight: 700;
+}
+html .emby-button.button-submit:focus-visible {
+  box-shadow: var(--mf-glow);
+}

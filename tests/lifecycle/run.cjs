@@ -1,0 +1,251 @@
+'use strict';
+const {readFileSync} = require('node:fs');
+const {execFileSync} = require('node:child_process');
+const {join} = require('node:path');
+const {isDeepStrictEqual} = require('node:util');
+const {root, bundle, connect, check} = require('./lab.cjs');
+
+const greeting = [
+    'Hello, and welcome to Moviefone!',
+    'Your favorite movies are just a click away.',
+    'No late fees. No rewind required.'
+];
+let phase = 'package verification';
+function step(name) {
+    phase = name;
+    console.log('Checking ' + name);
+}
+async function main() {
+    const [dir, priorDir] = process.argv.slice(2);
+    check(dir, 'expected artifacts directory');
+    const pkg = bundle(dir);
+    const previous = priorDir ? bundle(priorDir) : null;
+    check(pkg.version === readFileSync(join(root,'VERSION'),'utf8').trim(), 'wrong target version');
+    if (/^1\.0\.0\b/.test(pkg.version)) check(previous, '0.5.x release required');
+    if (previous) check(/^0\.5\.\d+$/.test(previous.version), 'prior release must be 0.5.x');
+    step('disposable lab identity and original branding');
+    // Require the fixture's Docker label and ID match, in addition to the public server nonce.
+    execFileSync('python3', [join(root,'tests/fixture/lab.py'), 'inspect'], {stdio:'inherit'});
+    const f = JSON.parse(readFileSync(join(root, 'tests/fixture/.state/fixture.json'), 'utf8'));
+    const lab = await connect(f);
+    const {chromium, expect} = require('playwright/test');
+    const {applied, login, openLogin} = require('../visual/helpers.cjs');
+    const browser = await chromium.launch({args:['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']});
+    const contexts = [];
+    const origin = new URL(f.baseURL).origin;
+    const path = f.baseURL.slice(origin.length) || '/';
+    console.log('Jellyfin ' + f.serverVersion + ', Web ' + f.webVersion +
+        ', Chromium ' + browser.version() + ', path ' + path);
+    async function page({cache = false} = {}) {
+        const context = await browser.newContext({
+            locale:'en-US', viewport:{width:1440,height:900}, reducedMotion:'reduce',
+            serviceWorkers:'block'
+        });
+        contexts.push(context);
+        // Never forward test credentials to an external origin.
+        // Playwright routing disables HTTP caching. Keep the warm-reload context unrouted.
+        if (!cache) await context.route('**/*', route => {
+            const target = new URL(route.request().url());
+            return target.origin === origin ? route.continue() : route.abort('blockedbyclient');
+        });
+        const p = await context.newPage();
+        p.setDefaultTimeout(15000);
+        return p;
+    }
+    async function fingerprint(target) {
+        return target.evaluate(async element => {
+            await document.fonts.ready;
+            const s = getComputedStyle(element);
+            return [s.color, s.backgroundColor, s.fontFamily, s.fontSize, s.borderRadius, s.borderColor];
+        });
+    }
+    const cssField = '#brandingPage textarea[name=CustomCss]';
+    const adminSave = '#brandingPage button[type=submit]';
+    const signIn = '#loginPage button[type=submit]';
+    let admin, member;
+    async function dashboard() {
+        await admin.goto(f.baseURL + '/web/#/dashboard/branding');
+        await admin.reload();
+        await admin.locator(cssField).waitFor();
+        await applied(admin, '');
+        await expect(admin.locator(adminSave)).toBeEnabled();
+        check(!await admin.evaluate(() =>
+            [...document.querySelectorAll('style')].some(s => s.textContent.includes('--mf-version'))),
+        'theme stylesheet leaked into dashboard');
+        return fingerprint(admin.locator(adminSave));
+    }
+    async function change(css, disclaimer) {
+        await admin.locator(cssField).fill(css);
+        await admin.locator('#brandingPage textarea[name=LoginDisclaimer]').fill(disclaimer);
+        await Promise.all([
+            admin.waitForResponse(r => /\/system\/configuration\/branding$/i.test(new URL(r.url()).pathname)
+                && r.request().method() === 'POST' && r.ok()),
+            admin.locator(adminSave).click()
+        ]);
+        await expect(admin.locator('#brandingPage [role=alert]')).toContainText('Settings saved');
+        const value = await lab.getBrand();
+        check(value.CustomCss === css && value.LoginDisclaimer === disclaimer, 'dashboard write did not persist');
+        await applied(admin, '');
+    }
+    async function userField(css, disable) {
+        await member.goto(f.baseURL + '/web/#/mypreferencesdisplay?userId=' + f.user.id);
+        const field = member.locator('#displayPreferencesPage textarea[name=customCss]');
+        const toggle = member.locator('#displayPreferencesPage input[name=disableCustomCss]');
+        await field.fill(css);
+        await toggle.setChecked(disable);
+        await member.locator('#displayPreferencesPage button[type=submit]').click();
+        await member.getByText('Settings saved.', {exact:true}).first().waitFor();
+        await member.reload();
+        await expect(field).toHaveValue(css);
+        check(await toggle.isChecked() === disable, 'server CSS toggle did not persist');
+    }
+    async function signedOut(version, branded = false, injection) {
+        const p = await page();
+        try {
+            if (injection) await injection(p);
+            await openLogin(p, f);
+            await applied(p, version);
+            await expect(p.locator(signIn)).toBeVisible();
+            await expect(p.locator(signIn)).toBeEnabled();
+            await p.locator(signIn).click({trial:true});
+            if (branded) {
+                for (const line of greeting) await expect(p.locator('#loginPage .loginDisclaimer')).toContainText(line);
+            }
+            return await fingerprint(p.locator(signIn));
+        } finally {
+            await p.context().close();
+        }
+    }
+    async function refresh(version) {
+        await member.reload();
+        await member.locator('.card:visible, a[href*="topParentId="]:visible').first().waitFor();
+        await applied(member, version);
+    }
+
+    try {
+        step('stock Dark, signed-out and administrator reference styles');
+        const stock = await signedOut('');
+        admin = await page();
+        await login(admin, f, f.admin);
+        const originalDashboard = await dashboard();
+        member = await page({cache:true});
+        await login(member, f);
+        await applied(member, '');
+        step('clean copy-and-paste installation without optional assets');
+        const originalMessage = lab.before.LoginDisclaimer || '';
+        await change(pkg.css, originalMessage);
+        await refresh(pkg.version);
+        const themed = await signedOut(pkg.version);
+        if (pkg.hasLogin) check(!isDeepStrictEqual(stock, themed), 'sign-in control did not change');
+        check(isDeepStrictEqual(originalDashboard, await dashboard()), 'administrator styles changed');
+
+        step('per-user CSS opt-out, override, removal and server fallback');
+        await userField('', true);
+        await applied(member, '');
+        await userField(pkg.css, true);
+        await applied(member, pkg.version);
+        await userField('', false);
+        await applied(member, pkg.version);
+        check((await lab.getBrand()).CustomCss === pkg.css, 'personal settings changed server CSS');
+        await member.goto(f.baseURL + '/web/#/home');
+        await refresh(pkg.version);
+
+        if (pkg.hasLogin) {
+            step('server splash, library artwork and login message');
+            await lab.installArt(pkg);
+            await change(pkg.css, greeting.join('\n\n'));
+            await signedOut(pkg.version, true);
+
+            step('versioned artwork at the same origin');
+            const folder = f.baseURL + '/themes/' + pkg.version + '/';
+            function options(prefix) {
+                return ':root:root{--mf-storefront:url("' + prefix + 'storefront.jpg");' +
+                    '--mf-wordmark:url("' + prefix + 'wordmark.svg")}';
+            }
+            await change(pkg.css + '\n' + options(folder), greeting.join('\n\n'));
+            const served = new Set();
+            await signedOut(pkg.version, true, p => p.route(folder + '**', route => {
+                const name = route.request().url().slice(folder.length);
+                if (!['wordmark.svg','storefront.jpg'].includes(name)) return route.abort();
+                served.add(name);
+                return route.fulfill(name === 'wordmark.svg' ?
+                    {contentType:'image/svg+xml', body:pkg.file('assets/brand/wordmark.svg')} :
+                    {contentType:'image/jpeg', body:pkg.file('assets/backgrounds/storefront.jpg')});
+            }));
+            check(served.size > 0, 'optional artwork was not requested');
+            step('missing optional versioned artwork and restrictive image policy');
+            const missing = f.baseURL + '/themes/' + pkg.version + '/missing/';
+            await change(pkg.css + '\n' + options(missing), greeting.join('\n\n'));
+            const hits = new Set();
+            const fallback = await signedOut(pkg.version, true, p => p.route(missing + '**', route => {
+                hits.add(route.request().url());
+                return route.fulfill({status:404, body:''});
+            }));
+            check(hits.size > 0 && isDeepStrictEqual(themed, fallback), 'missing artwork fallback failed');
+            await change(pkg.css, greeting.join('\n\n'));
+            let policySeen = false;
+            await signedOut(pkg.version, true, p => p.route('**/web/', async route => {
+                const res = await route.fetch({maxRedirects:0});
+                policySeen = true;
+                await route.fulfill({response:res, headers:{...res.headers(),
+                    'content-security-policy':"img-src 'self'; font-src 'self'"}});
+            }));
+            check(policySeen, 'restricted image policy was not exercised');
+        }
+
+        if (previous) {
+            step('upgrade, downgrade and reinstallation from verified archives');
+            for (const build of [previous, pkg, previous, pkg]) {
+                await change(build.css, greeting.join('\n\n'));
+                await refresh(build.version);
+                await signedOut(build.version, true);
+                check(isDeepStrictEqual(originalDashboard, await dashboard()), 'admin recovery failed');
+            }
+        } else {
+            step('pre-stable CSS reinstallation');
+            await change('', originalMessage);
+            await refresh('');
+            await change(pkg.css, originalMessage);
+            await refresh(pkg.version);
+        }
+        step('removal, original splash, message and library artwork');
+        await change('', originalMessage);
+        await lab.restore();
+        await refresh('');
+        step('reinstatement and recovery of a pre-existing third-party CSS setting');
+        const originalCSS = ':root { --lab-original: restored; }';
+        const old = {...lab.before, CustomCss:originalCSS};
+        await lab.setBrand(old);
+        await refresh('');
+        const originalMarker = () => member.evaluate(() =>
+            getComputedStyle(document.documentElement).getPropertyValue('--lab-original').trim());
+        await expect.poll(originalMarker).toBe('restored');
+        await dashboard();
+        await change(pkg.css, originalMessage);
+        await refresh(pkg.version);
+        await expect.poll(originalMarker).toBe('');
+        await change(originalCSS, originalMessage);
+        await refresh('');
+        await expect.poll(originalMarker).toBe('restored');
+        await lab.restore();
+        await refresh('');
+        await expect.poll(originalMarker).toBe('');
+        check(isDeepStrictEqual(stock, await signedOut('')), 'stock sign-in appearance did not return');
+        check(isDeepStrictEqual(originalDashboard, await dashboard()), 'stock admin appearance did not return');
+        check(!(await admin.locator(cssField).inputValue()), 'admin recovery field is not empty');
+    } finally {
+        // Local CSS is browser-profile specific. Discard all browser profiles before returning.
+        try {
+            await Promise.all(contexts.map(c => c.close()));
+            await browser.close();
+        } finally {
+            await lab.restore();
+        }
+    }
+    console.log('PASS packaged lifecycle ' + pkg.version);
+}
+main().catch(error => {
+    // Playwright errors can include form values, tokens or API paths. Never log the raw exception.
+    console.error('FAIL ' + phase + ' (' + error.name + '). Check synthetic fixture and version prerequisites.');
+    process.exitCode = 1;
+});

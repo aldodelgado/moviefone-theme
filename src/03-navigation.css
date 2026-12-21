@@ -1,0 +1,27 @@
+/* Do not change header position, dimensions, drawer toggles or content offsets. */
+html .skinHeader:not(.osdHeader):not(.semiTransparent),
+html .MuiAppBar-root:has(.MuiToolbar-root.padded-left) {
+  background-image: var(--jf-palette-AppBar-gradient);
+  box-shadow: inset 0 -1px var(--mf-border);
+}
+html .mainDrawer,
+html .MuiDrawer-root .MuiDrawer-paper { background-color: var(--mf-surface); }
+html .navMenuOption-selected,
+html .MuiDrawer-paper .MuiListItemButton-root.Mui-selected {
+  color: var(--mf-secondary);
+  background-color: var(--mf-panel);
+  box-shadow: inset .2rem 0 var(--mf-secondary);
+}
+html .emby-tab-button-active,
+html .MuiTabs-root .MuiTab-root.Mui-selected { color: var(--mf-secondary); }
+html .MuiTabs-indicator { background-color: var(--mf-secondary); }
+html .skinHeader .pageTitleWithDefaultLogo {
+  background-image: var(--mf-wordmark);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+/* Modern keeps the real server name alongside a decorative icon. */
+html .MuiToolbar-root.padded-left a.MuiButton-root .MuiButton-startIcon img[aria-hidden="true"] {
+  content: var(--mf-icon);
+}

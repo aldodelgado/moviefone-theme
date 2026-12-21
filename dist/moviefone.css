@@ -1,0 +1,153 @@
+/*! Moviefone 0.1.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
+/*
+ * MIT License
+ *
+ * Copyright (c) 2026 Aldo Delgado
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+:root { --mf-version: '0.1.0'; }
+
+/* 00-variables.css */
+/* Public theme palette. Use a trailing html:root block for overrides. */
+html:root {
+  --mf-background: #090912;
+  --mf-surface: #101025;
+  --mf-panel: #1a1230;
+  --mf-primary: #ff2e97;
+  --mf-secondary: #00e5ff;
+  --mf-accent: #9146ff;
+  --mf-gold: #ffd166;
+  --mf-text: #f5f3ff;
+  --mf-text-muted: #b5b1c8;
+  --mf-ink: #090912;
+  --mf-space: .5rem;
+  --mf-radius-small: .4rem;
+  --mf-radius-medium: .65rem;
+  --mf-radius-large: 1rem;
+  --mf-focus: 3px solid var(--mf-secondary);
+  --mf-glow: 0 0 1rem rgb(0 229 255 / 22%);
+  --mf-motion: 160ms;
+  --mf-border: rgb(181 177 200 / 34%);
+  --mf-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mf-heading: "Avenir Next Condensed", "Arial Narrow", var(--mf-font);
+  --mf-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --mf-stripe: linear-gradient(100deg, var(--mf-secondary) 53%, var(--mf-gold) 53% 73%, var(--mf-primary) 73%);
+  --mf-icon: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCIgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJvbGU9ImltZyI+PHRpdGxlPk1vdmllZm9uZTwvdGl0bGU+CjxyZWN0IHg9IjIiIHk9IjIiIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgcng9IjI0IiBmaWxsPSIjMTAxMDI1IiBzdHJva2U9IiMwMGU1ZmYiIHN0cm9rZS13aWR0aD0iMyIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkgOSkiPjxwYXRoIGQ9Ik0yMiAxMVExMiAxMiA5IDI0UTEwIDM4IDI5IDU2UTQ3IDcyIDYxIDcyUTcxIDcwIDczIDYwTDYwIDQ3UTU2IDQ0IDUzIDQ3TDQ2IDUzUTMxIDQ1IDI2IDM0TDMyIDI3UTM1IDIzIDMyIDIwWiIgZmlsbD0iIzAwZTVmZiIvPjxwYXRoIGQ9Ik00NCA5UTY4IDEwIDc0IDM1TTQ0IDIxUTU4IDIxIDYyIDM1IiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmMmU5NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgo8L3N2Zz4=");
+  --mf-wordmark: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgNjY0IDEwMCIgd2lkdGg9IjY2NCIgaGVpZ2h0PSIxMDAiIHJvbGU9ImltZyI+PHRpdGxlPk1vdmllZm9uZTwvdGl0bGU+CjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQgNykiPjxwYXRoIGQ9Ik0yMiAxMVExMiAxMiA5IDI0UTEwIDM4IDI5IDU2UTQ3IDcyIDYxIDcyUTcxIDcwIDczIDYwTDYwIDQ3UTU2IDQ0IDUzIDQ3TDQ2IDUzUTMxIDQ1IDI2IDM0TDMyIDI3UTM1IDIzIDMyIDIwWiIgZmlsbD0iIzAwZTVmZiIvPjxwYXRoIGQ9Ik00NCA5UTY4IDEwIDc0IDM1TTQ0IDIxUTU4IDIxIDYyIDM1IiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmMmU5NyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPgo8ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDkgMTIpIHNrZXdYKC0xMCkiIGZpbGwtcnVsZT0iZXZlbm9kZCI+PHBhdGggaWQ9ImxldHRlci0wIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwKSIgZmlsbD0iI2Y1ZjNmZiIgZD0iTTAgNjZWMEgxN0wzMyAyOCA0OSAwSDY1VjY2SDQ4VjMwTDMzIDU0IDE3IDMwVjY2WiIvPgo8cGF0aCBpZD0ibGV0dGVyLTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcyKSIgZmlsbD0iI2Y1ZjNmZiIgZD0iTTE0IDBINDRRNTggMCA1OCAxNFY1MlE1OCA2NiA0NCA2NkgxNFEwIDY2IDAgNTJWMTRRMCAwIDE0IDBaTTE4IDE2VjUwSDQwVjE2WiIvPgo8cGF0aCBpZD0ibGV0dGVyLTIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEzNykiIGZpbGw9IiNmNWYzZmYiIGQ9Ik0wIDBIMTlMMzEgNDUgNDQgMEg2M0w0MSA2NkgyMVoiLz4KPHBhdGggaWQ9ImxldHRlci0zIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgyMDcpIiBmaWxsPSIjZjVmM2ZmIiBkPSJNMCAwSDE4VjY2SDBaIi8+CjxwYXRoIGlkPSJsZXR0ZXItNCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjMyKSIgZmlsbD0iI2Y1ZjNmZiIgZD0iTTAgMEg1M1YxNUgxOFYyNUg0OFY0MEgxOFY1MUg1M1Y2NkgwWiIvPgo8cGF0aCBpZD0ibGV0dGVyLTUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDI5MikiIGZpbGw9IiNmZjJlOTciIGQ9Ik0wIDBINTNWMTZIMThWMjdINDdWNDNIMThWNjZIMFoiLz4KPHBhdGggaWQ9ImxldHRlci02IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNTIpIiBmaWxsPSIjZmYyZTk3IiBkPSJNMTQgMEg0NFE1OCAwIDU4IDE0VjUyUTU4IDY2IDQ0IDY2SDE0UTAgNjYgMCA1MlYxNFEwIDAgMTQgMFpNMTggMTZWNTBINDBWMTZaIi8+CjxwYXRoIGlkPSJsZXR0ZXItNyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDE3KSIgZmlsbD0iI2ZmMmU5NyIgZD0iTTAgNjZWMEgxN0w0MSAzNVYwSDU4VjY2SDQxTDE3IDMxVjY2WiIvPgo8cGF0aCBpZD0ibGV0dGVyLTgiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQ4MikiIGZpbGw9IiNmZjJlOTciIGQ9Ik0wIDBINTNWMTVIMThWMjVINDhWNDBIMThWNTFINTNWNjZIMFoiLz4KPHBhdGggZmlsbD0iIzAwZTVmZiIgZD0iTTAgNzNIMjgyVjc3SDBaIi8+CjxwYXRoIGZpbGw9IiNmZmQxNjYiIGQ9Ik0yODkgNzNIMzc3Vjc3SDI4OVoiLz4KPHBhdGggZmlsbD0iI2ZmMmU5NyIgZD0iTTM4NCA3M0g1NDJWNzdIMzg0WiIvPjwvZz4KPC9zdmc+");
+}
+
+/* MUI uses separate RGB channels for translucent interaction states. */
+html:root {
+  --jf-palette-background-default: var(--mf-background);
+  --jf-palette-background-defaultChannel: 9 9 18;
+  --jf-palette-background-paper: var(--mf-surface);
+  --jf-palette-background-paperChannel: 16 16 37;
+  --jf-palette-primary-main: var(--mf-primary);
+  --jf-palette-primary-mainChannel: 255 46 151;
+  --jf-palette-primary-contrastText: var(--mf-ink);
+  --jf-palette-primary-contrastTextChannel: 9 9 18;
+  --jf-palette-secondary-main: var(--mf-secondary);
+  --jf-palette-secondary-mainChannel: 0 229 255;
+  --jf-palette-secondary-contrastText: var(--mf-ink);
+  --jf-palette-text-primary: var(--mf-text);
+  --jf-palette-text-secondary: var(--mf-text-muted);
+  --jf-palette-divider: var(--mf-border);
+  --jf-palette-AppBar-defaultBg: var(--mf-surface);
+  --jf-palette-AppBar-transparentBg: rgb(9 9 18 / 92%);
+  --jf-palette-AppBar-gradient: linear-gradient(105deg, #18112b, #101025 60%, #0c1927);
+  --jf-card-borderRadius: var(--mf-radius-medium);
+}
+
+/* 01-typography.css */
+/* Text-only hooks keep Material Icons and symbol fonts intact. */
+html body { font-family: var(--mf-font); }
+html .sectionTitle,
+html .sectionTitleText {
+  color: var(--mf-text);
+  font-family: var(--mf-heading);
+  font-weight: 750;
+  letter-spacing: .018em;
+  line-height: 1.25;
+}
+html .cardText-secondary,
+html .fieldDescription { color: var(--mf-text-muted); }
+html .mediaInfoText,
+html .cardText-secondary { font-variant-numeric: tabular-nums; }
+
+/* 02-base.css */
+/* Avoid html/body background paints. The player can render below the shell. */
+html .backgroundContainer:not(.withBackdrop):not(.backgroundContainer-transparent) {
+  background-color: var(--mf-background);
+}
+html .emby-input,
+html .emby-textarea,
+html .emby-select {
+  color: var(--mf-text);
+  background-color: var(--mf-surface);
+  border-color: var(--mf-border);
+  border-radius: var(--mf-radius-small);
+}
+html .emby-input:focus,
+html .emby-select:focus,
+html .emby-textarea:focus { border-color: var(--mf-secondary); }
+html :is(button, a, input, select, textarea, [tabindex]):focus-visible,
+html .show-focus:focus {
+  outline: var(--mf-focus);
+  outline-offset: 2px;
+}
+html .emby-button.button-submit:not(:disabled) {
+  background-color: var(--mf-primary);
+  color: var(--mf-ink);
+  border-radius: var(--mf-radius-medium);
+  font-weight: 700;
+}
+html .emby-button.button-submit:focus-visible {
+  box-shadow: var(--mf-glow);
+}
+
+/* 03-navigation.css */
+/* Do not change header position, dimensions, drawer toggles or content offsets. */
+html .skinHeader:not(.osdHeader):not(.semiTransparent),
+html .MuiAppBar-root:has(.MuiToolbar-root.padded-left) {
+  background-image: var(--jf-palette-AppBar-gradient);
+  box-shadow: inset 0 -1px var(--mf-border);
+}
+html .mainDrawer,
+html .MuiDrawer-root .MuiDrawer-paper { background-color: var(--mf-surface); }
+html .navMenuOption-selected,
+html .MuiDrawer-paper .MuiListItemButton-root.Mui-selected {
+  color: var(--mf-secondary);
+  background-color: var(--mf-panel);
+  box-shadow: inset .2rem 0 var(--mf-secondary);
+}
+html .emby-tab-button-active,
+html .MuiTabs-root .MuiTab-root.Mui-selected { color: var(--mf-secondary); }
+html .MuiTabs-indicator { background-color: var(--mf-secondary); }
+html .skinHeader .pageTitleWithDefaultLogo {
+  background-image: var(--mf-wordmark);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+/* Modern keeps the real server name alongside a decorative icon. */
+html .MuiToolbar-root.padded-left a.MuiButton-root .MuiButton-startIcon img[aria-hidden="true"] {
+  content: var(--mf-icon);
+}

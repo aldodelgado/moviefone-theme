@@ -1,0 +1,178 @@
+name: Verify Moviefone
+on:
+  pull_request:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Rebuild and validate the exact checkout
+        run: |
+          set -euo pipefail
+          version=$(cat VERSION)
+          if [[ $GITHUB_REF_TYPE = tag ]]; then
+            [[ "$GITHUB_REF_NAME" = "v$version" ]]
+            [[ $(git cat-file -t "$GITHUB_REF") = tag ]]
+            [[ $(git rev-parse "$GITHUB_REF^{commit}") = "$GITHUB_SHA" ]]
+          fi
+          shellcheck scripts/release*.sh
+          ./scripts/release-test.sh
+          ./scripts/build.sh
+          git diff --exit-code -- dist/
+          ./scripts/check.sh
+          ./scripts/package.sh
+          ./scripts/release-verify.sh artifacts "$version" dist/moviefone.css
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-package
+          path: |
+            artifacts/moviefone.css
+            artifacts/moviefone-theme-*.zip
+            artifacts/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 7
+
+  lab:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        path: [root, subpath]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-package
+          path: artifacts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install lab dependencies only
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          if test -f package-lock.json; then npm ci --ignore-scripts; else npm install --ignore-scripts; fi
+          npm run test:harness
+          npm run test:css
+          python3 tests/fixture/test_lab.py
+          python3 tests/fixture/lab.py check
+          ./node_modules/.bin/playwright install --with-deps chromium firefox webkit
+      - name: Download the previous public pre-release for the stable lifecycle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ $(cat VERSION) =~ ^1\.0\.0(-rc\.[0-9]+)?$ ]]; then
+            prior=$(gh api --paginate 'repos/aldodelgado/moviefone-theme/releases?per_page=100' \
+                --jq '.[]|select(.draft == false and .prerelease == true)|.tag_name' \
+                | grep -E '^v0\.5\.[0-9]+$' | sort -V | tail -1)
+            ./scripts/release-download.sh "${prior#v}" "$RUNNER_TEMP/prior"
+          fi
+      - name: Rehearse installation on a fresh, temporary server
+        env:
+          LAB_MOUNT: ${{ matrix.path }}
+        run: |
+          set -euo pipefail
+          ./scripts/release-verify.sh artifacts "$(cat VERSION)" dist/moviefone.css
+          mount=()
+          if [[ "$LAB_MOUNT" = subpath ]]; then mount+=(--subpath); fi
+          prior=()
+          if [[ -d "$RUNNER_TEMP/prior" ]]; then prior+=("$RUNNER_TEMP/prior"); fi
+          python3 tests/fixture/lab.py up "${mount[@]}"
+          node tests/lifecycle/run.cjs artifacts "${prior[@]}"
+          python3 tests/fixture/lab.py down
+      - name: Verify the packaged CSS against reviewed snapshots
+        env:
+          LAB_MOUNT: ${{ matrix.path }}
+        run: |
+          set -euo pipefail
+          mount=()
+          if [[ "$LAB_MOUNT" = subpath ]]; then mount+=(--subpath); fi
+          python3 tests/fixture/lab.py up "${mount[@]}"
+          MF_CSS="$PWD/artifacts/moviefone.css" npm run test:visual
+      - name: Dispose of the lab
+        if: always()
+        run: python3 tests/fixture/lab.py down
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: visual-${{ matrix.path }}
+          path: |
+            test-results/visual/**/*.png
+            test-results/visual/**/matrix.json
+          retention-days: 7
+          if-no-files-found: warn
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'aldodelgado/moviefone-theme'
+    needs: [build, lab]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    environment: releases
+    concurrency:
+      group: moviefone-publication
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-package
+          path: artifacts
+      - name: Stage draft, verify the uploads, then publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./scripts/release-publish.sh
+
+  public-downloads:
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: verified-package
+          path: artifacts
+      - name: Check anonymous access and byte equality
+        run: |
+          set -euo pipefail
+          ./scripts/release-download.sh "$(cat VERSION)" "$RUNNER_TEMP/public" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in artifacts/*; do cmp "$f" "$RUNNER_TEMP/public/${f##*/}"; done
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Smoke-test the downloaded CSS in Jellyfin
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          if test -f package-lock.json; then npm ci --ignore-scripts; else npm install --ignore-scripts; fi
+          ./node_modules/.bin/playwright install --with-deps chromium
+          python3 tests/fixture/lab.py up
+          MF_CSS="$RUNNER_TEMP/public/moviefone.css" npm run test:smoke
+      - if: always()
+        run: python3 tests/fixture/lab.py down

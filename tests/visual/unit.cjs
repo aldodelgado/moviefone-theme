@@ -1,0 +1,45 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { PNG } = require('pngjs');
+const { checkFixture } = require('./helpers.cjs');
+const { compare, ratio } = require('./review.cjs');
+
+test('guard refuses remote, redirected and malformed fixture roots', () => {
+  const admin = { username: 'Clerk', password: 'example', token: 'example' };
+  const user = { ...admin, username: 'Member' };
+  const trial = (baseURL) => checkFixture({ admin, user, baseURL });
+  const loopback = 'http://127.0.0.1:18096';
+  trial(loopback);
+  trial(loopback + '/jellyfin');
+  for (const url of [
+    loopback + '/../',
+    loopback + '@example.com',
+    'https://example.com',
+    loopback + '?redirect=1',
+  ]) {
+    assert.throws(() => trial(url));
+  }
+});
+
+test('opaque color contrast reference values', () => {
+  assert.equal(ratio([0, 0, 0], [255, 255, 255]), 21);
+  assert.equal(ratio([0, 0, 0], [0, 0, 0]), 1);
+  assert.ok(ratio([255, 46, 151], [9, 9, 18]) >= 4.5);
+  assert.ok(ratio([255, 46, 151], [245, 243, 255]) < 4.5);
+});
+
+test('real PNG mismatch, size changes and stable image', () => {
+  const frame = (width, value) => {
+    const png = new PNG({ width, height: 8 });
+    png.data.fill(value);
+    for (let i = 3; i < png.data.length; i += 4) png.data[i] = 255;
+    return PNG.sync.write(png);
+  };
+  const a = frame(8, 0);
+  assert.equal(compare(a, a).ratio, 0);
+  assert.equal(compare(a, frame(7, 0)).reason, 'size');
+  const changed = compare(a, frame(8, 255));
+  assert.equal(changed.ratio, 1);
+  assert.ok(PNG.sync.read(changed.diff));
+});

@@ -1,0 +1,12 @@
+# Readiness
+
+Every milestone here is local until CI, an annotated tag, release verification and a public download smoke test pass. See COMPATIBILITY.md for the boundary between structural checks and use in a browser.
+
+| Requirement | Deliverable | Verification |
+| --- | --- | --- |
+| Inspect upstream and existing repository | SELECTORS.md, THIRD_PARTY.md, clean main history | Source inspected. Installed versions unknown |
+| Design before styling | BRAND.md, six concept JPGs, editable brand and department art, storefront | Concepts visually reviewed. Assets parsed and dimensions checked |
+| Safe installation | INSTALL.md, CUSTOMIZATION.md, TROUBLESHOOTING.md | CSS and archive checks local. Browser rehearsal pending |
+| Test and release process | tests/, scripts/release*.sh, GitHub workflow | Offline units and lint. Docker and CI pending |
+| Live rollout | INSTALL.md | No live change authorized or made |
+| 0.1.0 Visual foundation | Brand kit, modules 00–03, setup guides and isolated lab | Local structure and package checks. Browser acceptance pending |

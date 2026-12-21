@@ -1,0 +1,107 @@
+'use strict';
+const { PNG } = require('pngjs');
+const pixelmatch = require('pixelmatch').default;
+const fs = require('node:fs');
+const path = require('node:path');
+
+function compare(before, actual) {
+  const a = PNG.sync.read(before);
+  const b = PNG.sync.read(actual);
+  if (a.width !== b.width || a.height !== b.height) return { ratio: 1, reason: 'size' };
+  const diff = new PNG({ width: a.width, height: a.height });
+  const count = pixelmatch(a.data, b.data, diff.data, a.width, a.height, { threshold: 0.08 });
+  return { ratio: count / (a.width * a.height), diff: count && PNG.sync.write(diff) };
+}
+
+async function capture(page, output, baseline, name, verify, masks = []) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      Array.from(document.images)
+        .filter((img) => {
+          const b = img.getBoundingClientRect();
+          return img.currentSrc && b.width && b.top < innerHeight && b.bottom >= 0;
+        })
+        .map((img) => img.decode().catch(() => undefined)),
+    );
+  });
+  const options = {
+    animations: 'disabled',
+    caret: 'hide',
+    scale: 'css',
+    // Only during screenshot capture, redact the random lab name. The icon remains visible.
+    style:
+      'header a[href="#/"]:has(img[aria-hidden]) { font-family: monospace; color: transparent !important; text-shadow: none !important }',
+    mask: masks.map((selector) => page.locator(selector)),
+    maskColor: '#29263a',
+    timeout: 10000,
+  };
+  // Wait for two matching frames without modifying the application stylesheet.
+  let last = await page.screenshot(options);
+  for (let i = 0; i < 12; i++) {
+    await page.waitForTimeout(150);
+    const next = await page.screenshot(options);
+    if (next.equals(last)) break;
+    last = next;
+    if (i === 11) throw new Error('unstable frame');
+  }
+  fs.mkdirSync(output, { recursive: true });
+  fs.writeFileSync(path.join(output, name + '.png'), last);
+  if (!verify) return;
+  const expected = path.join(baseline, name + '.png');
+  if (!fs.existsSync(expected)) return name + ':unreviewed';
+  const change = compare(fs.readFileSync(expected), last);
+  if (change.ratio > 0.0005) {
+    if (change.diff) fs.writeFileSync(path.join(output, name + '-diff.png'), change.diff);
+    return name + ':' + (change.reason || change.ratio.toFixed(6));
+  }
+}
+
+function ratio(a, b) {
+  function luminance(parts) {
+    const [r, g, b] = parts
+      .map((value) => value / 255)
+      .map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return r * 0.2126 + g * 0.7152 + b * 0.0722;
+  }
+  const x = luminance(a),
+    y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+async function audit(page) {
+  const result = await page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const pairs = [];
+    let overflow = document.documentElement.scrollWidth > width + 1;
+    const color = (s) => /^rgb\(\d+, \d+, \d+\)$/.test(s) && s.match(/\d+/g).map(Number);
+    for (const el of document.querySelectorAll(
+      'label, button, h1, h2, .cardText, .inputLabel, .listItemBodyText, .sectionTitle, .MuiTypography-root',
+    )) {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height || r.right < 0 || r.left >= width || r.top >= innerHeight || r.bottom <= 0)
+        continue;
+      const s = getComputedStyle(el);
+      if (s.visibility !== 'visible' || !el.textContent.trim() || el.disabled) continue;
+      if (el.matches('#loginPage button:enabled') && (r.left < -1 || r.right > width + 1)) overflow = true;
+      if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      const fg = color(s.color);
+      const size = parseFloat(s.fontSize);
+      const aa = size >= 24 || (size >= 18.66 && Number(s.fontWeight) >= 700) ? 3 : 4.5;
+      for (let n = el; n && fg; n = n.parentElement) {
+        const layer = getComputedStyle(n);
+        if (layer.opacity !== '1' || layer.backgroundImage !== 'none') break;
+        if (layer.backgroundColor === 'rgba(0, 0, 0, 0)') continue;
+        const bg = color(layer.backgroundColor);
+        if (bg) pairs.push({ fg, bg, aa });
+        break;
+      }
+    }
+    return { overflow, pairs };
+  });
+  if (result.overflow) throw new Error('clipping');
+  if (result.pairs.some(({ fg, bg, aa }) => ratio(fg, bg) < aa)) throw new Error('contrast');
+  return result.pairs.length;
+}
+
+module.exports = { capture, audit, compare, ratio };

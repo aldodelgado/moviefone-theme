@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 664 100" width="664" height="100" role="img"><title>Moviefone</title>
+<g transform="translate(4 7)"><path d="M22 11Q12 12 9 24Q10 38 29 56Q47 72 61 72Q71 70 73 60L60 47Q56 44 53 47L46 53Q31 45 26 34L32 27Q35 23 32 20Z" fill="#00e5ff"/><path d="M44 9Q68 10 74 35M44 21Q58 21 62 35" stroke-width="5" fill="none" stroke="#ff2e97" stroke-linecap="round"/></g>
+<g transform="translate(109 12) skewX(-10)" fill-rule="evenodd"><path id="letter-0" transform="translate(0)" fill="#f5f3ff" d="M0 66V0H17L33 28 49 0H65V66H48V30L33 54 17 30V66Z"/>
+<path id="letter-1" transform="translate(72)" fill="#f5f3ff" d="M14 0H44Q58 0 58 14V52Q58 66 44 66H14Q0 66 0 52V14Q0 0 14 0ZM18 16V50H40V16Z"/>
+<path id="letter-2" transform="translate(137)" fill="#f5f3ff" d="M0 0H19L31 45 44 0H63L41 66H21Z"/>
+<path id="letter-3" transform="translate(207)" fill="#f5f3ff" d="M0 0H18V66H0Z"/>
+<path id="letter-4" transform="translate(232)" fill="#f5f3ff" d="M0 0H53V15H18V25H48V40H18V51H53V66H0Z"/>
+<path id="letter-5" transform="translate(292)" fill="#ff2e97" d="M0 0H53V16H18V27H47V43H18V66H0Z"/>
+<path id="letter-6" transform="translate(352)" fill="#ff2e97" d="M14 0H44Q58 0 58 14V52Q58 66 44 66H14Q0 66 0 52V14Q0 0 14 0ZM18 16V50H40V16Z"/>
+<path id="letter-7" transform="translate(417)" fill="#ff2e97" d="M0 66V0H17L41 35V0H58V66H41L17 31V66Z"/>
+<path id="letter-8" transform="translate(482)" fill="#ff2e97" d="M0 0H53V15H18V25H48V40H18V51H53V66H0Z"/>
+<path fill="#00e5ff" d="M0 73H282V77H0Z"/>
+<path fill="#ffd166" d="M289 73H377V77H289Z"/>
+<path fill="#ff2e97" d="M384 73H542V77H384Z"/></g>
+</svg>

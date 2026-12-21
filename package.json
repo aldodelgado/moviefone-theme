@@ -1,0 +1,21 @@
+{
+  "name": "moviefone-theme-tests",
+  "private": true,
+  "description": "Browser checks for the disposable Jellyfin fixture only",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test:visual": "node tests/visual/run.cjs verify",
+    "test:smoke": "node tests/visual/run.cjs smoke",
+    "test:capture": "node tests/visual/run.cjs capture",
+    "test:harness": "node --test tests/visual/unit.cjs tests/lifecycle/unit.cjs",
+    "test:css": "node tests/css.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "pixelmatch": "7.2.0",
+    "pngjs": "7.0.0",
+    "postcss": "8.5.35"
+  }
+}

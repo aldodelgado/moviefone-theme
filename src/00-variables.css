@@ -1,0 +1,49 @@
+/* Public theme palette. Use a trailing html:root block for overrides. */
+html:root {
+  --mf-background: #090912;
+  --mf-surface: #101025;
+  --mf-panel: #1a1230;
+  --mf-primary: #ff2e97;
+  --mf-secondary: #00e5ff;
+  --mf-accent: #9146ff;
+  --mf-gold: #ffd166;
+  --mf-text: #f5f3ff;
+  --mf-text-muted: #b5b1c8;
+  --mf-ink: #090912;
+  --mf-space: .5rem;
+  --mf-radius-small: .4rem;
+  --mf-radius-medium: .65rem;
+  --mf-radius-large: 1rem;
+  --mf-focus: 3px solid var(--mf-secondary);
+  --mf-glow: 0 0 1rem rgb(0 229 255 / 22%);
+  --mf-motion: 160ms;
+  --mf-border: rgb(181 177 200 / 34%);
+  --mf-font: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mf-heading: "Avenir Next Condensed", "Arial Narrow", var(--mf-font);
+  --mf-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --mf-stripe: linear-gradient(100deg, var(--mf-secondary) 53%, var(--mf-gold) 53% 73%, var(--mf-primary) 73%);
+  --mf-icon: url("data:image/svg+xml;base64,@ICON@");
+  --mf-wordmark: url("data:image/svg+xml;base64,@WORDMARK@");
+}
+
+/* MUI uses separate RGB channels for translucent interaction states. */
+html:root {
+  --jf-palette-background-default: var(--mf-background);
+  --jf-palette-background-defaultChannel: 9 9 18;
+  --jf-palette-background-paper: var(--mf-surface);
+  --jf-palette-background-paperChannel: 16 16 37;
+  --jf-palette-primary-main: var(--mf-primary);
+  --jf-palette-primary-mainChannel: 255 46 151;
+  --jf-palette-primary-contrastText: var(--mf-ink);
+  --jf-palette-primary-contrastTextChannel: 9 9 18;
+  --jf-palette-secondary-main: var(--mf-secondary);
+  --jf-palette-secondary-mainChannel: 0 229 255;
+  --jf-palette-secondary-contrastText: var(--mf-ink);
+  --jf-palette-text-primary: var(--mf-text);
+  --jf-palette-text-secondary: var(--mf-text-muted);
+  --jf-palette-divider: var(--mf-border);
+  --jf-palette-AppBar-defaultBg: var(--mf-surface);
+  --jf-palette-AppBar-transparentBg: rgb(9 9 18 / 92%);
+  --jf-palette-AppBar-gradient: linear-gradient(105deg, #18112b, #101025 60%, #0c1927);
+  --jf-card-borderRadius: var(--mf-radius-medium);
+}

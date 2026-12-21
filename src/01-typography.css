@@ -1,0 +1,14 @@
+/* Text-only hooks keep Material Icons and symbol fonts intact. */
+html body { font-family: var(--mf-font); }
+html .sectionTitle,
+html .sectionTitleText {
+  color: var(--mf-text);
+  font-family: var(--mf-heading);
+  font-weight: 750;
+  letter-spacing: .018em;
+  line-height: 1.25;
+}
+html .cardText-secondary,
+html .fieldDescription { color: var(--mf-text-muted); }
+html .mediaInfoText,
+html .cardText-secondary { font-variant-numeric: tabular-nums; }
