@@ -117,9 +117,26 @@ async function main() {
         }
     }
     async function refresh(version) {
-        await member.reload();
-        await member.locator('.card:visible, a[href*="topParentId="]:visible').first().waitFor();
-        await applied(member, version);
+        const responses = [];
+        const record = response => {
+            if (/\/branding\/configuration$/i.test(new URL(response.url()).pathname)) {
+                responses.push(response.json().then(data => ({
+                    status: response.status(),
+                    hasTheme: Boolean(data.CustomCss?.includes('--mf-version'))
+                })).catch(() => ({status: response.status()})));
+            }
+        };
+        member.on('response', record);
+        try {
+            await member.reload();
+            await member.locator('.card:visible, a[href*="topParentId="]:visible').first().waitFor();
+            await applied(member, version);
+        } catch (error) {
+            console.error('Branding requests on reload', await Promise.all(responses));
+            throw error;
+        } finally {
+            member.off('response', record);
+        }
     }
 
     try {
