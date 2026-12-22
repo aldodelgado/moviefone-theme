@@ -25,3 +25,5 @@ Adds compact portrait and landscape presentation, touch sizing, distance focus i
 ## 0.5.1 · 2026-12-22 · Responsive fixes
 
 Preserves the 0.5.0 design and improves narrow sign-in screens, wrapping, focus visibility and shelf containment. Keeps Jellyfin's native heading alignment and excludes player overlays from navigation styling. No migration or breaking change.
+
+Keeps Jellyfin’s native playback backdrop so the control bar leaves captions legible, including in increased contrast mode. Separates the episode title and collection metadata from Play at narrow desktop widths.

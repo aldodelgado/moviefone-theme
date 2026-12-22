@@ -226,9 +226,32 @@ async function playback(page, shot, setStep) {
   await expect.poll(() => video.evaluate((v, time) => v.paused && !v.seeking &&
     v.readyState >= 2 && Math.abs(v.currentTime - time) < 1 / 48, frame),
     { timeout: 15000 }).toBeTruthy();
+  // Web 12.4 throttles time updates for 700 ms. While paused, toggling the
+  // duration label refreshes the OSD immediately. Restore remaining time.
+  const duration = osd.locator('.osdDurationText');
+  await expect(duration).toHaveText(/^-/);
+  await duration.click();
+  await expect(duration).toHaveText('1:00');
+  await duration.click();
+  await expect(duration).toHaveText('-0:29');
+  await expect(osd.locator('.osdPositionText')).toHaveText('0:30');
+  const paused = await video.evaluate(v => ({
+    ready: v.paused && !v.seeking && v.readyState >= 2,
+    time: v.currentTime, length: v.duration,
+  }));
+  assert.ok(paused.ready && Math.abs(paused.time - frame) < 1 / 48 &&
+    Math.abs(paused.length - 60) <= 0.1, 'Paused fixture changed during OSD refresh');
+  const percent = await seek.evaluate(el => el.valueAsNumber);
+  assert.ok(Math.abs(percent - 100 * paused.time / paused.length) <= 0.1,
+    'Seek slider does not match the paused frame');
   await shot('player', ['.osdPositionText', '.osdEndTime', '.sliderBubble']);
-  if (await video.evaluate(v => v.paused)) await button('Pause');
-  await expect.poll(active, { timeout: 30000 }).toBeTruthy();
+  // A seeked frame can render before playback can resume. WebKit can
+  // subsequently reject the UI's outstanding play() request at Pause.
+  setStep('playback-resume');
+  await expect.poll(() => video.evaluate(v => v.paused && !v.seeking &&
+    v.readyState >= v.HAVE_FUTURE_DATA), { timeout: 15000 }).toBeTruthy();
+  await pressAndWait('Pause', 'playing');
+  await advancing();
   // Check the fixture cue on either of Jellyfin's text rendering paths.
   const caption = () => video.evaluate(hasFixtureCaption);
   // Use the active player's menu for both languages. This also establishes
@@ -286,7 +309,7 @@ async function playback(page, shot, setStep) {
   async function pressAndWait(name, event) {
     const state = await video.evaluateHandle((v, type) => {
       const seen = { done: false };
-      const target = type === 'pause' ? v : document;
+      const target = type === 'fullscreenchange' ? document : v;
       target.addEventListener(type, () => { seen.done = true; }, { once: true });
       return seen;
     }, event);
@@ -310,6 +333,9 @@ async function playback(page, shot, setStep) {
     }, { enter, viewport: page.viewportSize() });
     await advancing();
   }
+  setStep('playback-after-fullscreen');
+  await expect.poll(() => video.evaluate(v => !v.paused && !v.seeking &&
+    v.readyState >= v.HAVE_FUTURE_DATA)).toBeTruthy();
   setStep('playback-pause');
   await pressAndWait('Pause', 'pause');
   await expect.poll(() => video.evaluate(v => v.paused && !v.seeking)).toBeTruthy();
@@ -568,17 +594,21 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
   await shot('empty-search');
   await route('mypreferencesdisplay?userId=' + f.user.id, '#displayPreferencesPage [name=customCss]');
   await shot('preferences');
-  // Record both checks even if one fails. Always retain the failure.
+  // Play media with the real browser clock. Playwright's fixed guide time
+  // installs a clock in this entire context, including performance.now().
+  // Keep the guide check even if a player assertion fails.
   try {
-    await guide(page, route, shot, stock, diagnostics);
-  } catch (error) {
-    const line = error.stack?.match(/flows\.cjs:(\d+)/)?.[1];
-    diagnostics.issues.push('guide-check-' + (line || 'unknown'));
+    await route('details?id=' + f.ids.movie, '#itemDetailPage .btnPlay:visible');
+    setStep('playback');
+    await playback(page, shot, setStep);
+  } finally {
+    try {
+      await guide(page, route, shot, stock, diagnostics);
+    } catch (error) {
+      const line = error.stack?.match(/flows\.cjs:(\d+)/)?.[1];
+      diagnostics.issues.push('guide-check-' + (line || 'unknown'));
+    }
   }
-  await page.clock.setSystemTime(new Date());
-  await route('details?id=' + f.ids.movie, '#itemDetailPage .btnPlay:visible');
-  setStep('playback');
-  await playback(page, shot, setStep);
 }
 
 async function guide(page, route, shot, stock, diagnostics) {

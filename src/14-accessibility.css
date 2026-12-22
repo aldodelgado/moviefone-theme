@@ -13,8 +13,7 @@
 @media (prefers-contrast: more) {
   html:root { --mf-border: #b5b1c8; --mf-text-muted: var(--mf-text); }
   #loginPage > .margin-auto-y,
-  #itemDetailPage .detailSectionContent .overview,
-  #videoOsdPage .videoOsdBottom .osdControls {
+  #itemDetailPage .detailSectionContent .overview {
     background: var(--mf-background);
   }
 }

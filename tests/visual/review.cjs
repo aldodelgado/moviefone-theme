@@ -19,6 +19,8 @@ async function waitForAssets(page, timeout = 15000) {
     // decode() pending in WebKit, so re-evaluate the visible set on each frame.
     const decoding = new WeakMap();
     let fontCycle;
+    const requested = new Set();
+    let failedRequest = false;
     function loginTextReady(fonts) {
       // Jellyfin splits Noto Sans into weight and Unicode subsets. Check the
       // text actually painted, without requesting every face in its fallback list.
@@ -28,8 +30,17 @@ async function waitForAssets(page, timeout = 15000) {
         const text = el.innerText.trim();
         if (!text || style.visibility !== 'visible') continue;
         const family = style.fontFamily.split(',')[0];
-        if (!fonts.check(`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${family}`, text))
+        const descriptor = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${family}`;
+        if (!fonts.check(descriptor, text)) {
+          // A check alone never initiates a missing subset load. Ask for
+          // only this rendered label, once, after natural loading settles.
+          const key = JSON.stringify([descriptor, text]);
+          if (!requested.has(key)) {
+            requested.add(key);
+            fonts.load(descriptor, text).catch(() => { failedRequest = true; });
+          }
           return false;
+        }
       }
       return true;
     }
@@ -51,7 +62,7 @@ async function waitForAssets(page, timeout = 15000) {
         // Already-resolved promises can settle without discarding this frame.
         await Promise.resolve();
       }
-      if (fontCycle.failed) return 'font load failed';
+      if (failedRequest || fontCycle.failed) return 'font load failed';
       if (performance.now() >= deadline) return waitingFor;
       // A stylesheet swap can discard a loading face. Calling load() on
       // its WebKit wrapper races cancellation and changes the page's requests.
