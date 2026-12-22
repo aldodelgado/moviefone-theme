@@ -5,6 +5,24 @@ const vm = require('node:vm');
 const { PNG } = require('pngjs');
 const { checkFixture } = require('./helpers.cjs');
 const { compare, ratio, waitForAssets, findings } = require('./review.cjs');
+const { hasFixtureCaption } = require('./flows.cjs');
+
+test('caption check requires active fixture text on a showing track or visible Jellyfin overlay', () => {
+  const text = 'Caption 3 — Test transmission';
+  const read = (textTracks, overlays = []) => vm.runInNewContext('(' + hasFixtureCaption + ')(video)', {
+    video: { textTracks },
+    document: { querySelectorAll: selector => selector === '.videoSubtitlesInner' ? overlays : [] },
+    getComputedStyle: el => el,
+  });
+  const track = { mode: 'showing', activeCues: [{ text }] };
+  const overlay = { getClientRects: () => [{}], innerText: text, visibility: 'visible' };
+  assert.equal(read([track]), true);
+  assert.equal(read([], [overlay]), true);
+  assert.equal(read([{ ...track, activeCues: [{ text: 'unrelated' }] }]), false);
+  assert.equal(read([{ ...track, mode: 'hidden' }]), false);
+  assert.equal(read([], [{ ...overlay, visibility: 'hidden' }]), false);
+  assert.equal(read([], [{ ...overlay, getClientRects: () => [] }]), false);
+});
 
 test('audit keeps the one-pixel tolerance and reports clipping alongside low contrast', () => {
   const sample = { width: 720, scrollWidth: 721, buttons: [], pairs: [] };

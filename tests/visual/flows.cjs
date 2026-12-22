@@ -120,7 +120,22 @@ async function modernControls(page, shot, setStep, ids) {
   }
 }
 
+function hasFixtureCaption(v) {
+  const contains = text => /Test transmission/.test(text);
+  return Array.from(v.textTracks).some(track => track.mode === 'showing' &&
+    Array.from(track.activeCues || []).some(cue => contains(cue.text))) ||
+    Array.from(document.querySelectorAll('.videoSubtitlesInner')).some(el =>
+      el.getClientRects().length && getComputedStyle(el).visibility === 'visible' &&
+      contains(el.innerText));
+}
+
 async function playback(page, shot, setStep) {
+  // Each engine and variant shares a disposable account. Select the same
+  // starting tracks even if Jellyfin remembered a different audio stream.
+  const audio = page.locator('#itemDetailPage .selectAudio');
+  const english = audio.locator('option').filter({ hasText: /English|eng\b/i }).first();
+  await audio.selectOption({ value: await english.getAttribute('value') });
+  await expect(audio.locator('option:checked')).toHaveText(/English|eng\b/i);
   await page.locator('#itemDetailPage .btnPlay:visible').first().click();
   const video = page.locator('video:visible').first();
   const resume = page
@@ -147,11 +162,14 @@ async function playback(page, shot, setStep) {
   await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 15000 }).toBeGreaterThan(23);
   assert.ok(await video.evaluate((v) => v.currentTime < 37));
   await shot('player', ['.osdPositionText', '.osdEndTime', '.sliderBubble']);
-  for (const [name, language] of [
-    ['Audio', /Spanish|Español|spa\b/i],
-    ['Subtitles', /English|eng\b/i],
+  // Check the fixture cue on either of Jellyfin's text rendering paths.
+  const caption = () => video.evaluate(hasFixtureCaption);
+  for (const [name, language, phase] of [
+    ['Audio', /Spanish|Español|spa\b/i, 'audio'],
+    ['Subtitles', /\bOff\b/i, 'subtitles-off'],
+    ['Subtitles', /English|eng\b/i, 'subtitles-english'],
   ]) {
-    setStep('playback-' + name.toLowerCase());
+    setStep('playback-' + phase);
     await button(name);
     const option = page.locator('.actionSheetMenuItem:visible').filter({ hasText: language }).first();
     await option.click();
@@ -163,6 +181,7 @@ async function playback(page, shot, setStep) {
     await option.press('Enter');
     await option.waitFor({ state: 'hidden' });
     await expect(page.locator('.actionSheetMenuItem:visible')).toHaveCount(0);
+    if (phase === 'subtitles-off') await expect.poll(caption).toBe(false);
     if (name === 'Audio') {
       // Chromium can reload the media source after an audio switch. Let the
       // replacement stream advance before selecting the subtitle track.
@@ -180,18 +199,7 @@ async function playback(page, shot, setStep) {
   setStep('playback-cues');
   if (await video.evaluate((v) => v.paused)) await button('Pause');
   await expect.poll(active, { timeout: 30000 }).toBeTruthy();
-  await expect
-    .poll(
-      () =>
-        video.evaluate(
-          (v) =>
-            Array.from(v.textTracks).some(
-              (track) => track.mode === 'showing' && track.activeCues?.length,
-            ) || /Test transmission/.test(document.body.innerText),
-        ),
-      { timeout: 15000 },
-    )
-    .toBeTruthy();
+  await expect.poll(caption, { timeout: 15000 }).toBeTruthy();
   setStep('playback-fullscreen');
   await button('Fullscreen');
   await page.waitForFunction(() => !!document.fullscreenElement);
@@ -414,11 +422,20 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
   await shot('empty-search');
   await route('mypreferencesdisplay?userId=' + f.user.id, '#displayPreferencesPage [name=customCss]');
   await shot('preferences');
-  if (!stock) {
-    await route('details?id=' + f.ids.movie, '#itemDetailPage .btnPlay:visible');
-    setStep('playback');
-    await playback(page, shot, setStep);
+  // Record both checks even if one fails. Always retain the failure.
+  try {
+    await guide(page, route, shot, stock, diagnostics);
+  } catch (error) {
+    const line = error.stack?.match(/flows\.cjs:(\d+)/)?.[1];
+    diagnostics.issues.push('guide-check-' + (line || 'unknown'));
   }
+  await page.clock.setSystemTime(new Date());
+  await route('details?id=' + f.ids.movie, '#itemDetailPage .btnPlay:visible');
+  setStep('playback');
+  await playback(page, shot, setStep);
+}
+
+async function guide(page, route, shot, stock, diagnostics) {
   const fixed = new Date();
   fixed.setUTCMinutes(12, 0, 0);
   await page.clock.setFixedTime(fixed);
@@ -451,4 +468,4 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
     'channel grid is offset',
   );
 }
-module.exports = { browse };
+module.exports = { browse, hasFixtureCaption };

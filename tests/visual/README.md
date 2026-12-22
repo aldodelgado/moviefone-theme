@@ -19,6 +19,8 @@ For a downloaded package whose version matches the checkout, run `MF_CSS="$PWD/a
 
 ## Review
 
+Desktop runs exercise the player in both Dark and the candidate. They re-seed the resume point, select English audio, switch to Spanish during playback, turn subtitles off, then select English captions. The check requires the fixture's caption text in an active showing track or a visible Jellyfin subtitle element. An already checked menu item is insufficient.
+
 1. For first captures in a clean checkout, use `npm run test:capture` locally in place of verification. This renders candidate frames under `test-results/visual/<engine-version>/<profile>/{dark,theme}` without changing reviewed images. It still fails functional checks. Inspect `matrix.json` for the precise browser version, viewport, dates, recorded CSS checks and any failures. Capturing is never a passing comparison.
 2. Inspect both variants side by side. Check all menus and button labels, header overlap, card cropping, translucent contrast against light and dark posters, animation, focus and multilingual titles. Verify unrelated layout shifts against stock. The capture helper hides changing time labels and redacts the fixture server name only during screenshots. Traces, credentials and server configuration stay outside the outputs.
 3. Copy individually approved PNG files to matching paths under `tests/visual/baselines/`. Never commit a diff or an entire unreviewed capture tree. Keep a review note with the exact OS image, installed font package versions and browser versions in the change. Review root and subpath using the same reference images.

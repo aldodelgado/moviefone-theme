@@ -55,7 +55,12 @@ function watch(page, diag) {
   function issue(label) {
     diag.issues.push(label);
   }
-  page.on('pageerror', () => issue('exception'));
+  page.on('pageerror', (error) => {
+    // Retain a useful failure class without recording exception messages or URLs.
+    const type = ['TypeError', 'ReferenceError', 'SyntaxError', 'RangeError',
+      'AbortError', 'NotAllowedError', 'NotSupportedError'].includes(error.name) ? error.name : 'other';
+    issue('exception-' + type + '-' + phase);
+  });
   page.on('console', (event) => {
     if (event.type() !== 'error') return;
     if (diag.badLogin && /401|403/.test(event.text())) return;
@@ -226,6 +231,8 @@ async function main() {
           progress('install');
           saveMatrix();
           try {
+            // Desktop playback on stock Dark can update the viewer's history.
+            if (target.name === 'desktop') await resetResume();
             if (stock) await lab.restore();
             if (!stock && !version.startsWith('0.1.')) {
               const pkg = require('../lifecycle/lab.cjs').bundle(
