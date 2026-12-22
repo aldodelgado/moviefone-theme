@@ -53,16 +53,16 @@ test('an unresolved image or font fails the view before the whole job times out'
 });
 
 // Exercise the exact browser callback with an isolated document and controlled frames.
-function assetPage(images, nextFrame = () => {}, fonts = [], layout = () => {}) {
+function assetPage(images, nextFrame = () => {}, fonts = [], layout = () => {}, labels = []) {
   let frame = 0;
   if (!('ready' in fonts)) fonts.ready = Promise.resolve();
   if (!('status' in fonts)) fonts.status = 'loaded';
   const context = {
-    document: { images, fonts, documentElement: { getBoundingClientRect: layout } },
+    document: { images, fonts, documentElement: { getBoundingClientRect: layout }, querySelectorAll: () => labels },
     performance: { now: () => frame * 500 },
     innerWidth: 720,
     innerHeight: 450,
-    getComputedStyle: () => ({ visibility: 'visible' }),
+    getComputedStyle: el => ({ visibility: 'visible', ...el.style }),
     requestAnimationFrame(callback) {
       assert.ok(++frame <= 30, 'asset scan exceeded the in-page deadline');
       nextFrame(frame);
@@ -72,30 +72,43 @@ function assetPage(images, nextFrame = () => {}, fonts = [], layout = () => {}) 
   return { evaluate: fn => vm.runInNewContext('(' + fn.toString() + ')()', context) };
 }
 
-test('flushes layout and joins only requested fonts, including a late second load cycle', async () => {
+test('layout drives both font cycles without forcing discarded or unused faces to load', async () => {
   let frames = 0;
-  let loads = 0;
-  const fonts = [{ status: 'unloaded', load: () => assert.fail('unused font requested') }];
-  function addFace() {
-    fonts.status = 'loading';
-    let resolve;
-    fonts.ready = new Promise(done => { resolve = done; });
-    fonts.push({
-      status: 'loading',
-      async load() {
-        ++loads;
-        this.status = 'loaded';
-        fonts.status = 'loaded';
-        resolve();
-      },
-    });
-  }
+  let finish;
+  const load = () => assert.fail('explicit font request');
+  const fonts = [{ status: 'unloaded', load }];
   await waitForAssets(assetPage([], undefined, fonts, () => {
     frames++;
-    if (frames === 1 || frames === 3) addFace();
+    if (frames === 1 || frames === 3) {
+      fonts.status = 'loading';
+      fonts.ready = new Promise(done => { finish = done; });
+      fonts.push({ status: 'loading', load });
+    } else if (frames === 2 || frames === 4) {
+      if (frames === 2) fonts.pop();
+      else fonts.at(-1).status = 'loaded';
+      fonts.status = 'loaded';
+      finish();
+    }
   }));
-  assert.equal(loads, 2);
   assert.ok(frames >= 5);
+});
+
+test('visible login text must pass the browser font check for its own weight, family and glyphs', async () => {
+  const label = {
+    getClientRects: () => [{}], innerText: ' Sign In ',
+    style: { fontStyle: 'normal', fontWeight: '700', fontSize: '16px', fontFamily: '"Noto Sans", "Noto Sans HK"' },
+  };
+  const labels = [label, { getClientRects: () => [] }];
+  let checks = 0;
+  const fonts = Object.assign([], { check(font, text) {
+    assert.equal(font, 'normal 700 16px "Noto Sans"');
+    assert.equal(text, 'Sign In');
+    return ++checks > 2;
+  } });
+  await waitForAssets(assetPage([], undefined, fonts, undefined, labels));
+  assert.ok(checks >= 4);
+  fonts.check = () => false;
+  await assert.rejects(waitForAssets(assetPage([], undefined, fonts, undefined, labels)), /font readiness timed out/);
 });
 
 test('a replacement font cycle cannot use a stale readiness promise', async () => {
@@ -111,8 +124,12 @@ test('a replacement font cycle cannot use a stale readiness promise', async () =
 });
 
 test('a failed, stalled, or still-loading font always blocks capture', async () => {
-  const face = { status: 'loading', load: async () => { throw new Error('font download'); } };
-  await assert.rejects(waitForAssets(assetPage([], undefined, [face])), /font load failed/);
+  const face = { status: 'loading' };
+  await assert.rejects(waitForAssets(assetPage([], frame => {
+    if (frame === 2) face.status = 'error';
+  }, [face])), /font load failed/);
+  const rejected = Object.assign([], { ready: Promise.reject(new Error('font download')) });
+  await assert.rejects(waitForAssets(assetPage([], undefined, rejected)), /font load failed/);
   for (const fonts of [
     Object.assign([], { status: 'loading' }),
     Object.assign([], { ready: new Promise(() => {}) }),

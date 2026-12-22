@@ -7,7 +7,9 @@ const { connect, root, pinnedRc2 } = require('../lifecycle/lab.cjs');
 const { checkFixture } = require('./helpers.cjs');
 const { browse } = require('./flows.cjs');
 const { capture, audit } = require('./review.cjs');
-const { routeLab, stockCarousel, browserFault, canRetryFonts } = require('./diagnostics.cjs');
+const {
+  routeLab, stockCarousel, browserFault, canRetryFonts, hlsTrial, hlsSegment, hlsResult,
+} = require('./diagnostics.cjs');
 
 const targets = [
   ['portrait', 'mobile', 390, 844, true],
@@ -53,14 +55,16 @@ function saveMatrix() {
   fs.writeFileSync(path.join(output, 'matrix.json'), JSON.stringify(matrix, null, 2) + '\n');
 }
 
-function watch(page, diag) {
+function watch(page, diag, baseURL, hls) {
   function issue(label) {
     diag.issues.push(label);
   }
   page.on('pageerror', (error) => {
     // Retain a useful failure class without recording exception messages or URLs.
     const type = ['TypeError', 'ReferenceError', 'SyntaxError', 'RangeError',
-      'AbortError', 'NotAllowedError', 'NotSupportedError'].includes(error.name) ? error.name : 'other';
+      'AbortError', 'NotAllowedError', 'NotSupportedError', 'InvalidStateError', 'NotFoundError',
+      'NetworkError', 'SecurityError', 'QuotaExceededError', 'EncodingError', 'DOMException',
+      'Error'].includes(error.name) ? error.name : 'other';
     issue('exception-' + type + '-' + phase + '-' + browserFault(error.message));
   });
   page.on('console', (event) => {
@@ -69,6 +73,10 @@ function watch(page, diag) {
     issue('console-error-' + phase + '-' + browserFault(event.text()));
   });
   page.on('response', (r) => {
+    if (hls && r.ok()) {
+      const format = hlsSegment(baseURL, r.url());
+      if (format) hls[format]++;
+    }
     if (r.status() < 400 || (diag.badLogin && [401, 403].includes(r.status()))) return;
     issue('http-' + r.status() + '-' + r.request().resourceType());
   });
@@ -76,6 +84,7 @@ function watch(page, diag) {
 
 async function run(browser, f, info, stock, current, diag, row) {
   const origin = new URL(f.baseURL).origin;
+  const settings = hlsTrial(row, f.user.id, process.env.MF_HLS);
   const context = await browser.newContext({
     viewport: { width: info.width, height: info.height },
     hasTouch: info.touch,
@@ -87,7 +96,7 @@ async function run(browser, f, info, stock, current, diag, row) {
     serviceWorkers: 'block',
     storageState: {
       cookies: [],
-      origins: [{ origin, localStorage: [{ name: 'layout', value: info.layout }] }],
+      origins: [{ origin, localStorage: [{ name: 'layout', value: info.layout }, ...settings] }],
     },
   });
   try {
@@ -95,7 +104,7 @@ async function run(browser, f, info, stock, current, diag, row) {
     diag.badLogin = false;
     await context.route('**/*', route => routeLab(route, f.baseURL, diag.issues, row));
     const page = await context.newPage();
-    watch(page, diag);
+    watch(page, diag, f.baseURL, row.hls);
     page.setDefaultTimeout(15000);
     page.setDefaultNavigationTimeout(30000);
     const env = path.join(
@@ -150,6 +159,10 @@ async function run(browser, f, info, stock, current, diag, row) {
       }
     }
     if (!row.excludedPlugins) diag.issues.push('missing-lab-config');
+    if (row.hls) {
+      const failure = hlsResult(row.hls);
+      if (failure) diag.issues.push(failure);
+    }
     row.issues = [...new Set(diag.issues)];
     if (row.issues.length) throw new Error('browser-errors');
     if (row.regressions.length) throw new Error('visual-regression');
@@ -313,6 +326,7 @@ async function main() {
             errors.push([engine, target.name, variant, phase, row.reason].join('/'));
           } finally {
             saveMatrix();
+            if (row.hls) console.log('HLS transport', engine, variant, row.hls);
             console.log('Visual result', engine, target.name, variant,
               row.status, row.reason || '', row.testLine || '', (row.issues || []).join(','));
           }

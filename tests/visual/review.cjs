@@ -18,9 +18,21 @@ async function waitForAssets(page, timeout = 15000) {
     // Jellyfin recycles lazy images as shelves move. A detached image can leave
     // decode() pending in WebKit, so re-evaluate the visible set on each frame.
     const decoding = new WeakMap();
-    const loading = new WeakSet();
     let fontCycle;
-    let fontError = false;
+    function loginTextReady(fonts) {
+      // Jellyfin splits Noto Sans into weight and Unicode subsets. Check the
+      // text actually painted, without requesting every face in its fallback list.
+      for (const el of document.querySelectorAll('#loginPage .inputLabel, #loginPage button')) {
+        if (!el.getClientRects().length) continue;
+        const style = getComputedStyle(el);
+        const text = el.innerText.trim();
+        if (!text || style.visibility !== 'visible') continue;
+        const family = style.fontFamily.split(',')[0];
+        if (!fonts.check(`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${family}`, text))
+          return false;
+      }
+      return true;
+    }
     const deadline = performance.now() + 14000;
     let waitingFor = 'assets timed out';
     let stable = false;
@@ -35,25 +47,26 @@ async function waitForAssets(page, timeout = 15000) {
         const cycle = { promise: ready, settled: false };
         fontCycle = cycle;
         stable = false;
-        ready.then(() => { cycle.settled = true; }, () => { fontError = true; });
+        ready.then(() => { cycle.settled = true; }, () => { cycle.failed = true; });
         // Already-resolved promises can settle without discarding this frame.
         await Promise.resolve();
+      }
+      if (fontCycle.failed) return 'font load failed';
+      if (performance.now() >= deadline) return waitingFor;
+      // A stylesheet swap can discard a loading face. Calling load() on
+      // its WebKit wrapper races cancellation and changes the page's requests.
+      // Wait for the current set, then check every face still registered.
+      if (!fontCycle.settled || fonts.status === 'loading') {
+        waitingFor = 'font readiness timed out';
+        stable = false;
+        continue;
       }
       let pendingFont = false;
       for (const face of fonts) {
         if (face.status === 'error') return 'font load failed';
-        if (face.status !== 'loading') continue;
-        pendingFont = true;
-        // Join only in-flight faces. Calling load on unused faces would make
-        // the fixture fetch fonts the application never requested.
-        if (!loading.has(face)) {
-          loading.add(face);
-          face.load().catch(() => { fontError = true; });
-        }
+        if (face.status === 'loading') pendingFont = true;
       }
-      if (fontError) return 'font load failed';
-      if (performance.now() >= deadline) return waitingFor;
-      if (pendingFont || !fontCycle.settled || fonts.status === 'loading') {
+      if (pendingFont || !loginTextReady(fonts)) {
         waitingFor = 'font readiness timed out';
         stable = false;
         continue;
