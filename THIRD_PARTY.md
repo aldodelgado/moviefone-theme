@@ -4,6 +4,8 @@ Aldo Delgado licenses original code and documentation under [MIT](LICENSE). Orig
 
 The images under docs/previews/ document the theme running in Jellyfin Web. Jellyfin's interface and third-party elements shown in the screenshots retain their respective rights. The project's licenses cover only its original contributions.
 
+The two AI-generated poster sheets in `tests/fixture/` are original fictional artwork offered under the same CC BY 4.0 terms. They are for browser testing and stay outside the theme package.
+
 ## References reviewed
 
 - [Jellyfin Web v12.4](https://github.com/jellyfin/jellyfin-web/tree/v12.4) (GPL-2.0) for DOM names, palette channels and application boundaries. [Purple Haze](https://github.com/jellyfin/jellyfin-web/tree/v12.4/src/themes/purplehaze) informed the separation of bright progress, surface and focus colors. No upstream implementation or bundle is included.

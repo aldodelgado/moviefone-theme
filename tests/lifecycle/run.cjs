@@ -3,8 +3,7 @@ const {readFileSync} = require('node:fs');
 const {execFileSync} = require('node:child_process');
 const {join} = require('node:path');
 const {isDeepStrictEqual} = require('node:util');
-const {createHash} = require('node:crypto');
-const {root, bundle, connect, check} = require('./lab.cjs');
+const {root, bundle, connect, check, pinnedRc2} = require('./lab.cjs');
 
 const greeting = [
     'Hello, and welcome to Moviefone!',
@@ -243,12 +242,7 @@ async function main() {
             }
             if (pkg.version === '1.0.0-rc.3') {
                 step('restore the pinned rc.2 stylesheet, then reapply rc.3');
-                const rollback = execFileSync('git', ['show',
-                    'df652dd58d8981c1a109ce191670d0d8195b6889:dist/moviefone.css'
-                ], {cwd:root, encoding:'utf8'});
-                check(createHash('sha256').update(rollback).digest('hex') ===
-                    '5bf2e6032d347ae6e6c2a5b8b78ec2062a2fa0dfdf29731e24f0a1bc21a195f9', 'rc.2 bytes mismatch');
-                for (const build of [{version:'1.0.0-rc.2', css:rollback}, pkg]) {
+                for (const build of [pinnedRc2(), pkg]) {
                     await change(build.css, greeting.join('\n\n'));
                     await refresh(build.version);
                     await signedOut(build.version, true);

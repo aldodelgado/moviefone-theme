@@ -304,7 +304,7 @@ def libraries(api, user):
             return None
         by_name = {i["Name"]: i for i in found}
         if (
-            not {"Night Shift", "Unmarked Tape", "Video Club", "Opening Night", "Last Return"}
+            not {"Night Shift", "Unmarked Tape", "Video Club", "Opening Night", "Last Return", media.TITLES[3]}
             <= by_name.keys()
         ):
             return None
@@ -320,6 +320,7 @@ def libraries(api, user):
             return None
         return {
             "movie": by_name["Night Shift"]["Id"],
+            "longTitle": by_name[media.TITLES[3]]["Id"],
             "missing": by_name["Unmarked Tape"]["Id"],
             "series": by_name["Video Club"]["Id"],
             "season": episode["SeasonId"],

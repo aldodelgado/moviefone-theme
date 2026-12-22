@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const pw = require('playwright');
-const { connect, root } = require('../lifecycle/lab.cjs');
+const { connect, root, pinnedRc2 } = require('../lifecycle/lab.cjs');
 const { checkFixture } = require('./helpers.cjs');
 const { browse } = require('./flows.cjs');
 const { capture, audit } = require('./review.cjs');
@@ -30,7 +30,7 @@ function progress(next) {
   if (process.env.GITHUB_ACTIONS !== 'true') return;
   clearTimeout(timer);
   const row = matrix.at(-1);
-  const label = row ? [row.engine, row.name, row.stock ? 'dark' : 'theme', phase].join('/') : phase;
+  const label = row ? [row.engine, row.name, row.variant, phase].join('/') : phase;
   console.log('Visual check', label);
   // A stalled browser must fail early enough for the workflow to upload partial evidence.
   timer = setTimeout(() => {
@@ -101,7 +101,7 @@ async function run(browser, f, info, stock, current, diag, row) {
     const env = path.join(
       browser.browserType().name() + '-' + browser.version(),
       info.name,
-      stock ? 'dark' : 'theme',
+      row.variant,
     );
     const shot = async (name, masks = []) => {
       progress(name);
@@ -110,7 +110,7 @@ async function run(browser, f, info, stock, current, diag, row) {
         path.join(output, env),
         path.join(__dirname, 'baselines', env),
         name,
-        mode === 'verify',
+        mode === 'verify' && row.variant !== 'rc2',
         ['.headerClock', '.currentTime', '.clock', ...masks],
       );
       row.views.push(name);
@@ -130,6 +130,7 @@ async function run(browser, f, info, stock, current, diag, row) {
       info,
       shot,
       version: stock ? '' : current,
+      reference: row.variant === 'rc2',
       smoke,
       stock,
       setStep: progress,
@@ -138,7 +139,7 @@ async function run(browser, f, info, stock, current, diag, row) {
     row.issues = [...new Set(diag.issues)];
     if (row.issues.length) throw new Error('browser-errors');
     if (row.regressions.length) throw new Error('visual-regression');
-    row.status = mode === 'capture' ? 'awaiting review' : 'passed';
+    row.status = mode === 'capture' || row.variant === 'rc2' ? 'awaiting review' : 'passed';
   } finally {
     row.issues = [...new Set(diag.issues)];
     await context.close();
@@ -194,9 +195,18 @@ async function main() {
       await resetResume();
       for (const target of targetsToRun) {
         const diag = {};
-        for (const stock of smoke ? [false] : [true, false]) {
+        const variants = smoke ? ['theme'] : ['dark', 'theme'];
+        // Only development has a full checkout in Actions. Supplemental views
+        // use the same media and browser as the candidate, never as baselines.
+        if (!smoke && version === '1.0.0-rc.3' && engine === 'chromium' &&
+            (!process.env.CI || process.env.GITHUB_REF === 'refs/heads/development')) {
+          variants.unshift('rc2');
+        }
+        for (const variant of variants) {
+          const stock = variant === 'dark';
           const row = {
-            version,
+            version: variant === 'rc2' ? '1.0.0-rc.2' : version,
+            variant,
             date: new Date().toISOString().slice(0, 10),
             server: f.serverVersion,
             web: f.webVersion,
@@ -227,10 +237,10 @@ async function main() {
             const greeting = 'Hello, and welcome to Moviefone!\n\nYour favorite movies are just a click away.\n\nNo late fees. No rewind required.';
             await lab.setBrand({
               ...lab.before,
-              CustomCss: stock ? '' : css,
+              CustomCss: stock ? '' : variant === 'rc2' ? pinnedRc2().css : css,
               LoginDisclaimer: stock || version.startsWith('0.1.') ? lab.before.LoginDisclaimer : greeting,
             });
-            await run(browser, f, target, stock, version, diag, row);
+            await run(browser, f, target, stock, row.version, diag, row);
           } catch (e) {
             // Test URLs and errors may contain tokens. Report only safe identifiers.
             row.status = 'failed';
@@ -253,10 +263,10 @@ async function main() {
               : e.name === 'TimeoutError'
                 ? 'timeout'
                 : 'assertion-or-operation';
-            errors.push([engine, target.name, stock ? 'dark' : 'theme', phase, row.reason].join('/'));
+            errors.push([engine, target.name, variant, phase, row.reason].join('/'));
           } finally {
             saveMatrix();
-            console.log('Visual result', engine, target.name, stock ? 'dark' : 'theme',
+            console.log('Visual result', engine, target.name, variant,
               row.status, row.reason || '', row.testLine || '', (row.issues || []).join(','));
           }
         }

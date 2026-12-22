@@ -241,9 +241,10 @@ async function inspectDetails(view, kind, themed) {
   return covers.first();
 }
 
-async function browse({ page, f, info, shot, version, smoke, stock, setStep, diagnostics }) {
+async function browse({ page, f, info, shot, version, smoke, stock, reference, setStep, diagnostics }) {
   const { layout, touch, name } = info;
   const primary = name === 'desktop';
+  const candidate = !stock && !reference;
   const route = async (hash, selector) => {
     setStep(hash.split('?')[0]);
     await page.goto(f.baseURL + '/web/#/' + hash, { waitUntil: 'domcontentloaded' });
@@ -269,7 +270,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
     }
   }
   await shot('login');
-  if (primary && !stock && !smoke) {
+  if (primary && candidate && !smoke) {
     setStep('auth-error-recovery');
     diagnostics.badLogin = true;
     await recover(page, f, shot);
@@ -324,7 +325,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   const card = (id) => page.locator('#moviesPage .card[data-id="' + id + '"]:visible').first();
   const poster = card(f.ids.movie).locator('.cardScalable').first();
   await expect(poster.locator('.cardImageContainer').first()).toBeVisible();
-  if (!stock && await card(f.ids.movie).evaluate(el => el.matches('.portraitCard, .overflowPortraitCard'))) {
+  if (candidate && await card(f.ids.movie).evaluate(el => el.matches('.portraitCard, .overflowPortraitCard'))) {
     const edge = await poster.evaluate(el => {
       const style = getComputedStyle(el, '::after');
       return style.content !== 'none' && style.pointerEvents === 'none';
@@ -351,7 +352,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
     setStep(kind + '-content');
     let content;
     try {
-      content = await inspectDetails(view, kind, !stock);
+      content = await inspectDetails(view, kind, candidate);
       await expect(content).toBeVisible();
     } catch (error) {
       // Keep collecting screenshots for the other views. Every issue still fails the run.
@@ -385,7 +386,21 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   await detail(f.ids.season, 'season', /Season 1|Opening Night/);
   await detail(f.ids.episode, 'episode', 'Opening Night');
   await detail(f.ids.collection, 'collection', 'Weekend Picks');
-  if (!primary) return;
+  if (['desktop', 'reflow', 'portrait', 'tv'].includes(name)) {
+    await route('details?id=' + f.ids.longTitle, '#itemDetailPage:not(.hide) .mainDetailButtons');
+    setStep('long-title');
+    const nameBox = page.locator('#itemDetailPage:visible .nameContainer .itemName:visible').first();
+    await expect(nameBox).toContainText('An Exceptionally Long Title');
+    await shot('long-title');
+    const overlap = await nameBox.evaluate(el => {
+      const title = el.getBoundingClientRect();
+      const fields = document.querySelector('#itemDetailPage .trackSelections')?.getBoundingClientRect();
+      return fields?.height > 0 && title.bottom > fields.top + 1 &&
+        title.right > fields.left && title.left < fields.right;
+    });
+    if (overlap) diagnostics.issues.push('long-title-overlaps-tracks');
+  }
+  if (!primary || reference) return;
   await route('search', '#searchTextInput:visible');
   const query = page.locator('#searchTextInput');
   await query.fill('Night Shift');

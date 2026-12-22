@@ -490,7 +490,8 @@ html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:en
 }
 #itemDetailPage .nameContainer :is(.itemName, .parentName) {
   overflow-wrap: anywhere;
-  text-wrap: balance;
+  /* Preserve Jellyfin's single-line desktop titles and flexible mobile titles. */
+  text-wrap-style: balance;
 }
 #itemDetailPage .nameContainer h1 {
   color: var(--mf-text);
@@ -549,6 +550,12 @@ html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:en
 #itemDetailPage .detailTrackSelect:enabled {
   border-color: #766c87;
   min-block-size: 2.25em;
+  padding-inline-end: 1.8em;
+  text-overflow: ellipsis;
+}
+#itemDetailPage .trackSelections .selectArrowContainer {
+  top: 50%;
+  transform: translateY(-50%);
 }
 #itemDetailPage .detailTrackSelect:enabled:focus {
   border-color: var(--mf-secondary);

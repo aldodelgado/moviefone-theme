@@ -91,9 +91,11 @@ async function capture(page, output, baseline, name, verify, masks = []) {
     animations: 'disabled',
     caret: 'hide',
     scale: 'css',
-    // Only during screenshot capture, redact the random lab name. The icon remains visible.
+    // Only during capture, redact the random lab name and changing clock text.
+    // Keep the space reserved for both so the layout audit remains meaningful.
     style:
-      'header a[href="#/"]:has(img[aria-hidden]) { font-family: monospace; color: transparent !important; text-shadow: none !important }',
+      'header a[href="#/"]:has(img[aria-hidden]) { font-family: monospace; color: transparent !important; text-shadow: none !important }' +
+      '.endsAt, .currentTimeText { visibility: hidden !important }',
     mask: masks.map((selector) => page.locator(selector)),
     maskColor: '#29263a',
     timeout: 10000,
