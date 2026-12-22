@@ -683,6 +683,14 @@ html.layout-mobile #loginPage > .margin-auto-y {
   width: min(95%, 36rem);
   padding-inline: clamp(.65rem, 3vw, 1.25rem);
 }
+@media (max-width: 62.5em) {
+  /* Jellyfin moves the floated poster below the ribbon at this breakpoint.
+     The ribbon already reserves its width. Offset the float as in TV mode
+     so WebKit does not deduct another 25vw from the title and metadata. */
+  html.layout-desktop #itemDetailPage .detailPagePrimaryContainer > .detailImageContainer .card {
+    margin-inline-end: -25vw;
+  }
+}
 @media (max-width: 48rem) {
   #loginPage > .margin-auto-y {
     padding-block: var(--mf-space);

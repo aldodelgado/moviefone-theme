@@ -22,6 +22,7 @@ const targets = [
 const mode = process.argv[2];
 const smoke = mode === 'smoke';
 const matrix = [];
+let baselines;
 const output = path.join(root, 'test-results/visual');
 const errors = [];
 let phase = 'setup';
@@ -107,7 +108,7 @@ async function run(browser, f, info, stock, current, diag, row) {
       const failed = await capture(
         page,
         path.join(output, env),
-        path.join(__dirname, 'baselines', env),
+        baselines && path.join(baselines, env),
         name,
         mode === 'verify' && row.variant !== 'rc2',
         ['.headerClock', '.currentTime', '.clock', ...masks],
@@ -141,6 +142,13 @@ async function run(browser, f, info, stock, current, diag, row) {
       setStep: progress,
       diagnostics: diag,
     });
+    if (baselines && row.variant !== 'rc2') {
+      const reviewed = path.join(baselines, env);
+      for (const expected of fs.existsSync(reviewed) ? fs.readdirSync(reviewed) : []) {
+        if (!row.views.includes(path.basename(expected, '.png')))
+          row.regressions.push(expected + ':not-captured');
+      }
+    }
     if (!row.excludedPlugins) diag.issues.push('missing-lab-config');
     row.issues = [...new Set(diag.issues)];
     if (row.issues.length) throw new Error('browser-errors');
@@ -194,6 +202,19 @@ async function main() {
       'resume position did not round trip');
   }
   fs.mkdirSync(output, { recursive: true });
+  if (mode === 'verify') {
+    const directory = require('node:child_process').execFileSync('python3',
+      [path.join(__dirname, 'baselines.py')], { cwd: root, encoding: 'utf8' }).trim();
+    baselines = path.resolve(root, directory);
+    assert.equal(path.dirname(baselines), path.join(root, 'test-results'));
+    assert.notEqual(baselines, output);
+    process.on('exit', () => fs.rmSync(baselines, { recursive: true, force: true }));
+  }
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    const fonts = require('node:child_process').execFileSync('dpkg-query',
+      ['-W', '-f=${binary:Package} ${Version}\n', 'fonts-*'], { encoding: 'utf8' });
+    console.log('Capture fonts', fonts.split('\n').filter(line => /^fonts-\S+ \S+$/.test(line)).join(', '));
+  }
   const targetsToRun = smoke ? targets.slice(-1) : targets;
   for (const engine of smoke ? ['chromium'] : ['chromium', 'firefox', 'webkit']) {
     progress('launch-' + engine);

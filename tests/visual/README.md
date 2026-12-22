@@ -23,7 +23,7 @@ Desktop runs exercise the player in both Dark and the candidate. They re-seed th
 
 1. For first captures in a clean checkout, use `npm run test:capture` locally in place of verification. This renders candidate frames under `test-results/visual/<engine-version>/<profile>/{dark,theme}` without changing reviewed images. It still fails functional checks. Inspect `matrix.json` for the precise browser version, viewport, dates, recorded CSS checks and any failures. Capturing is never a passing comparison.
 2. Inspect both variants side by side. Check all menus and button labels, header overlap, card cropping, translucent contrast against light and dark posters, animation, focus and multilingual titles. Verify unrelated layout shifts against stock. The capture helper hides changing time labels and redacts the fixture server name only during screenshots. Traces, credentials and server configuration stay outside the outputs.
-3. Copy individually approved PNG files to matching paths under `tests/visual/baselines/`. Never commit a diff or an entire unreviewed capture tree. Keep a review note with the exact OS image, installed font package versions and browser versions in the change. Review root and subpath using the same reference images.
+3. Review each image on both paths, then record the original PNG’s SHA-256 in `tests/visual/baselines/approved.json` using the full relative capture path as the key. Store the approved PNGs for that profile in `tests/visual/baselines/<engine-version>/<profile>/dark.zip` or `theme.zip`. Each ZIP holds only bare PNG filenames. Keep a review note identifying the run, OS image, installed fonts, engines and any holds. Never commit diffs or accept an entire capture tree.
 4. Rerun verification. Missing baselines, dimension changes, an unstable frame or more than 0.05% changed pixels fail verification. Pixelmatch uses a 0.08 threshold. Inspect `*-diff.png` beside actual frames. Investigate any suspected upstream issue in stock Dark and report it independently.
 
 ## Scope and limits
@@ -34,4 +34,14 @@ The harness inspects the active Dark stylesheet, layout class, theme marker and 
 
 The 720 × 450 profile approximates reflow at 200% on a 1440 × 900 desktop. It cannot prove real browser zoom, hardware performance or remote behavior. Check those manually, plus focus and contrast on photographic surfaces, subtitle positioning and keyboard navigation through the complete player. The automatic contrast sample is limited to opaque text and solid backgrounds. Confirm account recovery on the isolated server through the PIN step separately. Browser tests request recovery but never read a PIN or change the account password. No native client is tested.
 
-No reviewed Jellyfin screenshots are bundled until a complete real-browser run has been inspected. Verification stays blocking while any matrix entry is missing.
+A missing baseline always fails verification. See the review notes alongside this guide for current coverage.
+
+## Reference integrity
+
+The ZIPs group original PNGs by profile. They stay out of the installation package. Run `python3 tests/visual/baselines.py` to verify the manifest and expand those images into a fresh directory under `test-results`. The command prints its path. Verification runs this step automatically and removes its temporary references on exit. Never use the capture directory as the reference directory. Missing screenshots fail in either direction.
+
+To replace an approved file, expand the current references, inspect the new image against stock on both mounts and replace only the reviewed PNG in the expanded directory. Calculate its hash with `shasum -a 256` and edit the corresponding manifest entry. Rebuild that group's ZIP from the expanded directory, using only the approved names at the root of the archive. Run the verifier and both fresh labs before submitting the change.
+
+## Lab controls
+
+The isolated Web configuration omits the Cast sender plugin so the fixture can load without fetching Google's SDK. Cast is outside these results. Unexpected off-origin requests, browser exceptions and console errors still fail. Stock Dark’s native horizontal shelf widths are checked against exact Web 12.4.0 measurements on the three tested browser builds. Any other clipping, including all themed clipping, fails. One fresh WebKit context is allowed only for an isolated font-readiness timeout with no earlier errors. Its first attempt remains in the matrix.

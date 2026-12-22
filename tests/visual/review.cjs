@@ -113,6 +113,12 @@ async function waitForAssets(page, timeout = 15000) {
 }
 
 async function capture(page, output, baseline, name, verify, masks = []) {
+  // Reflow puts the last clicked point over different cards as layouts shift.
+  // Leave remote focus, touch input and player control visibility untouched.
+  if (name !== 'player' && await page.evaluate(() =>
+    !navigator.maxTouchPoints && !document.documentElement.classList.contains('layout-tv'))) {
+    await page.mouse.move(1, 1);
+  }
   await waitForAssets(page);
   const options = {
     animations: 'disabled',
@@ -122,7 +128,7 @@ async function capture(page, output, baseline, name, verify, masks = []) {
     // Keep the space reserved for both so the layout audit remains meaningful.
     style:
       'header a[href="#/"]:has(img[aria-hidden]) { font-family: monospace; color: transparent !important; text-shadow: none !important }' +
-      '.endsAt, .currentTimeText { visibility: hidden !important }',
+      '.endsAt, .currentTimeText, #videoOsdPage .endsAtText { visibility: hidden !important }',
     mask: masks.map((selector) => page.locator(selector)),
     maskColor: '#29263a',
     timeout: 10000,

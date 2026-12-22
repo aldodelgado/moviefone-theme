@@ -1,0 +1,13 @@
+# Review of synthetic Web captures
+
+## 2026-12-22
+
+The first 343 references in this branch are from the [root run](https://github.com/aldodelgado/moviefone-theme/actions/runs/51012556640/attempts/1) on the isolated Jellyfin 12.4.0 Server and Web fixture. Each approved frame had zero differing pixels at the standard pixelmatch threshold against an individually inspected stock or themed frame from the earlier illustrated run and at least one capture from the [subpath attempts](https://github.com/aldodelgado/moviefone-theme/actions/runs/51012556640). The other available subpath comparison, if present, was within tolerance. See the per-image hashes in [approved.json](baselines/approved.json). These are visual references only. The original run failed browser and release checks.
+
+Dark and candidate references are separate. The rc.2 comparison frames are excluded.
+
+Reviews covered shelves, sign-in controls, title and metadata placement, visible actions, poster crops, focus, missing artwork and navigation. Holds include the squeezed WebKit reflow titles, changing tablet guide times, playback video and clocks, stale login messages, unmatched images and unverified states. The stock carousel measurements in diagnostics.cjs describe the default Jellyfin layout and never excuse a themed overflow. Each PNG remains byte-for-byte identical to the original capture.
+
+## Environment
+
+Ubuntu 24.04 x86-64 runner image 20261129.29.1 with Playwright 1.62.1, Chromium 151.0.7922.34, Firefox 153.0 and WebKit 26.5. The installation log records fonts-noto-color-emoji 2.047-0ubuntu0.24.04.1, fonts-liberation 1:2.1.5-3, fonts-wqy-zenhei 0.9.45-8, fonts-freefont-ttf 20211204+svn4273-2, fonts-tlwg-loma-otf 1:0.7.3-1, fonts-ipafont-gothic 00303-21ubuntu1 and fonts-unifont 1:15.1.01-1build1. Subsequent jobs print the full installed font list before capture.
