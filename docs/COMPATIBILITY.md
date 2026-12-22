@@ -11,7 +11,7 @@ Test target on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4, stock
 | 0.5.0 | 12.4.0 target | 12.4.0 target | Dark, Modern + Legacy | No engine launched | Matrix below | 2026-12-21 | Partial, static checks only |
 | 1.0.0-rc.1 | 12.4.0 | 12.4.0 | Dark, Modern + Legacy | Chromium 151.0.7922.34, Firefox 153.0, WebKit 26.5 | Matrix below | 2026-12-21 | Package build passed. Browser checks failed. Upgrade testing needs a published 0.5.x |
 | 1.0.0-rc.2 | 12.4.0 | 12.4.0 | Dark, Modern + Legacy | Chromium 151.0.7922.34, Firefox 153.0, WebKit 26.5 | Matrix below | 2026-12-21 | Chromium installation rehearsal passed on both mounts using source packages. Full acceptance open |
-| 1.0.0-rc.3 | 12.4.0 | 12.4.0 | Dark, Modern + Legacy | Chromium 151.0.7922.34, Firefox 153.0, WebKit 26.5 | Eight profiles | 2026-12-22 | Both paths exercised. [Review of 558 references](../tests/visual/REVIEW.md). Player checks pending |
+| 1.0.0-rc.3 | 12.4.0 | 12.4.0 | Dark, Modern + Legacy | Chromium 151.0.7922.34, Firefox 153.0, WebKit 26.5 | Eight profiles | 2026-12-22 | Both paths exercised. [Review of 564 references](../tests/visual/REVIEW.md). Playback errors under investigation |
 
 ## Candidate checks
 

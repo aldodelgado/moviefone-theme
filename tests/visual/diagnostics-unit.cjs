@@ -121,5 +121,6 @@ test('only one clean WebKit font timeout can restart a browser context', () => {
 test('browser errors receive fixed diagnostic labels without including any input data', () => {
   assert.equal(browserFault('AbortError at http://example.invalid/?key=secret'), 'interrupted');
   assert.equal(browserFault('HLS Error: mediaError https://example.invalid/'), 'hls');
+  assert.equal(browserFault('ReferenceError: e is not defined in blob:private'), 'missing-symbol');
   assert.equal(browserFault('arbitrary sensitive text'), 'unclassified');
 });
