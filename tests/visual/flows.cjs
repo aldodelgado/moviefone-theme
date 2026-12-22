@@ -6,12 +6,13 @@ const { openLogin, login, submit, applied } = require('./helpers.cjs');
 async function recover(page, f, shot) {
   // Sign-in failure is deliberately isolated from general console-error auditing.
   await submit(page, f, { username: 'Nonexistent Test Account', password: 'invalid' });
-  await page
-    .getByText(/Invalid username or password|You are not authorized/i)
-    .first()
-    .waitFor();
+  const toast = page.getByText(/Invalid username or password|You are not authorized/i).first();
+  // A translated, offscreen toast already counts as visible in Playwright.
+  await expect(toast).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#txtManualPassword')).toHaveValue('');
   await shot('notification');
+  await expect(toast).toBeInViewport({ ratio: 1 });
+  await toast.waitFor({ state: 'hidden' });
   await page.locator('#loginPage .btnForgotPassword').click();
   await page.locator('#forgotPasswordPage #txtName').fill(f.user.username);
   await shot('recovery', ['#forgotPasswordPage #txtName']);
@@ -23,6 +24,61 @@ async function recover(page, f, shot) {
     .first()
     .waitFor();
   // Do not screenshot a recovery PIN or the path of a reset file.
+}
+
+async function homeProgram(page, baseURL, diagnostics) {
+  // The server picks "On Now" by its own clock. Check that endpoint first,
+  // then request the real 12:00–12:30 slot from the same 72-hour XMLTV guide.
+  // Both responses are unmodified. Never follow a redirect with lab credentials.
+  const now = new Date();
+  now.setUTCDate(now.getUTCDate() + 1);
+  now.setUTCHours(12, 12, 0, 0);
+  const start = now.getTime() - 12 * 60000;
+  const end = start + 30 * 60000;
+  const endpoint = new URL(baseURL + '/LiveTv/Programs/Recommended');
+  const matches = url => url.origin === endpoint.origin &&
+    url.pathname.toLowerCase() === endpoint.pathname.toLowerCase() &&
+    [...url.searchParams].some(([key, value]) => key.toLowerCase() === 'isairing' && value === 'true');
+  await page.clock.setFixedTime(now);
+  await page.route(matches, async route => {
+    try {
+      assert.equal(route.request().method(), 'GET');
+      const current = await route.fetch({ maxRedirects: 0 });
+      assert.equal(current.status(), 200);
+      const { Items } = await current.json();
+      assert.equal(Items.length, 1);
+      assert.match(Items[0].Name, /^(Late Show|Coming Attractions)$/);
+      const url = new URL(route.request().url());
+      url.pathname = url.pathname.replace(/\/Recommended$/i, '');
+      for (const key of [...url.searchParams.keys()]) {
+        if (key.toLowerCase() === 'isairing') url.searchParams.delete(key);
+      }
+      url.searchParams.set('maxStartDate', now.toISOString());
+      url.searchParams.set('minEndDate', now.toISOString());
+      const response = await route.fetch({ url: url.href, maxRedirects: 0 });
+      assert.equal(response.status(), 200);
+      const slot = (await response.json()).Items;
+      assert.equal(slot.length, 1);
+      assert.equal(slot[0].Name, 'Late Show');
+      assert.equal(Date.parse(slot[0].StartDate), start);
+      assert.equal(Date.parse(slot[0].EndDate), end);
+      await route.fulfill({ response });
+    } catch {
+      diagnostics.issues.push('home-program-request-failed');
+      await route.abort('failed');
+    }
+  });
+  return async shot => {
+    const tile = page.locator('#homeTab .card[data-type="Program"]').first();
+    await expect(tile).toContainText('Late Show');
+    const bar = tile.locator('.itemProgressBar[data-automode="time"]');
+    await expect(bar).toHaveAttribute('data-starttime', String(start));
+    await expect(bar).toHaveAttribute('data-endtime', String(end));
+    await expect(bar.locator('.itemProgressBarForeground')).toBeVisible();
+    await shot('home');
+    await page.unroute(matches);
+    await page.clock.setSystemTime(new Date());
+  };
 }
 
 async function homeShelf(page) {
@@ -139,7 +195,14 @@ async function playback(page, shot, setStep) {
   await video.or(resume).first().waitFor();
   if (await resume.isVisible()) await resume.click();
   await video.waitFor();
-  const active = () => video.evaluate((v) => !v.paused && v.readyState >= 2);
+  const active = () => video.evaluate((v) => !v.paused && !v.seeking && v.readyState >= 2);
+  async function advancing() {
+    await expect.poll(active, { timeout: 30000 }).toBeTruthy();
+    const previous = await video.evaluate(v => v.currentTime);
+    await expect.poll(() => video.evaluate((v, time) =>
+      !v.paused && !v.seeking && v.readyState >= 2 && v.currentTime > time, previous),
+    { timeout: 15000 }).toBeTruthy();
+  }
   await expect.poll(active, { timeout: 30000 }).toBeTruthy();
   const osd = page.locator('#videoOsdPage');
   async function button(name) {
@@ -155,10 +218,15 @@ async function playback(page, shot, setStep) {
   await seek.click({ position: { x: rect.width / 2, y: rect.height / 2 } });
   await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 15000 }).toBeGreaterThan(23);
   assert.ok(await video.evaluate((v) => v.currentTime < 37));
-  await shot('player', ['.osdPositionText', '.osdEndTime', '.sliderBubble']);
-  // Finish the seek before allowing a stream reload. Avoid interrupting a
-  // pending play() promise while Jellyfin tears down the previous source.
+  // Verify the real slider first. Its midpoint can round to adjacent frames
+  // and cues. Capture the middle of a single frame in the 24 fps fixture.
   await expect.poll(() => video.evaluate(v => !v.seeking && v.readyState >= 2)).toBeTruthy();
+  const frame = (30 * 24 + 12.5) / 24;
+  await video.evaluate((v, time) => { v.currentTime = time; }, frame);
+  await expect.poll(() => video.evaluate((v, time) => v.paused && !v.seeking &&
+    v.readyState >= 2 && Math.abs(v.currentTime - time) < 1 / 48, frame),
+    { timeout: 15000 }).toBeTruthy();
+  await shot('player', ['.osdPositionText', '.osdEndTime', '.sliderBubble']);
   if (await video.evaluate(v => v.paused)) await button('Pause');
   await expect.poll(active, { timeout: 30000 }).toBeTruthy();
   // Check the fixture cue on either of Jellyfin's text rendering paths.
@@ -175,8 +243,29 @@ async function playback(page, shot, setStep) {
     setStep('playback-' + phase);
     await button(name);
     const option = page.locator('.actionSheetMenuItem:visible').filter({ hasText: language }).first();
+    await option.waitFor();
+    // Web 12.4 reloads the source for Firefox and players without audioTracks.
+    // Arm the listener before selection. The old source can still advance
+    // while the server prepares its replacement, and Pause would interrupt it.
+    const reload = name === 'Audio' && !await option.locator('.check:visible').count() &&
+      (page.context().browser().browserType().name() === 'firefox' || !await video.evaluate(v => !!v.audioTracks));
+    const playbackState = reload && await page.evaluateHandle(() => {
+      const state = { playing: false };
+      const onPlaying = event => {
+        if (!(event.target instanceof HTMLVideoElement)) return;
+        state.playing = true;
+        document.removeEventListener('playing', onPlaying, true);
+      };
+      document.addEventListener('playing', onPlaying, true);
+      return state;
+    });
     await option.click();
     await option.waitFor({ state: 'hidden' });
+    if (reload) {
+      await expect.poll(() => playbackState.evaluate(state => state.playing), { timeout: 30000 }).toBeTruthy();
+      await playbackState.dispose();
+    }
+    if (name === 'Audio') await advancing();
     await button(name);
     await option.locator('.check:visible').waitFor();
     // Desktop action sheets use buttons. Confirm the checked track with
@@ -185,19 +274,7 @@ async function playback(page, shot, setStep) {
     await option.waitFor({ state: 'hidden' });
     await expect(page.locator('.actionSheetMenuItem:visible')).toHaveCount(0);
     if (phase.startsWith('subtitles-off')) await expect.poll(caption).toBe(false);
-    if (name === 'Audio') {
-      // Chromium can reload the media source after an audio switch. Let the
-      // replacement stream advance before selecting the subtitle track.
-      if (await video.evaluate(v => v.paused)) await button('Pause');
-      await expect.poll(active, { timeout: 30000 }).toBeTruthy();
-      let previous = await video.evaluate(v => v.currentTime);
-      await expect.poll(async () => {
-        const current = await video.evaluate(v => v.currentTime);
-        const advancing = current > previous;
-        previous = current;
-        return advancing;
-      }, { timeout: 15000 }).toBeTruthy();
-    }
+    if (name === 'Audio') await advancing();
   }
   setStep('playback-cues');
   if (await video.evaluate((v) => v.paused)) await button('Pause');
@@ -219,6 +296,27 @@ async function playback(page, shot, setStep) {
 }
 
 async function inspectDetails(view, kind, themed, modern) {
+  if (themed && (kind === 'episode' || kind === 'collection')) {
+    const ribbon = view.locator('.detailRibbon');
+    await expect(ribbon.locator('.nameContainer')).toBeVisible();
+    await expect(ribbon.locator('.itemMiscInfo-primary')).toBeVisible();
+    await expect(ribbon.locator('.btnPlay')).toBeVisible();
+    // A narrow desktop ribbon can lose the poster width twice in WebKit.
+    // Check individual metadata items too, since they can overflow a flex box.
+    await expect.poll(() => ribbon.evaluate(el => {
+      const title = el.querySelector('.nameContainer').getBoundingClientRect();
+      const info = el.querySelector('.itemMiscInfo-primary');
+      const metadata = info.getBoundingClientRect();
+      const actions = el.querySelector('.mainDetailButtons').getBoundingClientRect();
+      const labels = [title, metadata, ...Array.from(info.children, item => item.getBoundingClientRect())];
+      if (title.bottom > metadata.top + 1 || metadata.bottom > el.getBoundingClientRect().bottom + 1) {
+        return false;
+      }
+      return labels.every(r => !r.width || !r.height ||
+        r.bottom <= actions.top + 1 || r.top >= actions.bottom - 1 ||
+        r.right <= actions.left + 1 || r.left >= actions.right - 1);
+    }), { message: 'Detail title, metadata and actions must not overlap' }).toBe(true);
+  }
   if (kind === 'movie' || kind === 'episode') {
     const play = view.locator('.mainDetailButtons .btnPlay');
     await expect(play).toBeVisible();
@@ -295,6 +393,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
     diagnostics.badLogin = false;
   }
   setStep('home');
+  const captureHome = name === 'tablet' ? await homeProgram(page, f.baseURL, diagnostics) : null;
   await login(page, f);
   await applied(page, version);
   const movies = page.locator('.card[data-id="' + f.ids.movies + '"]:visible').first();
@@ -304,7 +403,8 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
     await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement)
       .getPropertyValue('--jf-palette-primary-main').trim().toLowerCase())).toBe('#ff2e97');
   }
-  await shot('home');
+  if (captureHome) await captureHome(shot);
+  else await shot('home');
   if (smoke) return;
   if (primary) {
     setStep('home-shelf-forward-back');
