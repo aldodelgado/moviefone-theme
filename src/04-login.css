@@ -140,9 +140,14 @@ body:has(#forgotPasswordPage:not(.hide), .forgotPasswordPinPage:not(.hide))
   :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage) .emby-input:focus-visible {
     border-color: Highlight;
   }
+  :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage) .emby-button,
+  body:has(#forgotPasswordPage:not(.hide), .forgotPasswordPinPage:not(.hide))
+    > .dialogContainer .formDialogFooter .btnOption {
+    border: 2px solid transparent;
+  }
   :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage) .emby-button:focus-visible,
   body:has(#forgotPasswordPage:not(.hide), .forgotPasswordPinPage:not(.hide))
     > .dialogContainer .formDialogFooter .btnOption:focus-visible {
-    border: 2px solid Highlight;
+    border-color: Highlight;
   }
 }
