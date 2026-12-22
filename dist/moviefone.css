@@ -351,12 +351,86 @@ html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left
   background-color: var(--mf-panel);
   box-shadow: inset 0 0 0 2px var(--mf-secondary);
 }
+/* The modern library toolbar lives in the AppBar, outside the Movies page. */
+:is(
+  html:has(#moviesPage:not(.hide)) .MuiAppBar-root .MuiToolbar-dense
+    .MuiButtonGroup-contained button:has(svg[data-testid="PlayArrowIcon"]),
+  #moviesPage #moviesTab .btnPlayAll
+):enabled {
+  background-color: var(--mf-primary);
+  color: var(--mf-ink);
+}
+:is(
+  html:has(#moviesPage:not(.hide)) .MuiAppBar-root .MuiToolbar-dense
+    .MuiButtonGroup-contained button:has(svg[data-testid="ShuffleIcon"]),
+  #moviesPage #moviesTab .btnShuffle
+):enabled {
+  background-color: var(--mf-surface);
+  color: var(--mf-text);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(
+    html:has(#moviesPage:not(.hide)) .MuiAppBar-root .MuiToolbar-dense
+      .MuiButtonGroup-contained button:has(svg:is([data-testid="PlayArrowIcon"], [data-testid="ShuffleIcon"])),
+    #moviesPage #moviesTab :is(.btnPlayAll, .btnShuffle)
+  ):enabled:hover {
+    background-image: linear-gradient(rgb(245 243 255 / 9%), rgb(245 243 255 / 9%));
+  }
+}
+:is(
+  html:has(#moviesPage:not(.hide)) .MuiAppBar-root .MuiToolbar-dense .MuiButtonBase-root,
+  #moviesPage #moviesTab :is(.btnPlayAll, .btnShuffle, .btnFilter, .btnSort, .btnSelectView)
+):is(:focus-visible, .Mui-focusVisible) {
+  outline: var(--mf-focus);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 3px var(--mf-secondary), inset 0 0 0 5px var(--mf-ink);
+}
+html:has(#moviesPage:not(.hide)) .MuiAppBar-root .MuiToolbar-dense
+button:has(svg[data-testid="FilterAltIcon"]) .MuiBadge-dot:not(.MuiBadge-invisible),
+#moviesPage #moviesTab .btnFilter-wrapper .filterIndicator:not(.hide) {
+  background-color: var(--mf-gold);
+  color: var(--mf-ink);
+  box-shadow: 0 0 0 1px var(--mf-surface);
+}
 :is(#filter-popover, #sort-popover, #selectview-popover) .MuiPaper-root {
   background-color: var(--mf-surface);
   background-image: none;
   color: var(--mf-text);
   border-radius: var(--mf-radius-medium);
   box-shadow: 0 1rem 3rem #02020980, inset 0 0 0 1px var(--mf-border);
+}
+/* An accordion is also MUI Paper. Keep the frame on the popover only. */
+html:has(#moviesPage:not(.hide)) #filter-popover .MuiAccordion-root {
+  background: transparent;
+  border-radius: 0;
+  border-block-end: 1px solid var(--mf-border);
+  box-shadow: none;
+}
+html:has(#moviesPage:not(.hide)) #filter-popover .MuiAccordion-root::before { content: none; }
+html:has(#moviesPage:not(.hide)) #filter-popover .MuiFormControlLabel-root {
+  margin-inline: 0;
+  border-radius: var(--mf-radius-small);
+}
+html:has(#moviesPage:not(.hide)) .filterDialog .collapseContent { background-color: var(--mf-surface); }
+html:has(#moviesPage:not(.hide)) .filterDialog label:has(input[type="checkbox"]) {
+  border-radius: var(--mf-radius-small);
+}
+html:has(#moviesPage:not(.hide)) :is(
+  #filter-popover .MuiAccordionSummary-root[aria-expanded="true"],
+  #filter-popover .MuiFormControlLabel-root:has(input:checked),
+  .filterDialog .emby-collapse:has(> .collapseContent.expanded) > .emby-collapsible-button,
+  .filterDialog label:has(input:checked)
+) { background-color: var(--mf-panel); }
+html:has(#moviesPage:not(.hide)) :is(
+  #filter-popover .MuiAccordionSummary-root:is(:focus-visible, .Mui-focusVisible),
+  #filter-popover .MuiFormControlLabel-root:has(input:focus-visible),
+  .filterDialog .emby-collapsible-button:focus-visible,
+  .filterDialog label:has(input[type="checkbox"]:focus)
+) {
+  outline: var(--mf-focus);
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 3px var(--mf-secondary);
 }
 :is(#filter-popover, #sort-popover, #selectview-popover) .MuiMenuItem-root.Mui-selected,
 html .alphaPickerButton-selected {
