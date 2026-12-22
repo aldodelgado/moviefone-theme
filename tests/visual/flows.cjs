@@ -245,12 +245,12 @@ async function playback(page, shot, setStep) {
   assert.ok(Math.abs(percent - 100 * paused.time / paused.length) <= 0.1,
     'Seek slider does not match the paused frame');
   await shot('player', ['.osdPositionText', '.osdEndTime', '.sliderBubble']);
-  // A seeked frame can render before playback can resume. WebKit can
-  // subsequently reject the UI's outstanding play() request at Pause.
+  // A paused WebKit player can intentionally hold only its current
+  // frame. Request playback first, then wait for both buffering and motion.
   setStep('playback-resume');
-  await expect.poll(() => video.evaluate(v => v.paused && !v.seeking &&
-    v.readyState >= v.HAVE_FUTURE_DATA), { timeout: 15000 }).toBeTruthy();
   await pressAndWait('Pause', 'playing');
+  await expect.poll(() => video.evaluate(v => !v.paused && !v.seeking &&
+    v.readyState >= v.HAVE_FUTURE_DATA), { timeout: 15000 }).toBeTruthy();
   await advancing();
   // Check the fixture cue on either of Jellyfin's text rendering paths.
   const caption = () => video.evaluate(hasFixtureCaption);
@@ -425,6 +425,12 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
     await page.locator(selector).first().waitFor();
     await applied(page, version);
   };
+  // Hidden time labels still occupy their real width. Crossing 10 UTC
+  // moves the TV header buttons and centered detail metadata. Keep
+  // playback on its native clock and reserve the tablet guide slot.
+  const layoutTime = new Date();
+  layoutTime.setUTCHours(9, 12, 0, 0);
+  if (name === 'landscape' || name === 'tv') await page.clock.setFixedTime(layoutTime);
   setStep('login');
   await openLogin(page, f);
   await applied(page, version);
@@ -539,6 +545,14 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
       const line = error.stack?.match(/flows\.cjs:(\d+)/)?.[1];
       diagnostics.issues.push(kind + '-content-' + (line || 'unknown'));
     }
+    // The mobile hero uses a detached Image, then a CSS background.
+    // document.images cannot tell us when this fixture art is painted.
+    if (kind === 'movie' && name === 'portrait') {
+      const banner = view.locator('#itemBackdrop');
+      await expect(banner).toBeVisible();
+      await expect.poll(() => banner.evaluate(el => !el.classList.contains('lazy-hidden') &&
+        el.style.backgroundImage.includes('url(')), { timeout: 15000 }).toBeTruthy();
+    }
     await shot(kind);
     if (content && await content.isVisible() && await content.evaluate(el => {
       const rect = el.getBoundingClientRect();
@@ -549,6 +563,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
       await shot(kind + '-content');
     }
   };
+  if (name === 'tablet') await page.clock.setFixedTime(layoutTime);
   await detail(f.ids.movie, 'movie', 'Night Shift');
   if (!primary) {
     await page.goBack();

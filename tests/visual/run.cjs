@@ -59,6 +59,20 @@ function watch(page, diag, baseURL, hls) {
   function issue(label) {
     diag.issues.push(label);
   }
+  // Correlate a possible HLS worker fallback without logging a worker
+  // URL, stream ID, credentials, query string or arbitrary error text.
+  let firstSegment;
+  const spanish = () => phase === 'playback-audio-spanish';
+  if (hls) {
+    hls.workers = hls.earlyWorkerExits = hls.firstSegmentRepeats = 0;
+    page.on('worker', worker => {
+      if (!spanish()) return;
+      hls.workers++;
+      worker.once('close', () => {
+        if (spanish()) hls.earlyWorkerExits++;
+      });
+    });
+  }
   page.on('pageerror', (error) => {
     // Retain a useful failure class without recording exception messages or URLs.
     const type = ['TypeError', 'ReferenceError', 'SyntaxError', 'RangeError',
@@ -75,7 +89,14 @@ function watch(page, diag, baseURL, hls) {
   page.on('response', (r) => {
     if (hls && r.ok()) {
       const format = hlsSegment(baseURL, r.url());
-      if (format) hls[format]++;
+      if (format) {
+        hls[format]++;
+        const segment = new URL(r.url()).pathname.split('/').at(-1);
+        if (spanish() && /^\d+\./.test(segment)) {
+          if (segment === firstSegment) hls.firstSegmentRepeats++;
+          firstSegment ??= segment;
+        }
+      }
     }
     if (r.status() < 400 || (diag.badLogin && [401, 403].includes(r.status()))) return;
     issue('http-' + r.status() + '-' + r.request().resourceType());

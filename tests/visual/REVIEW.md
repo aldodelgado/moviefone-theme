@@ -41,3 +41,26 @@ The 720 × 450 layout keeps episode and collection metadata clear of Play. Short
 - `firefox-153.0/reflow/theme/home.png`
 - `webkit-26.5/desktop/dark/grid.png`
 - `webkit-26.5/desktop/dark/movies.png`
+
+## Paused player review on December 22
+
+The [paired capture](https://github.com/aldodelgado/moviefone-theme/actions/runs/51030032042) used the same three browser builds and runner family. Each of six paused player images was byte-identical at both mounts. At frame 732 the full caption clears the slider. Both variants show 29 seconds left, the same thumb position and unobscured controls. The capture precedes the audio switch and fullscreen test. A matching still does not certify playback.
+
+There are now 558 references. The following 16 replacements correct a stale resume stripe left by another profile. Each inspected stripe is now 30% wide for an 18-second position in a 60-second movie. No rating, backdrop or clock discrepancy was accepted. WebKit’s landscape Movies view on the root path also matched both mounts of the [earlier run](https://github.com/aldodelgado/moviefone-theme/actions/runs/51025883162) byte for byte. The latest subpath attempt timed out on that profile’s login fonts.
+
+- `firefox-153.0/landscape/dark/movies.png`
+- `firefox-153.0/landscape/theme/movies.png`
+- `firefox-153.0/legacy-mobile/dark/home.png`
+- `firefox-153.0/legacy-mobile/theme/home.png`
+- `firefox-153.0/portrait/dark/home.png`
+- `firefox-153.0/portrait/theme/home.png`
+- `firefox-153.0/reflow/dark/home.png`
+- `firefox-153.0/reflow/dark/movies.png`
+- `firefox-153.0/reflow/theme/home.png`
+- `firefox-153.0/reflow/theme/movies.png`
+- `webkit-26.5/landscape/theme/movies.png`
+- `webkit-26.5/legacy-mobile/theme/home.png`
+- `webkit-26.5/portrait/dark/home.png`
+- `webkit-26.5/portrait/theme/home.png`
+- `webkit-26.5/reflow/dark/home.png`
+- `webkit-26.5/reflow/dark/movies.png`

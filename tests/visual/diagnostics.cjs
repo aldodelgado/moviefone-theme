@@ -112,6 +112,7 @@ function browserFault(message) {
   if (/HLS Error|fragLoadError|bufferAppendError/i.test(message)) return hlsFault(message);
   for (const [label, pattern] of [
     ['cue-removal', /error removing cue from textTrack/i],
+    ['missing-symbol', /(?:ReferenceError: )?\b[a-zA-Z_$] is not defined\b/],
     ['empty-rejection', /^(?:undefined|null|\[object (?:Object|Event)\])?$/i],
     ['media-decode', /NS_ERROR_DOM_MEDIA|NS_ERROR_DOM_AUDIO|decode error|EncodingError/i],
     ['media-source', /SourceBuffer|MediaSource|appendBuffer|QuotaExceededError/i],
