@@ -18,19 +18,46 @@ async function waitForAssets(page, timeout = 15000) {
     // Jellyfin recycles lazy images as shelves move. A detached image can leave
     // decode() pending in WebKit, so re-evaluate the visible set on each frame.
     const decoding = new WeakMap();
+    const loading = new WeakSet();
+    let fontCycle;
+    let fontError = false;
     const deadline = performance.now() + 14000;
     let waitingFor = 'assets timed out';
     let stable = false;
     for (;;) {
       await new Promise(resolve => requestAnimationFrame(resolve));
+      // Force layout before sampling fonts. Lazy WebKit font faces may not have
+      // started loading when the login form or a recycled card first appears.
+      document.documentElement.getBoundingClientRect();
+      const fonts = document.fonts;
+      const ready = fonts.ready;
+      if (!fontCycle || fontCycle.promise !== ready) {
+        const cycle = { promise: ready, settled: false };
+        fontCycle = cycle;
+        stable = false;
+        ready.then(() => { cycle.settled = true; }, () => { fontError = true; });
+        // Already-resolved promises can settle without discarding this frame.
+        await Promise.resolve();
+      }
+      let pendingFont = false;
+      for (const face of fonts) {
+        if (face.status === 'error') return 'font load failed';
+        if (face.status !== 'loading') continue;
+        pendingFont = true;
+        // Join only in-flight faces. Calling load on unused faces would make
+        // the fixture fetch fonts the application never requested.
+        if (!loading.has(face)) {
+          loading.add(face);
+          face.load().catch(() => { fontError = true; });
+        }
+      }
+      if (fontError) return 'font load failed';
       if (performance.now() >= deadline) return waitingFor;
-      if (document.fonts.status === 'loading') {
+      if (pendingFont || !fontCycle.settled || fonts.status === 'loading') {
         waitingFor = 'font readiness timed out';
         stable = false;
         continue;
       }
-      await document.fonts.ready;
-      if (Array.from(document.fonts).some(face => face.status === 'error')) return 'font load failed';
       let pending = false;
       for (const img of document.images) {
         if (!img.currentSrc && !img.getAttribute('src') && !img.getAttribute('srcset')) continue;
@@ -67,7 +94,7 @@ async function waitForAssets(page, timeout = 15000) {
           pending = true;
         }
       }
-      if (!pending && stable) return;
+      if (!pending && stable && fonts.ready === ready && fonts.status === 'loaded') return;
       stable = !pending;
     }
   });

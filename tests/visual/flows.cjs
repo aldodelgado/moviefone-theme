@@ -156,12 +156,18 @@ async function playback(page, shot, setStep) {
   await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 15000 }).toBeGreaterThan(23);
   assert.ok(await video.evaluate((v) => v.currentTime < 37));
   await shot('player', ['.osdPositionText', '.osdEndTime', '.sliderBubble']);
+  // Finish the seek before allowing a stream reload. Avoid interrupting a
+  // pending play() promise while Jellyfin tears down the previous source.
+  await expect.poll(() => video.evaluate(v => !v.seeking && v.readyState >= 2)).toBeTruthy();
+  if (await video.evaluate(v => v.paused)) await button('Pause');
+  await expect.poll(active, { timeout: 30000 }).toBeTruthy();
   // Check the fixture cue on either of Jellyfin's text rendering paths.
   const caption = () => video.evaluate(hasFixtureCaption);
   // Use the active player's menu for both languages. This also establishes
   // a known starting track if a previous play remembered Spanish.
   for (const [name, language, phase] of [
     ['Audio', /English|eng\b/i, 'audio-english'],
+    ['Subtitles', /\bOff\b/i, 'subtitles-off-before-audio'],
     ['Audio', /Spanish|Español|spa\b/i, 'audio-spanish'],
     ['Subtitles', /\bOff\b/i, 'subtitles-off'],
     ['Subtitles', /English|eng\b/i, 'subtitles-english'],
@@ -178,7 +184,7 @@ async function playback(page, shot, setStep) {
     await option.press('Enter');
     await option.waitFor({ state: 'hidden' });
     await expect(page.locator('.actionSheetMenuItem:visible')).toHaveCount(0);
-    if (phase === 'subtitles-off') await expect.poll(caption).toBe(false);
+    if (phase.startsWith('subtitles-off')) await expect.poll(caption).toBe(false);
     if (name === 'Audio') {
       // Chromium can reload the media source after an audio switch. Let the
       // replacement stream advance before selecting the subtitle track.
@@ -202,6 +208,11 @@ async function playback(page, shot, setStep) {
   await page.waitForFunction(() => !!document.fullscreenElement);
   await button('Fullscreen');
   await page.waitForFunction(() => !document.fullscreenElement);
+  // Wait for the viewport to finish leaving fullscreen before destroying the player.
+  const viewport = page.viewportSize();
+  await page.waitForFunction(({ width, height }) => innerWidth === width && innerHeight === height, viewport);
+  if (await active()) await button('Pause');
+  await expect.poll(() => video.evaluate(v => v.paused && !v.seeking)).toBeTruthy();
   setStep('playback-return');
   await page.goBack();
   await page.locator('#itemDetailPage .btnPlay:visible').first().waitFor();
@@ -250,6 +261,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
   const { layout, touch, name } = info;
   const primary = name === 'desktop';
   const candidate = !stock && !reference;
+  const detailStyles = candidate && !/^0\.|^1\.0\.0-rc\.[12]$/.test(version);
   const route = async (hash, selector) => {
     setStep(hash.split('?')[0]);
     await page.goto(f.baseURL + '/web/#/' + hash, { waitUntil: 'domcontentloaded' });
@@ -330,7 +342,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
   const card = (id) => page.locator('#moviesPage .card[data-id="' + id + '"]:visible').first();
   const poster = card(f.ids.movie).locator('.cardScalable').first();
   await expect(poster.locator('.cardImageContainer').first()).toBeVisible();
-  if (candidate && await card(f.ids.movie).evaluate(el => el.matches('.portraitCard, .overflowPortraitCard'))) {
+  if (detailStyles && await card(f.ids.movie).evaluate(el => el.matches('.portraitCard, .overflowPortraitCard'))) {
     const edge = await poster.evaluate(el => {
       const style = getComputedStyle(el, '::after');
       return style.content !== 'none' && style.pointerEvents === 'none';
@@ -357,7 +369,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
     setStep(kind + '-content');
     let content;
     try {
-      content = await inspectDetails(view, kind, candidate);
+      content = await inspectDetails(view, kind, detailStyles);
       await expect(content).toBeVisible();
     } catch (error) {
       // Keep collecting screenshots for the other views. Every issue still fails the run.

@@ -243,6 +243,18 @@ def create_lab(version, subpath):
     policy = api.call("Users/" + user["id"])["Policy"]
     if policy["IsAdministrator"]:
         raise RuntimeError("Expected non-admin viewer")
+    # Compare stock and themed players with the same initial tracks. Progress
+    # is seeded separately and should never carry a previous track selection.
+    viewer = "Users/" + user["id"]
+    cfg = api.call(viewer)["Configuration"]
+    remember = ("RememberAudioSelections", "RememberSubtitleSelections")
+    if not all(key in cfg for key in remember):
+        raise RuntimeError("Missing Jellyfin track history options")
+    cfg.update({key: False for key in remember})
+    api.call("Users/Configuration", cfg, userId=user["id"])
+    saved = api.call(viewer)["Configuration"]
+    if any(saved.get(key) is not False for key in remember):
+        raise RuntimeError("Lab viewer track history was not disabled")
     if not policy.get("EnableLiveTvAccess"):
         policy["EnableLiveTvAccess"] = True
         api.call("Users/" + user["id"] + "/Policy", policy)
