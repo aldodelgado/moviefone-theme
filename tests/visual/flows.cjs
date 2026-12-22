@@ -130,12 +130,6 @@ function hasFixtureCaption(v) {
 }
 
 async function playback(page, shot, setStep) {
-  // Each engine and variant shares a disposable account. Select the same
-  // starting tracks even if Jellyfin remembered a different audio stream.
-  const audio = page.locator('#itemDetailPage .selectAudio');
-  const english = audio.locator('option').filter({ hasText: /English|eng\b/i }).first();
-  await audio.selectOption({ value: await english.getAttribute('value') });
-  await expect(audio.locator('option:checked')).toHaveText(/English|eng\b/i);
   await page.locator('#itemDetailPage .btnPlay:visible').first().click();
   const video = page.locator('video:visible').first();
   const resume = page
@@ -164,8 +158,11 @@ async function playback(page, shot, setStep) {
   await shot('player', ['.osdPositionText', '.osdEndTime', '.sliderBubble']);
   // Check the fixture cue on either of Jellyfin's text rendering paths.
   const caption = () => video.evaluate(hasFixtureCaption);
+  // Use the active player's menu for both languages. This also establishes
+  // a known starting track if a previous play remembered Spanish.
   for (const [name, language, phase] of [
-    ['Audio', /Spanish|Español|spa\b/i, 'audio'],
+    ['Audio', /English|eng\b/i, 'audio-english'],
+    ['Audio', /Spanish|Español|spa\b/i, 'audio-spanish'],
     ['Subtitles', /\bOff\b/i, 'subtitles-off'],
     ['Subtitles', /English|eng\b/i, 'subtitles-english'],
   ]) {
