@@ -379,6 +379,12 @@ html .card .cardScalable .cardImageContainer {
   box-shadow: inset 0 0 0 1px rgb(245 243 255 / 15%);
   transition: box-shadow var(--mf-motion) ease;
 }
+/* Both card builders mark their native missing-art surface. */
+:is(#homeTab, #moviesPage) .cardScalable > .cardContent.defaultCardBackground {
+  background-color: var(--mf-surface);
+  background-image: linear-gradient(135deg, var(--mf-panel), transparent);
+  border-radius: var(--mf-radius-medium);
+}
 html :is(.portraitCard, .overflowPortraitCard) .cardScalable {
   border-radius: var(--mf-radius-medium);
   box-shadow: -.18rem 0 #49415f, 0 .36rem .8rem #02020980;
@@ -707,6 +713,20 @@ html.layout-mobile #loginPage > .margin-auto-y {
   #itemDetailPage .itemMiscInfo .mediaInfoText { padding-inline: .18em; }
   #homeTab .verticalSection .sectionTitle { letter-spacing: normal; }
   #homeTab .verticalSection .sectionTitle::before { inline-size: .75em; }
+}
+@media (max-width: 36rem) {
+  /* Reserve both title lines so the year stays aligned across a row. */
+  html.layout-mobile #moviesPage .vertical-wrap
+  :is(.portraitCard, .overflowPortraitCard)[data-type="Movie"] .cardText-first {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    box-sizing: content-box;
+    block-size: 2lh;
+    line-height: 1.4;
+    white-space: normal;
+    overflow: hidden;
+  }
 }
 @media (max-width: 22.5em) {
   /* Give the text and actions separate rows at high zoom. Keep the

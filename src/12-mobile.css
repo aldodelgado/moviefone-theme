@@ -29,6 +29,20 @@ html.layout-mobile #loginPage > .margin-auto-y {
   #homeTab .verticalSection .sectionTitle { letter-spacing: normal; }
   #homeTab .verticalSection .sectionTitle::before { inline-size: .75em; }
 }
+@media (max-width: 36rem) {
+  /* Reserve both title lines so the year stays aligned across a row. */
+  html.layout-mobile #moviesPage .vertical-wrap
+  :is(.portraitCard, .overflowPortraitCard)[data-type="Movie"] .cardText-first {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    box-sizing: content-box;
+    block-size: 2lh;
+    line-height: 1.4;
+    white-space: normal;
+    overflow: hidden;
+  }
+}
 @media (max-width: 22.5em) {
   /* Give the text and actions separate rows at high zoom. Keep the
      existing poster inset so the floated artwork stays clear of both rows. */

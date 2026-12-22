@@ -4,6 +4,12 @@ html .card .cardScalable .cardImageContainer {
   box-shadow: inset 0 0 0 1px rgb(245 243 255 / 15%);
   transition: box-shadow var(--mf-motion) ease;
 }
+/* Both card builders mark their native missing-art surface. */
+:is(#homeTab, #moviesPage) .cardScalable > .cardContent.defaultCardBackground {
+  background-color: var(--mf-surface);
+  background-image: linear-gradient(135deg, var(--mf-panel), transparent);
+  border-radius: var(--mf-radius-medium);
+}
 html :is(.portraitCard, .overflowPortraitCard) .cardScalable {
   border-radius: var(--mf-radius-medium);
   box-shadow: -.18rem 0 #49415f, 0 .36rem .8rem #02020980;
