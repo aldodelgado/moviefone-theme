@@ -33,3 +33,5 @@ Restores Jellyfin's own shelf margins, marks each section with three slanted str
 ## 1.0.0-rc.3 · 2026-12-22 · Behind the counter
 
 Frames portrait posters like cassette sleeves and gives box sets layered edges. Adds a three-color rule above the title ribbon, clearer episode names, a gold rating, a cyan synopsis edge and larger touch controls. Season rows show stronger focus and progress. Extends detail checks across all eight browser profiles and exercises a return to the exact rc.2 CSS in the isolated lab. No new dependencies, server settings or media changes.
+
+Keeps Jellyfin’s native playback backdrop so the control bar leaves captions legible, including in increased contrast mode. Separates the episode title and collection metadata from Play at narrow desktop widths.

@@ -12,9 +12,9 @@ test('HLS lab settings are limited to matched desktop playback and stay out of t
   for (const engine of ['chromium', 'firefox']) {
     for (const variant of ['dark', 'theme']) {
       const row = { ...profile, engine, variant };
-      assert.deepEqual(hlsTrial(row, member), [{ name: member + '-preferFmp4HlsContainer', value: 'false' }]);
+      assert.deepEqual(hlsTrial(row, member, 'ts'), [{ name: member + '-preferFmp4HlsContainer', value: 'false' }]);
       assert.deepEqual(row.hls, { arm: 'ts', ts: 0, fmp4: 0 });
-      assert.deepEqual(hlsTrial(row, member, 'default'), []);
+      assert.deepEqual(hlsTrial(row, member), []);
       assert.deepEqual(row.hls, { arm: 'default', ts: 0, fmp4: 0 });
     }
   }

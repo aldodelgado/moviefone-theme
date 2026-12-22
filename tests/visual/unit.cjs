@@ -100,14 +100,19 @@ test('visible login text must pass the browser font check for its own weight, fa
   };
   const labels = [label, { getClientRects: () => [] }];
   let checks = 0;
-  const fonts = Object.assign([], { check(font, text) {
+  const requests = [];
+  const fonts = Object.assign([], { load: async (...args) => requests.push(args), check(font, text) {
     assert.equal(font, 'normal 700 16px "Noto Sans"');
     assert.equal(text, 'Sign In');
     return ++checks > 2;
   } });
   await waitForAssets(assetPage([], undefined, fonts, undefined, labels));
   assert.ok(checks >= 4);
+  assert.deepEqual(requests, [['normal 700 16px "Noto Sans"', 'Sign In']]);
   fonts.check = () => false;
+  fonts.load = async () => { throw new Error('font transfer failed'); };
+  await assert.rejects(waitForAssets(assetPage([], undefined, fonts, undefined, labels)), /font load failed/);
+  fonts.load = async () => [];
   await assert.rejects(waitForAssets(assetPage([], undefined, fonts, undefined, labels)), /font readiness timed out/);
 });
 

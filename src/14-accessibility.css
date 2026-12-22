@@ -14,8 +14,7 @@
   html:root { --mf-border: #b5b1c8; --mf-text-muted: var(--mf-text); }
   #itemDetailPage .detailRibbon,
   #loginPage > .margin-auto-y,
-  #itemDetailPage .detailSectionContent .overview,
-  #videoOsdPage .videoOsdBottom .osdControls {
+  #itemDetailPage .detailSectionContent .overview {
     background: var(--mf-background);
   }
 }

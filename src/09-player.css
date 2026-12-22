@@ -1,8 +1,6 @@
 /* No decoration on the media plane. Keep pointer, subtitle, seek and menu layers native. */
 #videoOsdPage .videoOsdBottom .osdControls {
   color: var(--mf-text);
-  background: linear-gradient(180deg, #090912b8, #090912ed);
-  border-radius: var(--mf-radius-medium);
 }
 #videoOsdPage .osdControls .paper-icon-button-light:not(:disabled),
 html .osdHeader .paper-icon-button-light:not(:disabled) {

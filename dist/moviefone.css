@@ -609,8 +609,6 @@ html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:en
 /* No decoration on the media plane. Keep pointer, subtitle, seek and menu layers native. */
 #videoOsdPage .videoOsdBottom .osdControls {
   color: var(--mf-text);
-  background: linear-gradient(180deg, #090912b8, #090912ed);
-  border-radius: var(--mf-radius-medium);
 }
 #videoOsdPage .osdControls .paper-icon-button-light:not(:disabled),
 html .osdHeader .paper-icon-button-light:not(:disabled) {
@@ -775,8 +773,7 @@ html.layout-tv #homeTab .card:focus .cardImageContainer {
   html:root { --mf-border: #b5b1c8; --mf-text-muted: var(--mf-text); }
   #itemDetailPage .detailRibbon,
   #loginPage > .margin-auto-y,
-  #itemDetailPage .detailSectionContent .overview,
-  #videoOsdPage .videoOsdBottom .osdControls {
+  #itemDetailPage .detailSectionContent .overview {
     background: var(--mf-background);
   }
 }

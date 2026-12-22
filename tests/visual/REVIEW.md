@@ -19,3 +19,26 @@ The [paired browser run](https://github.com/aldodelgado/moviefone-theme/actions/
 The same Ubuntu image reported the following font packages on the 0.5.1 job.
 
 fonts-dejavu 2.37-8, fonts-dejavu-core 2.37-8, fonts-dejavu-extra 2.37-8, fonts-dejavu-mono 2.37-8, fonts-freefont-ttf 20211204+svn4273-2, fonts-ipafont-gothic 00303-21ubuntu1, fonts-lato 2.015-1, fonts-liberation 1:2.1.5-3, fonts-noto-color-emoji 2.047-0ubuntu0.24.04.1, fonts-tlwg-loma-otf 1:0.7.3-1, fonts-ubuntu-console 0.869+git20240321-0ubuntu1, fonts-unifont 1:15.1.01-1build1, fonts-wqy-zenhei 0.9.45-8.
+
+## Cross-path review on December 22
+
+The [pointer and reflow run](https://github.com/aldodelgado/moviefone-theme/actions/runs/51024194469) and [WebKit follow-up](https://github.com/aldodelgado/moviefone-theme/actions/runs/51026280061) provide 109 additional references. The manifest now contains 558 original PNGs. Both mounts were compared against the same engine and appearance, with stock Dark as the visual control. The Ubuntu 24.04 x86-64 runner used the browser and font versions above with Jellyfin Server and Web 12.4.0.
+
+The 720 × 450 layout keeps episode and collection metadata clear of Play. Shortened labels retain Jellyfin’s ellipses. The tablet shelf shows the same program on both paths. The failed login message is visible before recovery and clears before the form opens. The themed playback bar still darkened part of the caption in these runs. All player images are withheld until the native backdrop and slider refresh are verified. The audio switch and pause diagnostics also remain release checks.
+
+14 previously approved references showed a poster or shelf under the last mouse position. After moving the pointer off the cards, both mounts showed the expected idle appearance within the original tolerance. These are the only replacements in this pass.
+
+- `chromium-151.0.7922.34/desktop/dark/grid.png`
+- `chromium-151.0.7922.34/desktop/dark/movies.png`
+- `chromium-151.0.7922.34/desktop/theme/grid.png`
+- `chromium-151.0.7922.34/desktop/theme/movies.png`
+- `chromium-151.0.7922.34/legacy/dark/movies.png`
+- `chromium-151.0.7922.34/legacy/theme/movies.png`
+- `firefox-153.0/desktop/dark/grid.png`
+- `firefox-153.0/desktop/dark/movies.png`
+- `firefox-153.0/desktop/theme/grid.png`
+- `firefox-153.0/desktop/theme/movies.png`
+- `firefox-153.0/reflow/dark/home.png`
+- `firefox-153.0/reflow/theme/home.png`
+- `webkit-26.5/desktop/dark/grid.png`
+- `webkit-26.5/desktop/dark/movies.png`

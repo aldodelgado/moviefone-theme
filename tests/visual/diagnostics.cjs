@@ -8,7 +8,7 @@ const castPlugin = 'chromecastPlayer/plugin';
 // desktop variants. Never change server settings, media URLs or native WebKit.
 // Jellyfin Web v12.4 src/scripts/settings/{userSettings.js:178,appSettings.js:6}
 // and src/scripts/browserDeviceProfile.js:922-965 define this local key and fallback.
-function hlsTrial(row, userId, arm = 'ts') {
+function hlsTrial(row, userId, arm = 'default') {
   if (!['default', 'ts'].includes(arm)) throw new Error('invalid MF_HLS arm');
   if (row.web !== '12.4.0' || row.server !== '12.4.0' || row.name !== 'desktop' ||
       row.mode === 'smoke' || !['dark', 'theme'].includes(row.variant) ||

@@ -84,7 +84,7 @@ function watch(page, diag, baseURL, hls) {
 
 async function run(browser, f, info, stock, current, diag, row) {
   const origin = new URL(f.baseURL).origin;
-  const settings = hlsTrial(row, f.user.id, process.env.MF_HLS ?? 'default');
+  const settings = hlsTrial(row, f.user.id, process.env.MF_HLS);
   const context = await browser.newContext({
     viewport: { width: info.width, height: info.height },
     hasTouch: info.touch,
@@ -185,7 +185,7 @@ async function main() {
   progress('fixture-identity');
   const lab = await connect(f);
   async function resetResume() {
-    // Re-seed the same disposable title before each browser engine starts.
+    // Re-seed the same disposable title before each isolated profile.
     assert.match(f.ids.movie, /^[0-9a-f-]{32,36}$/i);
     const response = await fetch(
       f.baseURL + '/UserItems/' + f.ids.movie + '/UserData?userId=' + f.user.id,
@@ -234,8 +234,6 @@ async function main() {
     let browser;
     try {
       browser = await pw[engine].launch();
-      progress('resume-fixture');
-      await resetResume();
       for (const target of targetsToRun) {
         const diag = {};
         const variants = smoke ? ['theme'] : ['dark', 'theme'];
@@ -271,7 +269,7 @@ async function main() {
           saveMatrix();
           try {
             // Desktop playback on stock Dark can update the viewer's history.
-            if (target.name === 'desktop') await resetResume();
+            await resetResume();
             if (stock) await lab.restore();
             if (!stock && !version.startsWith('0.1.')) {
               const pkg = require('../lifecycle/lab.cjs').bundle(
@@ -298,7 +296,7 @@ async function main() {
               Object.assign(row, { views: [], regressions: [], stockGeometry: [], solidPairs: 0 });
               delete row.excludedPlugins;
               saveMatrix();
-              if (target.name === 'desktop') await resetResume();
+              await resetResume();
               await run(browser, f, target, stock, row.version, diag, row);
             }
           } catch (e) {

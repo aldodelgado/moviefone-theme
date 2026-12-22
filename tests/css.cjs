@@ -7,6 +7,10 @@ root.walkRules(r=>{
   count++;
   assert(!r.selector.includes('.css-'), 'generated class');
   assert(!r.selector.includes(':nth-child('), 'positional selector');
+  // The native control bar shares space with text cues on short screens.
+  if (r.selectors.some(selector => /\.osdControls(?::[\w-]+)*$/.test(selector))) {
+    assert(!r.nodes.some(d => /^(background($|-)|box-shadow)/.test(d.prop)), 'preserve caption visibility');
+  }
   const seen=new Set();
   r.walkDecls(d=>{
     assert(!seen.has(d.prop),d.prop);
