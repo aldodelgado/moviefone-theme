@@ -39,7 +39,7 @@ function progress(next) {
   // A stalled browser must fail early enough for the workflow to upload partial evidence.
   timer = setTimeout(() => {
     if (row?.status === 'running') {
-      row.stoppedAt = phase;
+      row.stoppedAt ??= phase;
       row.status = 'failed';
       row.reason = 'no progress';
       saveMatrix();
@@ -171,6 +171,7 @@ async function run(browser, f, info, stock, current, diag, row) {
       stock,
       setStep: progress,
       diagnostics: diag,
+      recordPlaybackFailure: () => { row.stoppedAt = phase; },
     });
     if (baselines && row.variant !== 'rc2') {
       const reviewed = path.join(baselines, env);
@@ -323,7 +324,7 @@ async function main() {
           } catch (e) {
             // Test URLs and errors may contain tokens. Report only safe identifiers.
             row.status = 'failed';
-            row.stoppedAt = phase;
+            row.stoppedAt ??= phase;
             row.testLine = e.stack?.match(/visual[\\/](flows|helpers|review)\.cjs:\d+/)?.[0];
             row.reason = [
               'clipping',
@@ -342,7 +343,7 @@ async function main() {
               : e.name === 'TimeoutError'
                 ? 'timeout'
                 : 'assertion-or-operation';
-            errors.push([engine, target.name, variant, phase, row.reason].join('/'));
+            errors.push([engine, target.name, variant, row.stoppedAt, row.reason].join('/'));
           } finally {
             saveMatrix();
             if (row.hls) console.log('HLS transport', engine, variant, row.hls);

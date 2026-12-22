@@ -413,7 +413,20 @@ async function inspectDetails(view, kind, themed) {
   return covers.first();
 }
 
-async function browse({ page, f, info, shot, version, smoke, stock, reference, setStep, diagnostics }) {
+async function playbackWithGuide(play, checkGuide, recordPlaybackFailure) {
+  try {
+    await play();
+  } catch (error) {
+    recordPlaybackFailure();
+    throw error;
+  } finally {
+    await checkGuide();
+  }
+}
+
+async function browse({
+  page, f, info, shot, version, smoke, stock, reference, setStep, diagnostics, recordPlaybackFailure,
+}) {
   const { layout, touch, name } = info;
   const primary = name === 'desktop';
   const candidate = !stock && !reference;
@@ -607,18 +620,22 @@ async function browse({ page, f, info, shot, version, smoke, stock, reference, s
   // Play media with the real browser clock. Playwright's fixed guide time
   // installs a clock in this entire context, including performance.now().
   // Keep the guide check even if a player assertion fails.
-  try {
-    await route('details?id=' + f.ids.movie, '#itemDetailPage .btnPlay:visible');
-    setStep('playback');
-    await playback(page, shot, setStep);
-  } finally {
-    try {
-      await guide(page, route, shot, stock, diagnostics);
-    } catch (error) {
-      const line = error.stack?.match(/flows\.cjs:(\d+)/)?.[1];
-      diagnostics.issues.push('guide-check-' + (line || 'unknown'));
-    }
-  }
+  await playbackWithGuide(
+    async () => {
+      await route('details?id=' + f.ids.movie, '#itemDetailPage .btnPlay:visible');
+      setStep('playback');
+      await playback(page, shot, setStep);
+    },
+    async () => {
+      try {
+        await guide(page, route, shot, stock, diagnostics);
+      } catch (error) {
+        const line = error.stack?.match(/flows\.cjs:(\d+)/)?.[1];
+        diagnostics.issues.push('guide-check-' + (line || 'unknown'));
+      }
+    },
+    recordPlaybackFailure,
+  );
 }
 
 async function guide(page, route, shot, stock, diagnostics) {
@@ -654,4 +671,4 @@ async function guide(page, route, shot, stock, diagnostics) {
     'channel grid is offset',
   );
 }
-module.exports = { browse, hasFixtureCaption };
+module.exports = { browse, hasFixtureCaption, playbackWithGuide };
