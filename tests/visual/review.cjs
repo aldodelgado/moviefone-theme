@@ -14,13 +14,15 @@ function compare(before, actual) {
 }
 
 async function waitForAssets(page, timeout = 15000) {
-  const ready = page.evaluate(async () => {
+  const webkit = page.context?.().browser()?.browserType().name() === 'webkit';
+  const ready = page.evaluate(async webkit => {
     // Jellyfin recycles lazy images as shelves move. A detached image can leave
     // decode() pending in WebKit, so re-evaluate the visible set on each frame.
     const decoding = new WeakMap();
     let fontCycle;
     const requested = new Set();
     let failedRequest = false;
+    let synchronizedStyles = false;
     function loginTextReady(fonts) {
       // Jellyfin splits Noto Sans into weight and Unicode subsets. Check the
       // text actually painted, without requesting every face in its fallback list.
@@ -67,7 +69,28 @@ async function waitForAssets(page, timeout = 15000) {
       // A stylesheet swap can discard a loading face. Calling load() on
       // its WebKit wrapper races cancellation and changes the page's requests.
       // Wait for the current set, then check every face still registered.
-      if (!fontCycle.settled || fonts.status === 'loading') {
+      const loading = fonts.status === 'loading';
+      if (!fontCycle.settled || loading) {
+        const liveFaces = webkit && !synchronizedStyles && loading && document.readyState === 'complete'
+          ? [...fonts] : [];
+        if (liveFaces.length && !liveFaces.some(face => face.status === 'loading')) {
+          // WebKit reports both a swap timeout and a failed transfer as "error".
+          // Only the latter has already rejected the face's loaded promise.
+          let rejectedFace = false;
+          for (const face of liveFaces) {
+            if (face.status === 'error') face.loaded.catch(() => { rejectedFace = true; });
+          }
+          await Promise.resolve();
+          if (rejectedFace) return 'font load failed';
+          // WebKit can retain a pending set after all live faces stop loading.
+          // Invalidate styles once, as Playwright's WebKit screenshot setup does.
+          const style = document.createElement('style');
+          style.textContent = 'body {}';
+          document.head.appendChild(style);
+          document.documentElement.getBoundingClientRect();
+          style.remove();
+          synchronizedStyles = true;
+        }
         waitingFor = 'font readiness timed out';
         stable = false;
         continue;
@@ -121,7 +144,7 @@ async function waitForAssets(page, timeout = 15000) {
       if (!pending && stable && fonts.ready === ready && fonts.status === 'loaded') return;
       stable = !pending;
     }
-  });
+  }, webkit);
   let timer;
   try {
     const failure = await Promise.race([

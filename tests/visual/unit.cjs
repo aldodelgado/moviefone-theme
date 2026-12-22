@@ -53,12 +53,13 @@ test('an unresolved image or font fails the view before the whole job times out'
 });
 
 // Exercise the exact browser callback with an isolated document and controlled frames.
-function assetPage(images, nextFrame = () => {}, fonts = [], layout = () => {}, labels = []) {
+function assetPage(images, nextFrame = () => {}, fonts = [], layout = () => {}, labels = [], view = {}) {
   let frame = 0;
   if (!('ready' in fonts)) fonts.ready = Promise.resolve();
   if (!('status' in fonts)) fonts.status = 'loaded';
   const context = {
-    document: { images, fonts, documentElement: { getBoundingClientRect: layout }, querySelectorAll: () => labels },
+    document: { images, fonts, documentElement: { getBoundingClientRect: layout }, querySelectorAll: () => labels,
+      ...view.document },
     performance: { now: () => frame * 500 },
     innerWidth: 720,
     innerHeight: 450,
@@ -69,7 +70,10 @@ function assetPage(images, nextFrame = () => {}, fonts = [], layout = () => {}, 
       callback();
     },
   };
-  return { evaluate: fn => vm.runInNewContext('(' + fn.toString() + ')()', context) };
+  return {
+    context: () => ({ browser: () => ({ browserType: () => ({ name: () => view.engine }) }) }),
+    evaluate: (fn, webkit) => vm.runInNewContext('(' + fn.toString() + ')(webkit)', { ...context, webkit }),
+  };
 }
 
 test('layout drives both font cycles without forcing discarded or unused faces to load', async () => {
@@ -126,6 +130,45 @@ test('a replacement font cycle cannot use a stale readiness promise', async () =
   }, fonts));
   assert.ok(frames >= 4);
   finish();
+});
+
+function webkitFontSet(face, synchronize) {
+  const fonts = Object.assign([face], { status: 'loading', ready: new Promise(() => {}) });
+  const style = { remove: () => synchronize(fonts) };
+  return assetPage([], undefined, fonts, undefined, [], { engine: 'webkit', document: {
+    readyState: 'complete',
+    createElement: tag => {
+      assert.equal(tag, 'style');
+      return style;
+    },
+    head: { appendChild: child => assert.equal(child, style) },
+  } });
+}
+
+test('WebKit synchronizes a stale font set and waits for its replacement cycle', async () => {
+  const fallback = { status: 'error', loaded: new Promise(() => {}) };
+  let synchronizations = 0;
+  await waitForAssets(webkitFontSet(fallback, fonts => {
+    synchronizations++;
+    fallback.status = 'unloaded';
+    fonts.status = 'loaded';
+    fonts.ready = Promise.resolve();
+  }));
+  assert.equal(synchronizations, 1);
+});
+
+test('WebKit still blocks a genuinely pending or failed font', async () => {
+  const loading = webkitFontSet({ status: 'loading' }, () => assert.fail('a live load was reset'));
+  await assert.rejects(waitForAssets(loading), /font readiness timed out/);
+  const failed = webkitFontSet({
+    status: 'error',
+    get loaded() { return Promise.reject(new Error('font transfer failed')); },
+  }, () => assert.fail('a genuine failure was reset'));
+  await assert.rejects(waitForAssets(failed), /font load failed/);
+  let synchronizations = 0;
+  const stalled = webkitFontSet({ status: 'unloaded' }, () => synchronizations++);
+  await assert.rejects(waitForAssets(stalled), /font readiness timed out/);
+  assert.equal(synchronizations, 1);
 });
 
 test('a failed, stalled, or still-loading font always blocks capture', async () => {
