@@ -1,0 +1,25 @@
+/* Jellyfin Web's TV layout. No scaling or focus-order changes. */
+html.layout-tv {
+  --mf-focus: .19em solid var(--mf-secondary);
+  --mf-motion: 0ms;
+  --mf-glow: none;
+}
+html.layout-tv .card:focus .cardScalable,
+html.layout-tv .card:focus-within .cardScalable {
+  outline: var(--mf-focus);
+  outline-offset: .08em;
+  box-shadow: 0 0 0 .36em var(--mf-ink);
+}
+html.layout-tv .emby-button:focus,
+html.layout-tv .navMenuOption:focus {
+  background: var(--mf-secondary);
+  color: var(--mf-ink);
+  outline: 2px solid var(--mf-ink);
+  outline-offset: 1px;
+}
+html.layout-tv #loginPage > .margin-auto-y::before,
+html.layout-tv #itemDetailPage .detailLogo { filter: none; }
+html.layout-tv #loginPage > .margin-auto-y {
+  background-color: var(--mf-background);
+  box-shadow: none;
+}

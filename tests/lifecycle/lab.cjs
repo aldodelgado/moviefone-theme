@@ -11,6 +11,15 @@ function check(condition, message) {
     if (!condition) throw new Error(message);
 }
 
+function pinnedRc2() {
+    const css = execFileSync('git', ['show',
+        'df652dd58d8981c1a109ce191670d0d8195b6889:dist/moviefone.css'
+    ], {cwd:root, encoding:'utf8'});
+    check(digest(css) === '5bf2e6032d347ae6e6c2a5b8b78ec2062a2fa0dfdf29731e24f0a1bc21a195f9',
+        'rc.2 bytes mismatch');
+    return {version:'1.0.0-rc.2', css};
+}
+
 // Do not extract an arbitrary release ZIP to a writable checkout.
 function bundle(dir) {
     dir = resolve(dir);
@@ -95,4 +104,4 @@ async function connect(f, request = fetch) {
     }
     return {before, getBrand, setBrand, installArt, restore};
 }
-module.exports = {root, check, bundle, connect, validateTarget};
+module.exports = {root, check, bundle, connect, validateTarget, pinnedRc2};

@@ -1,0 +1,53 @@
+/* Both React and the legacy builder place art under .cardScalable. */
+html .card .cardScalable .cardImageContainer {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: inset 0 0 0 1px rgb(245 243 255 / 15%);
+  transition: box-shadow var(--mf-motion) ease;
+}
+html :is(.portraitCard, .overflowPortraitCard) .cardScalable {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: -.16rem 0 #453952, 0 .27rem .65rem #0005;
+}
+html .card:is(:focus-visible, :focus-within, .selected) .cardScalable,
+html .card[aria-selected="true"] .cardScalable {
+  outline: var(--mf-focus);
+  outline-offset: 1px;
+  box-shadow: var(--mf-glow);
+}
+@media (hover: hover) and (pointer: fine) {
+  html .card:hover .cardScalable .cardImageContainer {
+    box-shadow: inset 0 0 0 2px var(--mf-secondary);
+  }
+}
+html .card .cardText-first {
+  color: var(--mf-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+html .card .cardText-secondary { color: var(--mf-text-muted); }
+html .card .playedIndicator,
+html .card .unplayedItemCount,
+html .card .countIndicator {
+  background-color: var(--mf-secondary);
+  color: var(--mf-ink);
+  box-shadow: 0 1px .32rem #0009;
+}
+html .card .unplayedItemCount { background-color: var(--mf-gold); }
+html .card .cardOverlayButton:focus-visible {
+  background-color: var(--mf-surface);
+  color: var(--mf-secondary);
+}
+html .card .itemProgressBarForeground,
+html .card .itemLinearProgress .MuiLinearProgress-bar { background-color: var(--mf-secondary); }
+html .starRatingContainer .starIcon { color: var(--mf-gold); }
+/* On desktop Jellyfin translates the inner track. Contain its paint at the
+   stationary frame. A keyboard-focused track must still scroll into view. */
+html.layout-desktop :is(#homeTab, #itemDetailPage)
+.emby-scroller[data-scroll-mode-x="custom"]:has(> .scrollSlider.animatedScrollX) {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage)
+.emby-scroller[data-scroll-mode-x="custom"]:has(> .scrollSlider.animatedScrollX :focus-visible) {
+  overflow-x: hidden;
+}

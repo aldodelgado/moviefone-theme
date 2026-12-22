@@ -1,0 +1,39 @@
+/* Shared movie, series, season and episode detail controller.
+   Preserve original backdrop and title images and native action order. */
+#itemDetailPage .detailRibbon {
+  background-color: rgb(9 9 18 / 90%);
+  background-image: linear-gradient(100deg, #1a123080, #09091280 78%);
+}
+#itemDetailPage .detailLogo { filter: drop-shadow(0 .2rem .45rem #000a); }
+#itemDetailPage .detailSectionContent .overview {
+  line-height: 1.58;
+  color: var(--mf-text);
+  background-image: linear-gradient(100deg, #090912e6, #090912c9);
+  border-radius: var(--mf-radius-small);
+  padding: calc(1.5 * var(--mf-space));
+  overflow-wrap: anywhere;
+}
+#itemDetailPage .itemMiscInfo .mediaInfoText {
+  color: var(--mf-text);
+  font-family: var(--mf-mono);
+  font-size: .92em;
+  background-color: var(--mf-panel);
+  border-radius: .22em;
+  padding: .12em .35em;
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+#itemDetailPage .detailTrackSelect {
+  background-color: var(--mf-surface);
+  color: var(--mf-text);
+  border-radius: var(--mf-radius-small);
+}
+#itemDetailPage .mainDetailButtons .btnPlay:not(:disabled) {
+  background-color: var(--mf-primary);
+  color: var(--mf-ink);
+  border-radius: var(--mf-radius-medium);
+  font-weight: 750;
+}
+#itemDetailPage .mainDetailButtons .btnPlay:focus-visible {
+  background-color: var(--mf-secondary);
+  box-shadow: var(--mf-glow);
+}

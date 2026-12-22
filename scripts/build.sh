@@ -5,6 +5,9 @@ cd "$(dirname "$0")/.."
 export LC_ALL=C
 version=$(cat VERSION)
 printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$' || exit 2
+for file in LICENSE assets/brand/icon.svg assets/brand/wordmark.svg; do
+  test -s "$file" || { echo "Missing $file" >&2; exit 1; }
+done
 mkdir -p dist
 tmp=$(mktemp dist/build.XXXXXX)
 trap 'rm -f "$tmp"' EXIT

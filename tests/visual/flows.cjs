@@ -25,7 +25,40 @@ async function recover(page, f, shot) {
   // Do not screenshot a recovery PIN or the path of a reset file.
 }
 
-async function modernControls(page, shot) {
+async function homeShelf(page) {
+  // Use Jellyfin's actual controls. Shrinking scrollWidth by hiding cards
+  // would pass the document-width test but fail this navigation check.
+  // The right button becomes disabled on reaching the end. Keep the same
+  // controls selected during the whole round trip, including that state.
+  const controls = page.locator('#homeTab .emby-scrollbuttons')
+    .filter({ has: page.locator('button[data-direction="right"]:visible') }).first();
+  const next = controls.locator('button[data-direction="right"]');
+  const back = controls.locator('button[data-direction="left"]');
+  await expect(next).toBeEnabled();
+  await expect(back).toBeDisabled();
+  const position = () => controls.evaluate(el => {
+    const frame = el.nextElementSibling;
+    const track = frame.querySelector('.scrollSlider');
+    return Math.round(track.getBoundingClientRect().left - frame.getBoundingClientRect().left);
+  });
+  const initial = await position();
+  await next.click();
+  await expect.poll(position).toBeLessThan(initial - 20);
+  await expect(back).toBeEnabled();
+  // Wait for the translated shelf to settle before reversing direction.
+  let previous = initial;
+  await expect.poll(async () => {
+    const current = await position();
+    const settled = current === previous && current < initial - 20;
+    previous = current;
+    return settled;
+  }).toBeTruthy();
+  await back.click();
+  await expect.poll(async () => Math.abs(await position() - initial)).toBeLessThanOrEqual(1);
+  await expect(back).toBeDisabled();
+}
+
+async function modernControls(page, shot, setStep, ids) {
   const open = async (title) => {
     const button = page.locator('button[title="' + title + '"]:visible').first();
     await button.focus();
@@ -35,41 +68,68 @@ async function modernControls(page, shot) {
       await expect(button).toBeFocused();
     };
   };
+  setStep('filter-unplayed');
   const closeFilter = await open('Filter');
   await page.locator('#filtersStatus-header').click();
-  const filter = page.locator('#filter-popover input[value=IsUnplayed]');
-  await filter.check();
+  const filters = page.locator('#filter-popover');
+  const filter = filters.getByRole('checkbox', { name: 'Unplayed', exact: true });
+  const label = filters.getByText('Unplayed', { exact: true });
+  const watched = page.locator('#moviesPage .card[data-id="' + ids.watched + '"]');
+  const unplayed = page.locator('#moviesPage .card[data-id="' + ids.movie + '"]');
+  // Web 12.4 cancels the native checkbox change and updates it via React.
+  // Use the visible label and wait for the controlled input and results to agree.
+  await expect(filter).not.toBeChecked();
+  await label.click();
+  await expect(watched).toHaveCount(0);
+  await expect(unplayed).toBeVisible();
   await expect(filter).toBeChecked();
   await shot('filter-dialog');
-  await filter.uncheck();
+  setStep('restore-filter');
+  await label.click();
+  await expect(watched).toBeVisible();
+  await expect(filter).not.toBeChecked();
   await closeFilter();
+  setStep('sort');
   const closeSort = await open('Sort');
-  const options = page.locator('#sort-popover [role=menuitem]');
-  const original = options.filter({ has: page.locator('svg') }).first();
-  const label = (await original.innerText()).trim();
-  const pick = options.filter({ hasNot: page.locator('svg') }).first();
-  const replacement = (await pick.innerText()).trim();
-  await pick.click();
-  await page.locator('#sort-popover').getByText(replacement, { exact: true }).waitFor();
-  await expect.poll(() => original.innerText()).toContain(replacement);
-  await page.locator('#sort-popover').getByText(label, { exact: true }).click();
+  const sort = page.locator('#sort-popover');
+  const selected = sort.getByRole('menuitem').filter({ has: page.locator('svg') });
+  const original = (await selected.innerText()).trim();
+  // The first unselected option after Name is Random in Web 12.4.
+  const replacement = original === 'Runtime' ? 'Name' : 'Runtime';
+  await sort.getByRole('menuitem', { name: replacement, exact: true }).click();
+  await expect(selected).toHaveText(replacement);
+  await sort.getByRole('menuitem', { name: original, exact: true }).click();
+  await expect(selected).toHaveText(original);
   await closeSort();
-  for (const [mode, item] of [
-    ['List View', '.listItem'],
-    ['Grid View', '.card'],
+  for (const [mode, item, name] of [
+    ['List View', '.vertical-list .listItem', 'list'],
+    ['Grid View', '.vertical-wrap .card', 'grid'],
   ]) {
+    setStep('switch-' + name);
     const closeView = await open('View settings');
-    await page.locator('#selectview-popover').getByText(mode, { exact: true }).click();
+    const option = page.locator('#selectview-popover [role=menuitem]').filter({ hasText: mode });
+    await option.getByText(mode, { exact: true }).click();
+    // The Grid row always has a settings icon. Only its leading icon denotes selection.
+    await expect(option.locator('.MuiListItemIcon-root svg')).toBeVisible();
     await closeView();
     await page
       .locator('#moviesPage ' + item + ':visible')
       .first()
       .waitFor();
-    await shot(mode === 'List View' ? 'list' : 'grid');
+    await shot(name);
   }
 }
 
-async function playback(page, shot) {
+function hasFixtureCaption(v) {
+  const contains = text => /Test transmission/.test(text);
+  return Array.from(v.textTracks).some(track => track.mode === 'showing' &&
+    Array.from(track.activeCues || []).some(cue => contains(cue.text))) ||
+    Array.from(document.querySelectorAll('.videoSubtitlesInner')).some(el =>
+      el.getClientRects().length && getComputedStyle(el).visibility === 'visible' &&
+      contains(el.innerText));
+}
+
+async function playback(page, shot, setStep) {
   await page.locator('#itemDetailPage .btnPlay:visible').first().click();
   const video = page.locator('video:visible').first();
   const resume = page
@@ -96,44 +156,113 @@ async function playback(page, shot) {
   await expect.poll(() => video.evaluate((v) => v.currentTime), { timeout: 15000 }).toBeGreaterThan(23);
   assert.ok(await video.evaluate((v) => v.currentTime < 37));
   await shot('player', ['.osdPositionText', '.osdEndTime', '.sliderBubble']);
-  for (const [name, language] of [
-    ['Audio', /Spanish|Español|spa\b/i],
-    ['Subtitles', /English|eng\b/i],
+  // Finish the seek before allowing a stream reload. Avoid interrupting a
+  // pending play() promise while Jellyfin tears down the previous source.
+  await expect.poll(() => video.evaluate(v => !v.seeking && v.readyState >= 2)).toBeTruthy();
+  if (await video.evaluate(v => v.paused)) await button('Pause');
+  await expect.poll(active, { timeout: 30000 }).toBeTruthy();
+  // Check the fixture cue on either of Jellyfin's text rendering paths.
+  const caption = () => video.evaluate(hasFixtureCaption);
+  // Use the active player's menu for both languages. This also establishes
+  // a known starting track if a previous play remembered Spanish.
+  for (const [name, language, phase] of [
+    ['Audio', /English|eng\b/i, 'audio-english'],
+    ['Subtitles', /\bOff\b/i, 'subtitles-off-before-audio'],
+    ['Audio', /Spanish|Español|spa\b/i, 'audio-spanish'],
+    ['Subtitles', /\bOff\b/i, 'subtitles-off'],
+    ['Subtitles', /English|eng\b/i, 'subtitles-english'],
   ]) {
+    setStep('playback-' + phase);
     await button(name);
     const option = page.locator('.actionSheetMenuItem:visible').filter({ hasText: language }).first();
     await option.click();
     await option.waitFor({ state: 'hidden' });
     await button(name);
     await option.locator('.check:visible').waitFor();
-    await page.keyboard.press('Escape');
+    // Desktop action sheets use buttons. Confirm the checked track with
+    // Enter instead of relying on the TV layout's Escape-to-Back shortcut.
+    await option.press('Enter');
     await option.waitFor({ state: 'hidden' });
+    await expect(page.locator('.actionSheetMenuItem:visible')).toHaveCount(0);
+    if (phase.startsWith('subtitles-off')) await expect.poll(caption).toBe(false);
+    if (name === 'Audio') {
+      // Chromium can reload the media source after an audio switch. Let the
+      // replacement stream advance before selecting the subtitle track.
+      if (await video.evaluate(v => v.paused)) await button('Pause');
+      await expect.poll(active, { timeout: 30000 }).toBeTruthy();
+      let previous = await video.evaluate(v => v.currentTime);
+      await expect.poll(async () => {
+        const current = await video.evaluate(v => v.currentTime);
+        const advancing = current > previous;
+        previous = current;
+        return advancing;
+      }, { timeout: 15000 }).toBeTruthy();
+    }
   }
+  setStep('playback-cues');
   if (await video.evaluate((v) => v.paused)) await button('Pause');
   await expect.poll(active, { timeout: 30000 }).toBeTruthy();
-  await expect
-    .poll(
-      () =>
-        video.evaluate(
-          (v) =>
-            Array.from(v.textTracks).some(
-              (track) => track.mode === 'showing' && track.activeCues?.length,
-            ) || /Test transmission/.test(document.body.innerText),
-        ),
-      { timeout: 15000 },
-    )
-    .toBeTruthy();
+  await expect.poll(caption, { timeout: 15000 }).toBeTruthy();
+  setStep('playback-fullscreen');
   await button('Fullscreen');
   await page.waitForFunction(() => !!document.fullscreenElement);
   await button('Fullscreen');
   await page.waitForFunction(() => !document.fullscreenElement);
+  // Wait for the viewport to finish leaving fullscreen before destroying the player.
+  const viewport = page.viewportSize();
+  await page.waitForFunction(({ width, height }) => innerWidth === width && innerHeight === height, viewport);
+  if (await active()) await button('Pause');
+  await expect.poll(() => video.evaluate(v => v.paused && !v.seeking)).toBeTruthy();
+  setStep('playback-return');
   await page.goBack();
   await page.locator('#itemDetailPage .btnPlay:visible').first().waitFor();
 }
 
-async function browse({ page, f, info, shot, version, smoke, stock, setStep, diagnostics }) {
+async function inspectDetails(view, kind, themed, modern) {
+  if (kind === 'movie' || kind === 'episode') {
+    const play = view.locator('.mainDetailButtons .btnPlay');
+    await expect(play).toBeVisible();
+    await expect(play).toBeEnabled();
+    const overview = view.locator('.detailSectionContent .overview');
+    await expect(overview).toHaveText(/\S/);
+    if (themed) {
+      await expect(play).toHaveCSS('background-color', /^rgb\((255, 46, 151|0, 229, 255)\)$/);
+      await expect(view.locator('.detailRibbon')).toHaveCSS('background-image', /linear-gradient/);
+      await expect(overview).toHaveCSS('background-image', /linear-gradient/);
+      if (modern) await expect(overview).toHaveCSS('box-shadow', /inset/);
+      if (modern && kind === 'episode') {
+        await expect(view.locator('.nameContainer .itemName.subtitle')).toHaveCSS('color', 'rgb(0, 229, 255)');
+      }
+    }
+    if (kind === 'movie') {
+      await expect(view.locator('.itemMiscInfo-primary')).toContainText('1994');
+      for (const selector of ['.selectAudio', '.selectSubtitles']) {
+        const track = view.locator(selector);
+        await expect(track).toBeVisible();
+        await expect(track).toBeEnabled();
+        // Two audio languages and an external caption plus the native Off option.
+        await expect(track.locator('option')).toHaveCount(2);
+      }
+      await expect(view.locator('.selectSubtitles option[value="-1"]')).toHaveText('Off');
+    }
+    return overview;
+  }
+  if (kind === 'series') return view.locator('#listChildrenCollapsible .card .cardImageContainer').first();
+  if (kind === 'season') {
+    const rows = view.locator('#listChildrenCollapsible .vertical-list .listItem');
+    await expect(rows).toContainText(['Opening Night', 'Tape Deck']);
+    return rows.first();
+  }
+  const covers = view.locator('.collectionItemsContainer .card .cardImageContainer');
+  await expect(covers).toHaveCount(2);
+  return covers.first();
+}
+
+async function browse({ page, f, info, shot, version, smoke, stock, reference, setStep, diagnostics }) {
   const { layout, touch, name } = info;
   const primary = name === 'desktop';
+  const candidate = !stock && !reference;
+  const detailStyles = candidate && !/^0\.|^1\.0\.0-rc\.[12]$/.test(version);
   const route = async (hash, selector) => {
     setStep(hash.split('?')[0]);
     await page.goto(f.baseURL + '/web/#/' + hash, { waitUntil: 'domcontentloaded' });
@@ -148,8 +277,18 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   await page.locator('#txtManualName').focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('#txtManualPassword')).toBeFocused();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const focused = page.locator('#txtManualPassword');
+  if (version) {
+    await expect(focused).toHaveCSS('border-color', 'rgb(0, 229, 255)');
+    await expect(page.locator('#loginPage button[type=submit]')).toHaveCSS('background-color', 'rgb(255, 46, 151)');
+    if (info.name === 'reflow' || layout === 'tv') {
+      await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement)
+        .getPropertyValue('--mf-motion').trim())).toBe('0ms');
+    }
+  }
   await shot('login');
-  if (primary && !stock && !smoke) {
+  if (primary && candidate && !smoke) {
     setStep('auth-error-recovery');
     diagnostics.badLogin = true;
     await recover(page, f, shot);
@@ -161,8 +300,16 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   const movies = page.locator('.card[data-id="' + f.ids.movies + '"]:visible').first();
   await movies.waitFor();
   await page.locator('#loginPage').waitFor({ state: 'hidden' });
+  if (version) {
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement)
+      .getPropertyValue('--jf-palette-primary-main').trim().toLowerCase())).toBe('#ff2e97');
+  }
   await shot('home');
   if (smoke) return;
+  if (primary) {
+    setStep('home-shelf-forward-back');
+    await homeShelf(page);
+  }
   setStep('open-library');
   if (layout === 'tv') {
     await movies.focus();
@@ -193,8 +340,21 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
     else await moviesLink.click();
   }
   await page.locator('#moviesPage .card:visible').first().waitFor();
+  const card = (id) => page.locator('#moviesPage .card[data-id="' + id + '"]:visible').first();
+  const poster = card(f.ids.movie).locator('.cardScalable').first();
+  await expect(poster.locator('.cardImageContainer').first()).toBeVisible();
+  if (detailStyles && await card(f.ids.movie).evaluate(el => el.matches('.portraitCard, .overflowPortraitCard'))) {
+    const edge = await poster.evaluate(el => {
+      const style = getComputedStyle(el, '::after');
+      return style.content !== 'none' && style.pointerEvents === 'none';
+    });
+    if (!edge) diagnostics.issues.push('poster-sleeve-missing-or-blocking');
+  } else if (candidate && /^0[.]5[.]/.test(version) &&
+      await card(f.ids.movie).evaluate(el => el.matches('.portraitCard, .overflowPortraitCard'))) {
+    // 0.5 uses the original cover shadow. The striped sleeve arrives in rc.3.
+    await expect(poster).not.toHaveCSS('box-shadow', 'none');
+  }
   if (primary) {
-    const card = (id) => page.locator('#moviesPage .card[data-id="' + id + '"]:visible').first();
     await card(f.ids.watched).locator('.playedIndicator').waitFor();
     await card(f.ids.movie).locator('.itemLinearProgress, .itemProgressBarForeground').first().waitFor();
     await expect(card(f.ids.movie).locator('.playedIndicator')).toHaveCount(0);
@@ -205,31 +365,64 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
     const longTitle = page.getByText(/^An Exceptionally Long Title/).first();
     await longTitle.scrollIntoViewIfNeeded();
     await expect(longTitle).toBeInViewport();
-    await modernControls(page, shot);
+    await modernControls(page, shot, setStep, f.ids);
   }
   const detail = async (id, kind, title) => {
     await route('details?id=' + id, '#itemDetailPage:not(.hide) .mainDetailButtons');
     const view = page.locator('#itemDetailPage:visible').first();
     await expect(view).toContainText(title);
+    setStep(kind + '-content');
+    let content;
+    try {
+      content = await inspectDetails(view, kind, candidate, detailStyles);
+      await expect(content).toBeVisible();
+    } catch (error) {
+      // Keep collecting screenshots for the other views. Every issue still fails the run.
+      const line = error.stack?.match(/flows\.cjs:(\d+)/)?.[1];
+      diagnostics.issues.push(kind + '-content-' + (line || 'unknown'));
+    }
     await shot(kind);
+    if (content && await content.isVisible() && await content.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.top < 0 || rect.bottom > innerHeight;
+    })) {
+      await content.scrollIntoViewIfNeeded();
+      await expect(content).toBeInViewport();
+      await shot(kind + '-content');
+    }
   };
   await detail(f.ids.movie, 'movie', 'Night Shift');
   if (!primary) {
     await page.goBack();
     await page.locator('#moviesPage .card:visible').first().waitFor();
-    return;
+  } else {
+    await route(
+      'movies?topParentId=' + f.ids.empty + '&collectionType=movies',
+      '#moviesPage .noItemsMessage:visible',
+    );
+    await shot('empty');
+    await route('tv?topParentId=' + f.ids.tv + '&collectionType=tvshows', '#tvshowsPage .card:visible');
+    await shot('tv-shows');
   }
-  await route(
-    'movies?topParentId=' + f.ids.empty + '&collectionType=movies',
-    '#moviesPage .noItemsMessage:visible',
-  );
-  await shot('empty');
-  await route('tv?topParentId=' + f.ids.tv + '&collectionType=tvshows', '#tvshowsPage .card:visible');
-  await shot('tv-shows');
   await detail(f.ids.series, 'series', 'Video Club');
   await detail(f.ids.season, 'season', /Season 1|Opening Night/);
   await detail(f.ids.episode, 'episode', 'Opening Night');
   await detail(f.ids.collection, 'collection', 'Weekend Picks');
+  if (['desktop', 'reflow', 'portrait', 'tv'].includes(name)) {
+    await route('details?id=' + f.ids.longTitle, '#itemDetailPage:not(.hide) .mainDetailButtons');
+    setStep('long-title');
+    const nameBox = page.locator('#itemDetailPage:visible .nameContainer .itemName:visible').first();
+    await expect(nameBox).toContainText('An Exceptionally Long Title');
+    await shot('long-title');
+    const overlap = await nameBox.evaluate(el => {
+      const title = el.getBoundingClientRect();
+      const fields = document.querySelector('#itemDetailPage .trackSelections')?.getBoundingClientRect();
+      return fields?.height > 0 && title.bottom > fields.top + 1 &&
+        title.right > fields.left && title.left < fields.right;
+    });
+    if (overlap) diagnostics.issues.push('long-title-overlaps-tracks');
+  }
+  if (!primary || reference) return;
   await route('search', '#searchTextInput:visible');
   const query = page.locator('#searchTextInput');
   await query.fill('Night Shift');
@@ -243,11 +436,20 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
   await shot('empty-search');
   await route('mypreferencesdisplay?userId=' + f.user.id, '#displayPreferencesPage [name=customCss]');
   await shot('preferences');
-  if (!stock) {
-    await route('details?id=' + f.ids.movie, '#itemDetailPage .btnPlay:visible');
-    setStep('playback');
-    await playback(page, shot);
+  // Record both checks even if one fails. Always retain the failure.
+  try {
+    await guide(page, route, shot, stock, diagnostics);
+  } catch (error) {
+    const line = error.stack?.match(/flows\.cjs:(\d+)/)?.[1];
+    diagnostics.issues.push('guide-check-' + (line || 'unknown'));
   }
+  await page.clock.setSystemTime(new Date());
+  await route('details?id=' + f.ids.movie, '#itemDetailPage .btnPlay:visible');
+  setStep('playback');
+  await playback(page, shot, setStep);
+}
+
+async function guide(page, route, shot, stock, diagnostics) {
   const fixed = new Date();
   fixed.setUTCMinutes(12, 0, 0);
   await page.clock.setFixedTime(fixed);
@@ -265,6 +467,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
       return [Math.round(a.top), Math.round(a.width), Math.round(a.height), Math.round(a.left - b.right)];
     }),
   );
+  await shot('guide', ['.timeslotHeaders', '.guideDateTabs']);
   assert.ok(
     alignment.length >= 2 &&
       alignment.every(([y, w, h, gap]) => y === alignment[0][0] && w > 0 && h > 0 && Math.abs(gap) <= 4),
@@ -278,6 +481,5 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
     firstRow && channel && Math.abs(firstRow.y + firstRow.height / 2 - channel.y - channel.height / 2) <= 3,
     'channel grid is offset',
   );
-  await shot('guide', ['.timeslotHeaders', '.guideDateTabs']);
 }
-module.exports = { browse };
+module.exports = { browse, hasFixtureCaption };

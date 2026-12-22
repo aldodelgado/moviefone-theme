@@ -1,0 +1,100 @@
+/* The native splash remains behind this transparent scrim. Optional self-hosting
+   overrides only the bottom image layer. Avoid painting over the backdrop. */
+html:root { --mf-storefront: none; }
+#loginPage {
+  background-image:
+    linear-gradient(180deg, rgb(9 9 18 / 16%), rgb(9 9 18 / 52%)),
+    var(--mf-storefront);
+  background-size: cover;
+  background-position: center;
+}
+#loginPage > .margin-auto-y {
+  box-sizing: border-box;
+  width: min(94%, 45rem);
+  padding-inline: clamp(.8rem, 4vw, 3.5rem);
+  margin-inline: auto;
+  padding-block: clamp(.8rem, 3vh, 2rem);
+  color: var(--mf-text);
+  background-color: rgb(9 9 18 / 94%);
+  background-image: var(--mf-stripe);
+  background-size: 100% .18rem;
+  background-repeat: no-repeat;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-large);
+  box-shadow: 0 1rem 4rem #04040bb3;
+}
+#loginPage > .margin-auto-y::before {
+  content: "";
+  display: block;
+  inline-size: min(70%, 20rem);
+  margin: var(--mf-space) auto;
+  aspect-ratio: 6.64;
+  background: var(--mf-wordmark) center / contain no-repeat;
+  filter: drop-shadow(0 0 .45rem rgb(255 46 151 / 22%));
+  pointer-events: none;
+}
+#loginPage .manualLoginForm .emby-input {
+  background: var(--mf-surface);
+  border-color: #766c87;
+  min-block-size: 2.8em;
+}
+#loginPage .manualLoginForm .emby-input:focus {
+  border-color: var(--mf-secondary);
+  box-shadow: var(--mf-glow);
+}
+#loginPage .manualLoginForm .button-submit:not(:disabled) {
+  background: var(--mf-primary);
+  color: var(--mf-ink);
+  letter-spacing: .025em;
+  min-block-size: 2.8em;
+}
+#loginPage :is(.btnQuick, .btnManual, .btnForgotPassword) {
+  color: var(--mf-secondary);
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-medium);
+}
+#loginPage .loginDisclaimer {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: var(--mf-text-muted);
+  text-align: center;
+}
+#loginPage .loginDisclaimer a,
+:is(#forgotPasswordPage, .forgotPasswordPinPage) .emby-button:not(.button-submit) {
+  color: var(--mf-secondary);
+}
+/* Leave space for user lists and persistent errors on narrow screens. */
+#loginPage .loginDisclaimer p { margin-block: .4em; }
+#loginPage .manualLoginForm .button-submit:focus-visible {
+  outline: var(--mf-focus);
+  outline-offset: 3px;
+}
+/* Keep every native sign-in action in DOM order. Longer labels and phones wrap. */
+#loginPage .readOnlyContent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space);
+}
+#loginPage .readOnlyContent > .emby-button {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+#loginPage .loginDisclaimerContainer {
+  flex: 1 0 100%;
+  margin-block-start: var(--mf-space);
+}
+#loginPage .loginDisclaimerContainer:has(.loginDisclaimer:empty) { margin-block-start: 0; }
+#loginPage .manualLoginForm :is(.inputContainer, .checkboxContainer) {
+  margin-block-end: clamp(.8rem, 2.2vh, 1.5rem);
+}
+#loginPage .manualLoginForm h1 { margin-block: .35em .55em; }
+@media (max-height: 50rem) {
+  #loginPage > .margin-auto-y { padding-block-start: var(--mf-space); }
+  #loginPage > .margin-auto-y::before { inline-size: min(68%, 17rem); }
+  #loginPage .manualLoginForm :is(.inputContainer, .checkboxContainer) { margin-block-end: .75rem; }
+}

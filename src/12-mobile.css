@@ -1,0 +1,36 @@
+html.layout-mobile #loginPage > .margin-auto-y {
+  width: min(95%, 36rem);
+  padding-inline: clamp(.65rem, 3vw, 1.25rem);
+}
+@media (max-width: 48rem) {
+  #loginPage > .margin-auto-y {
+    padding-block: var(--mf-space);
+    border-radius: var(--mf-radius-medium);
+  }
+  #loginPage > .margin-auto-y::before {
+    inline-size: min(70%, 15rem);
+    filter: none;
+  }
+  #itemDetailPage .detailSectionContent .overview {
+    padding: var(--mf-space);
+    line-height: 1.48;
+  }
+  #itemDetailPage .trackSelectionFieldContainer { min-inline-size: 0; }
+  #itemDetailPage .detailTrackSelect { max-inline-size: 100%; }
+  #itemDetailPage .itemMiscInfo .mediaInfoText { padding-inline: .18em; }
+  #homeTab .verticalSection .sectionTitle {
+    letter-spacing: normal;
+  }
+}
+@media (orientation: landscape) and (max-height: 32rem) {
+  #loginPage > .margin-auto-y { padding-block: .35rem; }
+  #loginPage > .margin-auto-y::before {
+    inline-size: 11rem;
+    margin-block: .2rem;
+  }
+}
+@media (pointer: coarse) {
+  #loginPage :is(.btnQuick, .btnForgotPassword, .btnManual, .button-submit),
+  #displayPreferencesPage .button-submit { min-block-size: 44px; }
+  html .card .cardScalable .cardImageContainer { transition: none; }
+}

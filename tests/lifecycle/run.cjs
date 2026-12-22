@@ -3,7 +3,7 @@ const {readFileSync} = require('node:fs');
 const {execFileSync} = require('node:child_process');
 const {join} = require('node:path');
 const {isDeepStrictEqual} = require('node:util');
-const {root, bundle, connect, check} = require('./lab.cjs');
+const {root, bundle, connect, check, pinnedRc2} = require('./lab.cjs');
 
 const greeting = [
     'Hello, and welcome to Moviefone!',
@@ -211,7 +211,7 @@ async function main() {
                     {contentType:'image/svg+xml', body:pkg.file('assets/brand/wordmark.svg')} :
                     {contentType:'image/jpeg', body:pkg.file('assets/backgrounds/storefront.jpg')});
             }));
-            check(served.size > 0, 'optional artwork was not requested');
+            check(served.size === 2, 'optional artwork was not requested');
             step('missing optional versioned artwork and restrictive image policy');
             const missing = f.baseURL + '/themes/' + pkg.version + '/missing/';
             await change(pkg.css + '\n' + options(missing), greeting.join('\n\n'));
@@ -220,7 +220,7 @@ async function main() {
                 hits.add(route.request().url());
                 return route.fulfill({status:404, body:''});
             }));
-            check(hits.size > 0 && isDeepStrictEqual(themed, fallback), 'missing artwork fallback failed');
+            check(hits.size === 2 && isDeepStrictEqual(themed, fallback), 'missing artwork fallback failed');
             await change(pkg.css, greeting.join('\n\n'));
             let policySeen = false;
             await signedOut(pkg.version, true, p => p.route('**/web/', async route => {
@@ -239,6 +239,15 @@ async function main() {
                 await refresh(build.version);
                 await signedOut(build.version, true);
                 check(isDeepStrictEqual(originalDashboard, await dashboard()), 'admin recovery failed');
+            }
+            if (pkg.version === '1.0.0-rc.3') {
+                step('restore the pinned rc.2 stylesheet, then reapply rc.3');
+                for (const build of [pinnedRc2(), pkg]) {
+                    await change(build.css, greeting.join('\n\n'));
+                    await refresh(build.version);
+                    await signedOut(build.version, true);
+                    check(isDeepStrictEqual(originalDashboard, await dashboard()), 'candidate rollback failed');
+                }
             }
         } else {
             step('pre-stable CSS reinstallation');

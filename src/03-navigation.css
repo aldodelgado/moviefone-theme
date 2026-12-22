@@ -1,6 +1,6 @@
 /* Do not change header position, dimensions, drawer toggles or content offsets. */
 html .skinHeader:not(.osdHeader):not(.semiTransparent),
-html .MuiAppBar-root:has(.MuiToolbar-root.padded-left) {
+html .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
   background-image: var(--jf-palette-AppBar-gradient);
   box-shadow: inset 0 -1px var(--mf-border);
 }

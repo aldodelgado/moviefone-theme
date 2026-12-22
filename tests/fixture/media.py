@@ -3,6 +3,7 @@
 import itertools
 import json
 import os
+import shutil
 import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -26,6 +27,15 @@ TITLES = [
 
 def ffmpeg(*args):
     subprocess.run(["ffmpeg", "-v", "error", "-nostdin", *args], check=True)
+
+
+def cover(path, sheet, tile):
+    # Each 1254px square sheet contains six original 418 x 627 covers.
+    # Keep a small print bleed between covers and preserve a 2:3 aspect ratio.
+    source = Path(__file__).with_name(f"posters-{sheet}.jpg")
+    x, y = tile % 3 * 418 + 2, tile // 3 * 627 + 3
+    ffmpeg("-i", source, "-vf", f"crop=414:621:{x}:{y}:exact=1",
+           "-frames:v", "1", "-threads", "1", "-update", "1", path)
 
 
 def test_pattern(path, color, width=640, height=960):
@@ -152,7 +162,8 @@ def generate(root: Path):
     test_pattern(root / "splash.png", "392760", 1920, 1080)
     test_pattern(root / "movies.png", "005991", 960, 540)
     test_pattern(root / "tv.png", "901557", 960, 540)
-    colors = ["f53e8d", "0943ca", "fda247", "178676", "5c3ffc", "dc4c4a"]
+    covers = [("a", 0), None, ("a", 1), ("b", 0), ("a", 3), ("a", 4), ("a", 5),
+              ("b", 1), ("b", 2), ("b", 3), ("b", 4), ("b", 5)]
     for i, title in enumerate(TITLES):
         folder = root / "movies" / f"{title} (1994)"
         folder.mkdir()
@@ -166,18 +177,25 @@ def generate(root: Path):
             dateadded=f"2011-07-{i + 1:02d} 21:00:00",
         )
         if title != "Unmarked Tape":
-            test_pattern(folder / "poster.png", colors[i % len(colors)])
-            os.link(root / "movies.png", folder / "backdrop.png")
+            cover(folder / "poster.png", *covers[i])
+            if title == "Night Shift":
+                # Exercise the title ribbon on a photographic backdrop in both variants.
+                source = Path(__file__).resolve().parents[2] / "assets/backgrounds/storefront.jpg"
+                shutil.copyfile(source, folder / "backdrop.jpg")
+            else:
+                os.link(root / "movies.png", folder / "backdrop.png")
     show = root / "tv" / "Video Club (1994)"
     season = show / "Season 01"
     season.mkdir(parents=True)
     nfo(show / "tvshow.nfo", "tvshow", "Video Club")
-    test_pattern(show / "poster.png", "ca3988")
+    cover(show / "poster.png", "a", 2)
+    os.link(show / "poster.png", show / "season01-poster.png")
     os.link(root / "tv.png", show / "backdrop.png")
     for i, title in enumerate(("Opening Night", "Tape Deck"), start=1):
         base = f"Video Club - S01E{i:02} - {title}"
         os.link(video, season / (base + ".mp4"))
         os.link(subs, season / (base + ".en.srt"))
+        test_pattern(season / (base + "-thumb.png"), "5942c2" if i == 1 else "af245d", 640, 360)
         nfo(
             season / (base + ".nfo"),
             "episodedetails",
@@ -220,6 +238,9 @@ def check(root):
         raise RuntimeError("Invalid lab transmitter endpoint")
     if any((root / "empty").iterdir()) or list(root.glob("movies/Unmarked*/poster*")):
         raise RuntimeError("Missing artwork and empty states failed")
+    posters = list((root / "movies").glob("*/*poster.png")) + list((root / "tv").glob("*/poster.png"))
+    if len(posters) != 12 or len({file.read_bytes() for file in posters}) != 12:
+        raise RuntimeError("Expected twelve distinct illustrated covers")
     if (root / "source.en.srt").read_text(encoding="utf-8").count("-->") != 12:
         raise RuntimeError("Expected twelve timed captions")
     ffmpeg("-i", root / "source.en.srt", "-map", "0:s:0", "-c:s", "srt", "-f", "null", "-")

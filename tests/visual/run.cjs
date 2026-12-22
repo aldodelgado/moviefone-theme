@@ -3,10 +3,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const pw = require('playwright');
-const { connect, root } = require('../lifecycle/lab.cjs');
+const { connect, root, pinnedRc2 } = require('../lifecycle/lab.cjs');
 const { checkFixture } = require('./helpers.cjs');
 const { browse } = require('./flows.cjs');
 const { capture, audit } = require('./review.cjs');
+const { routeLab, stockCarousel, browserFault, canRetryFonts } = require('./diagnostics.cjs');
 
 const targets = [
   ['portrait', 'mobile', 390, 844, true],
@@ -30,7 +31,7 @@ function progress(next) {
   if (process.env.GITHUB_ACTIONS !== 'true') return;
   clearTimeout(timer);
   const row = matrix.at(-1);
-  const label = row ? [row.engine, row.name, row.stock ? 'dark' : 'theme', phase].join('/') : phase;
+  const label = row ? [row.engine, row.name, row.variant, phase].join('/') : phase;
   console.log('Visual check', label);
   // A stalled browser must fail early enough for the workflow to upload partial evidence.
   timer = setTimeout(() => {
@@ -55,11 +56,16 @@ function watch(page, diag) {
   function issue(label) {
     diag.issues.push(label);
   }
-  page.on('pageerror', () => issue('exception'));
+  page.on('pageerror', (error) => {
+    // Retain a useful failure class without recording exception messages or URLs.
+    const type = ['TypeError', 'ReferenceError', 'SyntaxError', 'RangeError',
+      'AbortError', 'NotAllowedError', 'NotSupportedError'].includes(error.name) ? error.name : 'other';
+    issue('exception-' + type + '-' + phase + '-' + browserFault(error.message));
+  });
   page.on('console', (event) => {
     if (event.type() !== 'error') return;
     if (diag.badLogin && /401|403/.test(event.text())) return;
-    issue('console-error');
+    issue('console-error-' + phase + '-' + browserFault(event.text()));
   });
   page.on('response', (r) => {
     if (r.status() < 400 || (diag.badLogin && [401, 403].includes(r.status()))) return;
@@ -86,14 +92,7 @@ async function run(browser, f, info, stock, current, diag, row) {
   try {
     diag.issues = [];
     diag.badLogin = false;
-    await context.route('**/*', (route) => {
-      const url = new URL(route.request().url());
-      if (url.origin === origin || ['data:', 'blob:'].includes(url.protocol)) return route.continue();
-      // Identify the stock Cast loader without recording any arbitrary network locations.
-      const cast = url.href === 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js';
-      diag.issues.push('external-' + route.request().resourceType() + (cast ? '-cast-sender' : ''));
-      return route.abort('blockedbyclient');
-    });
+    await context.route('**/*', route => routeLab(route, f.baseURL, diag.issues, row));
     const page = await context.newPage();
     watch(page, diag);
     page.setDefaultTimeout(15000);
@@ -101,7 +100,7 @@ async function run(browser, f, info, stock, current, diag, row) {
     const env = path.join(
       browser.browserType().name() + '-' + browser.version(),
       info.name,
-      stock ? 'dark' : 'theme',
+      row.variant,
     );
     const shot = async (name, masks = []) => {
       progress(name);
@@ -110,15 +109,21 @@ async function run(browser, f, info, stock, current, diag, row) {
         path.join(output, env),
         path.join(__dirname, 'baselines', env),
         name,
-        mode === 'verify',
+        mode === 'verify' && row.variant !== 'rc2',
         ['.headerClock', '.currentTime', '.clock', ...masks],
       );
       row.views.push(name);
       if (failed) row.regressions.push(failed);
       const { count, failures } = await audit(page);
       row.solidPairs += count;
+      const control = stockCarousel(row, name, failures.clipping);
+      if (control) {
+        row.stockGeometry.push({ name, actual: failures.clipping || null, ...control });
+        if (!control.matches) diag.issues.push(name + '-stock-geometry-changed');
+      }
       // Preserve every failure, but let subsequent views produce evidence too.
       for (const [kind, detail] of Object.entries(failures)) {
+        if (kind === 'clipping' && control?.matches) continue;
         diag.issues.push(name + '-' + kind);
         row.audits.push({ name, kind, detail });
         console.error('Visual audit', name, kind, JSON.stringify(detail));
@@ -130,15 +135,17 @@ async function run(browser, f, info, stock, current, diag, row) {
       info,
       shot,
       version: stock ? '' : current,
+      reference: row.variant === 'rc2',
       smoke,
       stock,
       setStep: progress,
       diagnostics: diag,
     });
+    if (!row.excludedPlugins) diag.issues.push('missing-lab-config');
     row.issues = [...new Set(diag.issues)];
     if (row.issues.length) throw new Error('browser-errors');
     if (row.regressions.length) throw new Error('visual-regression');
-    row.status = mode === 'capture' ? 'awaiting review' : 'passed';
+    row.status = mode === 'capture' || row.variant === 'rc2' ? 'awaiting review' : 'passed';
   } finally {
     row.issues = [...new Set(diag.issues)];
     await context.close();
@@ -182,8 +189,16 @@ async function main() {
       },
     );
     assert.ok(response.ok);
+    const saved = await response.json();
+    assert.ok(saved.Played === false && saved.PlaybackPositionTicks === 180000000,
+      'resume position did not round trip');
   }
   fs.mkdirSync(output, { recursive: true });
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    const fonts = require('node:child_process').execFileSync('dpkg-query',
+      ['-W', '-f=${binary:Package} ${Version}\n', 'fonts-*'], { encoding: 'utf8' });
+    console.log('Capture fonts', fonts.split('\n').filter(line => /^fonts-\S+ \S+$/.test(line)).join(', '));
+  }
   const targetsToRun = smoke ? targets.slice(-1) : targets;
   for (const engine of smoke ? ['chromium'] : ['chromium', 'firefox', 'webkit']) {
     progress('launch-' + engine);
@@ -194,9 +209,18 @@ async function main() {
       await resetResume();
       for (const target of targetsToRun) {
         const diag = {};
-        for (const stock of smoke ? [false] : [true, false]) {
+        const variants = smoke ? ['theme'] : ['dark', 'theme'];
+        // Only development has a full checkout in Actions. Supplemental views
+        // use the same media and browser as the candidate, never as baselines.
+        if (!smoke && version === '1.0.0-rc.3' && engine === 'chromium' &&
+            (!process.env.CI || process.env.GITHUB_REF === 'refs/heads/development')) {
+          variants.unshift('rc2');
+        }
+        for (const variant of variants) {
+          const stock = variant === 'dark';
           const row = {
-            version,
+            version: variant === 'rc2' ? '1.0.0-rc.2' : version,
+            variant,
             date: new Date().toISOString().slice(0, 10),
             server: f.serverVersion,
             web: f.webVersion,
@@ -209,6 +233,7 @@ async function main() {
             status: 'running',
             views: [],
             audits: [],
+            stockGeometry: [],
             regressions: [],
             solidPairs: 0,
           };
@@ -216,8 +241,37 @@ async function main() {
           progress('install');
           saveMatrix();
           try {
-            await lab.setBrand({ ...lab.before, CustomCss: stock ? '' : css });
-            await run(browser, f, target, stock, version, diag, row);
+            // Desktop playback on stock Dark can update the viewer's history.
+            if (target.name === 'desktop') await resetResume();
+            if (stock) await lab.restore();
+            if (!stock && !version.startsWith('0.1.')) {
+              const pkg = require('../lifecycle/lab.cjs').bundle(
+                path.dirname(process.env.MF_CSS || path.join(root, 'artifacts/moviefone.css')),
+              );
+              assert.equal(css, pkg.css);
+              await lab.installArt(pkg);
+            }
+            const greeting = 'Hello, and welcome to Moviefone!\n\nYour favorite movies are just a click away.\n\nNo late fees. No rewind required.';
+            await lab.setBrand({
+              ...lab.before,
+              CustomCss: stock ? '' : variant === 'rc2' ? pinnedRc2().css : css,
+              LoginDisclaimer: stock || version.startsWith('0.1.') ? lab.before.LoginDisclaimer : greeting,
+            });
+            try {
+              await run(browser, f, target, stock, row.version, diag, row);
+            } catch (error) {
+              if (!canRetryFonts(row, error)) throw error;
+              row.retry = {
+                reason: error.message, stoppedAt: phase, views: row.views, regressions: row.regressions,
+                stockGeometry: row.stockGeometry, solidPairs: row.solidPairs,
+              };
+              console.log('Fresh WebKit context after font timeout', target.name, variant, phase);
+              Object.assign(row, { views: [], regressions: [], stockGeometry: [], solidPairs: 0 });
+              delete row.excludedPlugins;
+              saveMatrix();
+              if (target.name === 'desktop') await resetResume();
+              await run(browser, f, target, stock, row.version, diag, row);
+            }
           } catch (e) {
             // Test URLs and errors may contain tokens. Report only safe identifiers.
             row.status = 'failed';
@@ -230,15 +284,20 @@ async function main() {
               'visual-regression',
               'unstable frame',
               'assets timed out',
+              'visible image failed',
+              'font load failed',
+              'image load timed out',
+              'image decode timed out',
+              'font readiness timed out',
             ].includes(e.message)
               ? e.message
               : e.name === 'TimeoutError'
                 ? 'timeout'
                 : 'assertion-or-operation';
-            errors.push([engine, target.name, stock ? 'dark' : 'theme', phase, row.reason].join('/'));
+            errors.push([engine, target.name, variant, phase, row.reason].join('/'));
           } finally {
             saveMatrix();
-            console.log('Visual result', engine, target.name, stock ? 'dark' : 'theme',
+            console.log('Visual result', engine, target.name, variant,
               row.status, row.reason || '', row.testLine || '', (row.issues || []).join(','));
           }
         }

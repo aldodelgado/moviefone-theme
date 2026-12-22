@@ -15,24 +15,98 @@ function compare(before, actual) {
 
 async function waitForAssets(page, timeout = 15000) {
   const ready = page.evaluate(async () => {
-    await document.fonts.ready;
-    await Promise.all(
-      Array.from(document.images)
-        .filter((img) => {
-          const b = img.getBoundingClientRect();
-          return img.currentSrc && b.width && b.top < innerHeight && b.bottom >= 0;
-        })
-        .map((img) => img.decode().catch(() => undefined)),
-    );
+    // Jellyfin recycles lazy images as shelves move. A detached image can leave
+    // decode() pending in WebKit, so re-evaluate the visible set on each frame.
+    const decoding = new WeakMap();
+    const loading = new WeakSet();
+    let fontCycle;
+    let fontError = false;
+    const deadline = performance.now() + 14000;
+    let waitingFor = 'assets timed out';
+    let stable = false;
+    for (;;) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      // Force layout before sampling fonts. Lazy WebKit font faces may not have
+      // started loading when the login form or a recycled card first appears.
+      document.documentElement.getBoundingClientRect();
+      const fonts = document.fonts;
+      const ready = fonts.ready;
+      if (!fontCycle || fontCycle.promise !== ready) {
+        const cycle = { promise: ready, settled: false };
+        fontCycle = cycle;
+        stable = false;
+        ready.then(() => { cycle.settled = true; }, () => { fontError = true; });
+        // Already-resolved promises can settle without discarding this frame.
+        await Promise.resolve();
+      }
+      let pendingFont = false;
+      for (const face of fonts) {
+        if (face.status === 'error') return 'font load failed';
+        if (face.status !== 'loading') continue;
+        pendingFont = true;
+        // Join only in-flight faces. Calling load on unused faces would make
+        // the fixture fetch fonts the application never requested.
+        if (!loading.has(face)) {
+          loading.add(face);
+          face.load().catch(() => { fontError = true; });
+        }
+      }
+      if (fontError) return 'font load failed';
+      if (performance.now() >= deadline) return waitingFor;
+      if (pendingFont || !fontCycle.settled || fonts.status === 'loading') {
+        waitingFor = 'font readiness timed out';
+        stable = false;
+        continue;
+      }
+      let pending = false;
+      for (const img of document.images) {
+        if (!img.currentSrc && !img.getAttribute('src') && !img.getAttribute('srcset')) continue;
+        const b = img.getBoundingClientRect();
+        if (!b.width || !b.height || b.right <= 0 || b.left >= innerWidth ||
+            b.top >= innerHeight || b.bottom <= 0 || getComputedStyle(img).visibility !== 'visible')
+          continue;
+        if (!img.complete) {
+          waitingFor = 'image load timed out';
+          pending = true;
+          continue;
+        }
+        if (!img.naturalWidth) return 'visible image failed';
+        let entry = decoding.get(img);
+        if (!entry || entry.src !== img.currentSrc) {
+          entry = { src: img.currentSrc, status: 'pending', attempts: 0 };
+          decoding.set(img, entry);
+        }
+        // WebKit can leave a decode pending across a source swap, even when
+        // currentSrc ends up the same. Require a successful decode on the live
+        // element, under the same deadline. Never retry a rejected image.
+        if (entry.status === 'pending' && (!entry.attempts ||
+            (entry.attempts === 1 && performance.now() - entry.started >= 2000))) {
+          entry.started = performance.now();
+          entry.attempts++;
+          img.decode().then(
+            () => { if (entry.status !== 'failed') entry.status = 'ready'; },
+            () => { entry.status = 'failed'; },
+          );
+        }
+        if (entry.status === 'failed') return 'visible image failed';
+        if (entry.status !== 'ready') {
+          waitingFor = 'image decode timed out';
+          pending = true;
+        }
+      }
+      if (!pending && stable && fonts.ready === ready && fonts.status === 'loaded') return;
+      stable = !pending;
+    }
   });
   let timer;
   try {
-    await Promise.race([
+    const failure = await Promise.race([
       ready,
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error('assets timed out')), timeout);
       }),
     ]);
+    if (failure) throw new Error(failure);
   } finally {
     clearTimeout(timer);
   }
@@ -44,9 +118,11 @@ async function capture(page, output, baseline, name, verify, masks = []) {
     animations: 'disabled',
     caret: 'hide',
     scale: 'css',
-    // Only during screenshot capture, redact the random lab name. The icon remains visible.
+    // Only during capture, redact the random lab name and changing clock text.
+    // Keep the space reserved for both so the layout audit remains meaningful.
     style:
-      'header a[href="#/"]:has(img[aria-hidden]) { font-family: monospace; color: transparent !important; text-shadow: none !important }',
+      'header a[href="#/"]:has(img[aria-hidden]) { font-family: monospace; color: transparent !important; text-shadow: none !important }' +
+      '.endsAt, .currentTimeText { visibility: hidden !important }',
     mask: masks.map((selector) => page.locator(selector)),
     maskColor: '#29263a',
     timeout: 10000,
@@ -84,11 +160,14 @@ function ratio(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-function findings({ width, scrollWidth, buttons, pairs }) {
+function findings({ width, scrollWidth, buttons, pairs, details = [] }) {
   const failures = {};
   if (scrollWidth > width + 1 || buttons.length) {
     failures.clipping = { width, scrollWidth, buttons };
   }
+  // overflow-x:clip can hide controls without increasing document width.
+  const clipped = details.filter(({ left, right }) => left < -1 || right > width + 1);
+  if (clipped.length) failures.detailClipping = { width, clipped };
   const low = pairs.filter(({ fg, bg, aa }) => ratio(fg, bg) < aa);
   if (low.length) failures.contrast = low.slice(0, 3);
   return { count: pairs.length, failures };
@@ -101,10 +180,20 @@ async function audit(page) {
     const width = document.documentElement.clientWidth;
     const pairs = [];
     const buttons = [];
+    const details = [];
     const scrollWidth = document.documentElement.scrollWidth;
+    for (const el of document.querySelectorAll(
+      '#itemDetailPage:not(.hide) :is(.mainDetailButtons .btnPlay, .detailTrackSelect, ' +
+      '.detailSectionContent .overview, .itemMiscInfo-primary, .nameContainer .itemName)',
+    )) {
+      const { width: w, height, left, right } = el.getBoundingClientRect();
+      if (!w || !height || getComputedStyle(el).visibility !== 'visible') continue;
+      details.push({ kind: el.tagName, left: Math.floor(left), right: Math.ceil(right) });
+    }
     const color = (s) => /^rgb\(\d+, \d+, \d+\)$/.test(s) && s.match(/\d+/g).map(Number);
     for (const el of document.querySelectorAll(
-      'label, button, h1, h2, .cardText, .inputLabel, .listItemBodyText, .sectionTitle, .MuiTypography-root',
+      'label, button, h1, h2, .cardText, .inputLabel, .listItemBodyText, .sectionTitle, .MuiTypography-root, ' +
+      '#itemDetailPage :is(.mediaInfoItem, .itemName bdi, .overview p)',
     )) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || r.right < 0 || r.left >= width || r.top >= innerHeight || r.bottom <= 0)
@@ -127,7 +216,7 @@ async function audit(page) {
         break;
       }
     }
-    return { width, scrollWidth, buttons, pairs };
+    return { width, scrollWidth, buttons, pairs, details };
   });
   return findings(result);
 }

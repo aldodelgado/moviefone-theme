@@ -1,4 +1,4 @@
-/*! Moviefone 0.1.0 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
+/*! Moviefone 0.5.1 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
 /*
  * MIT License
  *
@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 
-:root { --mf-version: '0.1.0'; }
+:root { --mf-version: '0.5.1'; }
 
 /* 00-variables.css */
 /* Public theme palette. Use a trailing html:root block for overrides. */
@@ -126,7 +126,7 @@ html .emby-button.button-submit:focus-visible {
 /* 03-navigation.css */
 /* Do not change header position, dimensions, drawer toggles or content offsets. */
 html .skinHeader:not(.osdHeader):not(.semiTransparent),
-html .MuiAppBar-root:has(.MuiToolbar-root.padded-left) {
+html .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
   background-image: var(--jf-palette-AppBar-gradient);
   box-shadow: inset 0 -1px var(--mf-border);
 }
@@ -150,4 +150,431 @@ html .skinHeader .pageTitleWithDefaultLogo {
 /* Modern keeps the real server name alongside a decorative icon. */
 html .MuiToolbar-root.padded-left a.MuiButton-root .MuiButton-startIcon img[aria-hidden="true"] {
   content: var(--mf-icon);
+}
+
+/* 04-login.css */
+/* The native splash remains behind this transparent scrim. Optional self-hosting
+   overrides only the bottom image layer. Avoid painting over the backdrop. */
+html:root { --mf-storefront: none; }
+#loginPage {
+  background-image:
+    linear-gradient(180deg, rgb(9 9 18 / 16%), rgb(9 9 18 / 52%)),
+    var(--mf-storefront);
+  background-size: cover;
+  background-position: center;
+}
+#loginPage > .margin-auto-y {
+  box-sizing: border-box;
+  width: min(94%, 45rem);
+  padding-inline: clamp(.8rem, 4vw, 3.5rem);
+  margin-inline: auto;
+  padding-block: clamp(.8rem, 3vh, 2rem);
+  color: var(--mf-text);
+  background-color: rgb(9 9 18 / 94%);
+  background-image: var(--mf-stripe);
+  background-size: 100% .18rem;
+  background-repeat: no-repeat;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-large);
+  box-shadow: 0 1rem 4rem #04040bb3;
+}
+#loginPage > .margin-auto-y::before {
+  content: "";
+  display: block;
+  inline-size: min(70%, 20rem);
+  margin: var(--mf-space) auto;
+  aspect-ratio: 6.64;
+  background: var(--mf-wordmark) center / contain no-repeat;
+  filter: drop-shadow(0 0 .45rem rgb(255 46 151 / 22%));
+  pointer-events: none;
+}
+#loginPage .manualLoginForm .emby-input {
+  background: var(--mf-surface);
+  border-color: #766c87;
+  min-block-size: 2.8em;
+}
+#loginPage .manualLoginForm .emby-input:focus {
+  border-color: var(--mf-secondary);
+  box-shadow: var(--mf-glow);
+}
+#loginPage .manualLoginForm .button-submit:not(:disabled) {
+  background: var(--mf-primary);
+  color: var(--mf-ink);
+  letter-spacing: .025em;
+  min-block-size: 2.8em;
+}
+#loginPage :is(.btnQuick, .btnManual, .btnForgotPassword) {
+  color: var(--mf-secondary);
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-medium);
+}
+#loginPage .loginDisclaimer {
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  color: var(--mf-text-muted);
+  text-align: center;
+}
+#loginPage .loginDisclaimer a,
+:is(#forgotPasswordPage, .forgotPasswordPinPage) .emby-button:not(.button-submit) {
+  color: var(--mf-secondary);
+}
+/* Leave space for user lists and persistent errors on narrow screens. */
+#loginPage .loginDisclaimer p { margin-block: .4em; }
+#loginPage .manualLoginForm .button-submit:focus-visible {
+  outline: var(--mf-focus);
+  outline-offset: 3px;
+}
+/* Keep every native sign-in action in DOM order. Longer labels and phones wrap. */
+#loginPage .readOnlyContent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space);
+}
+#loginPage .readOnlyContent > .emby-button {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+#loginPage .loginDisclaimerContainer {
+  flex: 1 0 100%;
+  margin-block-start: var(--mf-space);
+}
+#loginPage .loginDisclaimerContainer:has(.loginDisclaimer:empty) { margin-block-start: 0; }
+#loginPage .manualLoginForm :is(.inputContainer, .checkboxContainer) {
+  margin-block-end: clamp(.8rem, 2.2vh, 1.5rem);
+}
+#loginPage .manualLoginForm h1 { margin-block: .35em .55em; }
+@media (max-height: 50rem) {
+  #loginPage > .margin-auto-y { padding-block-start: var(--mf-space); }
+  #loginPage > .margin-auto-y::before { inline-size: min(68%, 17rem); }
+  #loginPage .manualLoginForm :is(.inputContainer, .checkboxContainer) { margin-block-end: .75rem; }
+}
+
+/* 05-home.css */
+/* Section order is user-defined. Aisle labels belong to the uploaded artwork. */
+#homeTab .verticalSection .sectionTitle {
+  border-inline-start: .17em solid var(--mf-primary);
+}
+#homeTab .card[data-collectiontype] .cardImageContainer {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+#homeTab .card[data-collectiontype]:focus-within .cardImageContainer {
+  box-shadow: inset 0 0 0 3px var(--mf-secondary);
+}
+#homeTab .card .itemProgressBar {
+  background-color: rgb(9 9 18 / 88%);
+}
+#homeTab .card .itemProgressBarForeground,
+#homeTab .itemLinearProgress .MuiLinearProgress-bar {
+  background-color: var(--mf-secondary);
+  background-image: repeating-linear-gradient(115deg, transparent 0 .65rem, #10102540 .65rem .8rem);
+}
+html:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader):not(.semiTransparent),
+html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
+  background-color: rgb(9 9 18 / 94%);
+  background-image: linear-gradient(115deg, #1a12308f, #10102566);
+}
+
+/* 06-libraries.css */
+/* The grid and list engines retain their own item widths and row heights. */
+:is(#moviesPage, #tvshowsPage, #tvRecommendedPage, #boxsetsPage, #searchPage)
+:is(.vertical-list, .searchResults) .listItem {
+  color: var(--mf-text);
+  box-shadow: inset 0 -1px rgb(181 177 200 / 14%);
+}
+:is(#moviesPage, #tvshowsPage, #tvRecommendedPage, #boxsetsPage, #searchPage)
+.listItem:focus-within {
+  background-color: var(--mf-panel);
+  box-shadow: inset 0 0 0 2px var(--mf-secondary);
+}
+:is(#filter-popover, #sort-popover, #selectview-popover) .MuiPaper-root {
+  background-color: var(--mf-surface);
+  background-image: none;
+  color: var(--mf-text);
+  border-radius: var(--mf-radius-medium);
+  box-shadow: 0 1rem 3rem #02020980, inset 0 0 0 1px var(--mf-border);
+}
+:is(#filter-popover, #sort-popover, #selectview-popover) .MuiMenuItem-root.Mui-selected,
+html .alphaPickerButton-selected {
+  background-color: var(--mf-panel);
+  color: var(--mf-secondary);
+}
+#searchPage #searchTextInput {
+  color: var(--mf-text);
+  caret-color: var(--mf-secondary);
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-medium);
+}
+#searchPage .noItemsMessage,
+:is(#moviesPage, #tvshowsPage, #boxsetsPage) .noItemsMessage { color: var(--mf-text-muted); }
+
+/* 07-cards.css */
+/* Both React and the legacy builder place art under .cardScalable. */
+html .card .cardScalable .cardImageContainer {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: inset 0 0 0 1px rgb(245 243 255 / 15%);
+  transition: box-shadow var(--mf-motion) ease;
+}
+html :is(.portraitCard, .overflowPortraitCard) .cardScalable {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: -.16rem 0 #453952, 0 .27rem .65rem #0005;
+}
+html .card:is(:focus-visible, :focus-within, .selected) .cardScalable,
+html .card[aria-selected="true"] .cardScalable {
+  outline: var(--mf-focus);
+  outline-offset: 1px;
+  box-shadow: var(--mf-glow);
+}
+@media (hover: hover) and (pointer: fine) {
+  html .card:hover .cardScalable .cardImageContainer {
+    box-shadow: inset 0 0 0 2px var(--mf-secondary);
+  }
+}
+html .card .cardText-first {
+  color: var(--mf-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+html .card .cardText-secondary { color: var(--mf-text-muted); }
+html .card .playedIndicator,
+html .card .unplayedItemCount,
+html .card .countIndicator {
+  background-color: var(--mf-secondary);
+  color: var(--mf-ink);
+  box-shadow: 0 1px .32rem #0009;
+}
+html .card .unplayedItemCount { background-color: var(--mf-gold); }
+html .card .cardOverlayButton:focus-visible {
+  background-color: var(--mf-surface);
+  color: var(--mf-secondary);
+}
+html .card .itemProgressBarForeground,
+html .card .itemLinearProgress .MuiLinearProgress-bar { background-color: var(--mf-secondary); }
+html .starRatingContainer .starIcon { color: var(--mf-gold); }
+/* On desktop Jellyfin translates the inner track. Contain its paint at the
+   stationary frame. A keyboard-focused track must still scroll into view. */
+html.layout-desktop :is(#homeTab, #itemDetailPage)
+.emby-scroller[data-scroll-mode-x="custom"]:has(> .scrollSlider.animatedScrollX) {
+  overflow-x: clip;
+  overflow-y: visible;
+}
+html.layout-desktop :is(#homeTab, #itemDetailPage)
+.emby-scroller[data-scroll-mode-x="custom"]:has(> .scrollSlider.animatedScrollX :focus-visible) {
+  overflow-x: hidden;
+}
+
+/* 08-details.css */
+/* Shared movie, series, season and episode detail controller.
+   Preserve original backdrop and title images and native action order. */
+#itemDetailPage .detailRibbon {
+  background-color: rgb(9 9 18 / 90%);
+  background-image: linear-gradient(100deg, #1a123080, #09091280 78%);
+}
+#itemDetailPage .detailLogo { filter: drop-shadow(0 .2rem .45rem #000a); }
+#itemDetailPage .detailSectionContent .overview {
+  line-height: 1.58;
+  color: var(--mf-text);
+  background-image: linear-gradient(100deg, #090912e6, #090912c9);
+  border-radius: var(--mf-radius-small);
+  padding: calc(1.5 * var(--mf-space));
+  overflow-wrap: anywhere;
+}
+#itemDetailPage .itemMiscInfo .mediaInfoText {
+  color: var(--mf-text);
+  font-family: var(--mf-mono);
+  font-size: .92em;
+  background-color: var(--mf-panel);
+  border-radius: .22em;
+  padding: .12em .35em;
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+#itemDetailPage .detailTrackSelect {
+  background-color: var(--mf-surface);
+  color: var(--mf-text);
+  border-radius: var(--mf-radius-small);
+}
+#itemDetailPage .mainDetailButtons .btnPlay:not(:disabled) {
+  background-color: var(--mf-primary);
+  color: var(--mf-ink);
+  border-radius: var(--mf-radius-medium);
+  font-weight: 750;
+}
+#itemDetailPage .mainDetailButtons .btnPlay:focus-visible {
+  background-color: var(--mf-secondary);
+  box-shadow: var(--mf-glow);
+}
+
+/* 09-player.css */
+/* No decoration on the media plane. Keep pointer, subtitle, seek and menu layers native. */
+#videoOsdPage .videoOsdBottom .osdControls {
+  color: var(--mf-text);
+  background: linear-gradient(180deg, #090912b8, #090912ed);
+  border-radius: var(--mf-radius-medium);
+}
+#videoOsdPage .osdControls .paper-icon-button-light:not(:disabled),
+html .osdHeader .paper-icon-button-light:not(:disabled) {
+  color: var(--mf-text);
+  text-shadow: 0 1px 3px #000;
+}
+#videoOsdPage .osdControls :is(.btnPause, .btnAudio, .btnSubtitles, .btnFullscreen):focus-visible {
+  background-color: var(--mf-surface);
+  outline: var(--mf-focus);
+}
+#videoOsdPage .mdl-slider-background-lower:not(.mdl-slider-background-lower-clear),
+#videoOsdPage .sliderMarker.watched { background-color: var(--mf-secondary); }
+#videoOsdPage .osdPositionText { font-variant-numeric: tabular-nums; }
+
+/* 10-live-tv.css */
+/* Only color and shadows here. The schedule computes its own time geometry. */
+html .tvguide .guide-headerTimeslots,
+html .tvguide .guide-channelHeaderCell {
+  background-color: var(--mf-surface);
+  color: var(--mf-text);
+}
+html .tvguide .programCell {
+  color: var(--mf-text);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+html .tvguide .programCell-active {
+  color: var(--mf-text);
+  background-color: var(--mf-panel);
+  box-shadow: inset .22rem 0 var(--mf-primary);
+}
+html .tvguide .programCell:is(:focus, :focus-within, .focused) {
+  color: var(--mf-secondary);
+  background-color: var(--mf-surface);
+  box-shadow: inset 0 0 0 3px var(--mf-secondary);
+}
+
+/* 11-dialogs.css */
+html .dialog,
+html .MuiDialog-root .MuiDialog-paper,
+html .paperList,
+#displayPreferencesPage .MuiPaper-root {
+  color: var(--mf-text);
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-medium);
+}
+html .formDialogHeader,
+html .formDialogFooter,
+html .actionSheetContent { background-color: var(--mf-surface); }
+html .toast,
+html .MuiSnackbarContent-root {
+  color: var(--mf-text);
+  background-color: var(--mf-panel);
+  box-shadow: inset 0 -2px var(--mf-secondary), 0 .6rem 1.9rem #0008;
+}
+html .dialog .actionSheetMenuItem:focus-visible,
+#displayPreferencesPage .listItem:focus-within {
+  background-color: var(--mf-panel);
+  color: var(--mf-secondary);
+}
+html .dialog .emby-input,
+#displayPreferencesPage .emby-select,
+#displayPreferencesPage .emby-textarea {
+  background-color: var(--mf-background);
+  border-color: #766c87;
+  color: var(--mf-text);
+}
+
+/* 12-mobile.css */
+html.layout-mobile #loginPage > .margin-auto-y {
+  width: min(95%, 36rem);
+  padding-inline: clamp(.65rem, 3vw, 1.25rem);
+}
+@media (max-width: 48rem) {
+  #loginPage > .margin-auto-y {
+    padding-block: var(--mf-space);
+    border-radius: var(--mf-radius-medium);
+  }
+  #loginPage > .margin-auto-y::before {
+    inline-size: min(70%, 15rem);
+    filter: none;
+  }
+  #itemDetailPage .detailSectionContent .overview {
+    padding: var(--mf-space);
+    line-height: 1.48;
+  }
+  #itemDetailPage .trackSelectionFieldContainer { min-inline-size: 0; }
+  #itemDetailPage .detailTrackSelect { max-inline-size: 100%; }
+  #itemDetailPage .itemMiscInfo .mediaInfoText { padding-inline: .18em; }
+  #homeTab .verticalSection .sectionTitle {
+    letter-spacing: normal;
+  }
+}
+@media (orientation: landscape) and (max-height: 32rem) {
+  #loginPage > .margin-auto-y { padding-block: .35rem; }
+  #loginPage > .margin-auto-y::before {
+    inline-size: 11rem;
+    margin-block: .2rem;
+  }
+}
+@media (pointer: coarse) {
+  #loginPage :is(.btnQuick, .btnForgotPassword, .btnManual, .button-submit),
+  #displayPreferencesPage .button-submit { min-block-size: 44px; }
+  html .card .cardScalable .cardImageContainer { transition: none; }
+}
+
+/* 13-tv.css */
+/* Jellyfin Web's TV layout. No scaling or focus-order changes. */
+html.layout-tv {
+  --mf-focus: .19em solid var(--mf-secondary);
+  --mf-motion: 0ms;
+  --mf-glow: none;
+}
+html.layout-tv .card:focus .cardScalable,
+html.layout-tv .card:focus-within .cardScalable {
+  outline: var(--mf-focus);
+  outline-offset: .08em;
+  box-shadow: 0 0 0 .36em var(--mf-ink);
+}
+html.layout-tv .emby-button:focus,
+html.layout-tv .navMenuOption:focus {
+  background: var(--mf-secondary);
+  color: var(--mf-ink);
+  outline: 2px solid var(--mf-ink);
+  outline-offset: 1px;
+}
+html.layout-tv #loginPage > .margin-auto-y::before,
+html.layout-tv #itemDetailPage .detailLogo { filter: none; }
+html.layout-tv #loginPage > .margin-auto-y {
+  background-color: var(--mf-background);
+  box-shadow: none;
+}
+
+/* 14-accessibility.css */
+/* Freeze only presentation. Preserve native scroll and dialog lifecycles. */
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  html:root { --mf-motion: 0ms; --mf-glow: none; }
+  html .card.show-animation .cardBox,
+  html .card.show-animation:focus > .cardBox,
+  html .card.show-animation:hover > .cardBox {
+    transition: none;
+    transform: none;
+  }
+  html #loginPage > .margin-auto-y::before,
+  html #itemDetailPage .detailLogo { filter: none; }
+}
+@media (prefers-contrast: more) {
+  html:root { --mf-border: #b5b1c8; --mf-text-muted: var(--mf-text); }
+  #loginPage > .margin-auto-y,
+  #itemDetailPage .detailSectionContent .overview,
+  #videoOsdPage .videoOsdBottom .osdControls {
+    background: var(--mf-background);
+  }
+}
+@media (forced-colors: active) {
+  html:root { --mf-focus: 3px solid Highlight; --mf-glow: none; }
+  html :is(button, a, input, select, textarea, [tabindex]):focus-visible,
+  html .card:focus-within .cardScalable,
+  html .tvguide .programCell:focus {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  #loginPage > .margin-auto-y { border-color: CanvasText; }
 }

@@ -1,0 +1,24 @@
+/* Section order is user-defined. Aisle labels belong to the uploaded artwork. */
+#homeTab .verticalSection .sectionTitle {
+  border-inline-start: .17em solid var(--mf-primary);
+}
+#homeTab .card[data-collectiontype] .cardImageContainer {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+#homeTab .card[data-collectiontype]:focus-within .cardImageContainer {
+  box-shadow: inset 0 0 0 3px var(--mf-secondary);
+}
+#homeTab .card .itemProgressBar {
+  background-color: rgb(9 9 18 / 88%);
+}
+#homeTab .card .itemProgressBarForeground,
+#homeTab .itemLinearProgress .MuiLinearProgress-bar {
+  background-color: var(--mf-secondary);
+  background-image: repeating-linear-gradient(115deg, transparent 0 .65rem, #10102540 .65rem .8rem);
+}
+html:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader):not(.semiTransparent),
+html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
+  background-color: rgb(9 9 18 / 94%);
+  background-image: linear-gradient(115deg, #1a12308f, #10102566);
+}

@@ -35,7 +35,10 @@ async function submit(page, f, account) {
 }
 
 async function login(page, f, user = f.user) {
-  await openLogin(page, f);
+  checkFixture(f);
+  const current = page.url().split('#')[0];
+  if (current !== f.baseURL + '/web/' || !await page.locator('#txtManualName').isVisible() ||
+      !await page.locator('#txtManualPassword').isVisible()) await openLogin(page, f);
   await submit(page, f, user);
   await page.waitForURL(/#\/home\b/);
   await page.locator('.card:visible, a[href*="topParentId="]:visible').first().waitFor();

@@ -1,0 +1,18 @@
+/* No decoration on the media plane. Keep pointer, subtitle, seek and menu layers native. */
+#videoOsdPage .videoOsdBottom .osdControls {
+  color: var(--mf-text);
+  background: linear-gradient(180deg, #090912b8, #090912ed);
+  border-radius: var(--mf-radius-medium);
+}
+#videoOsdPage .osdControls .paper-icon-button-light:not(:disabled),
+html .osdHeader .paper-icon-button-light:not(:disabled) {
+  color: var(--mf-text);
+  text-shadow: 0 1px 3px #000;
+}
+#videoOsdPage .osdControls :is(.btnPause, .btnAudio, .btnSubtitles, .btnFullscreen):focus-visible {
+  background-color: var(--mf-surface);
+  outline: var(--mf-focus);
+}
+#videoOsdPage .mdl-slider-background-lower:not(.mdl-slider-background-lower-clear),
+#videoOsdPage .sliderMarker.watched { background-color: var(--mf-secondary); }
+#videoOsdPage .osdPositionText { font-variant-numeric: tabular-nums; }

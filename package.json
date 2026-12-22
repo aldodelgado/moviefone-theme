@@ -9,7 +9,7 @@
     "test:visual": "node tests/visual/run.cjs verify",
     "test:smoke": "node tests/visual/run.cjs smoke",
     "test:capture": "node tests/visual/run.cjs capture",
-    "test:harness": "node --test tests/visual/unit.cjs tests/lifecycle/unit.cjs",
+    "test:harness": "node --test tests/visual/unit.cjs tests/visual/diagnostics-unit.cjs tests/lifecycle/unit.cjs",
     "test:css": "node tests/css.cjs"
   },
   "devDependencies": {

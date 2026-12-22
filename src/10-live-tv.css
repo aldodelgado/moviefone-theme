@@ -1,0 +1,20 @@
+/* Only color and shadows here. The schedule computes its own time geometry. */
+html .tvguide .guide-headerTimeslots,
+html .tvguide .guide-channelHeaderCell {
+  background-color: var(--mf-surface);
+  color: var(--mf-text);
+}
+html .tvguide .programCell {
+  color: var(--mf-text);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+}
+html .tvguide .programCell-active {
+  color: var(--mf-text);
+  background-color: var(--mf-panel);
+  box-shadow: inset .22rem 0 var(--mf-primary);
+}
+html .tvguide .programCell:is(:focus, :focus-within, .focused) {
+  color: var(--mf-secondary);
+  background-color: var(--mf-surface);
+  box-shadow: inset 0 0 0 3px var(--mf-secondary);
+}

@@ -17,7 +17,7 @@ if any(z != archive for z in out.glob('*.zip')):
 css.write_bytes(Path('dist/moviefone.css').read_bytes())
 files = [Path(i) for i in ['README.md','LICENSE','VERSION','THIRD_PARTY.md','CHANGELOG.md','CONTRIBUTING.md']]
 for folder in ['assets','docs']:
-    files.extend(p for p in sorted(Path(folder).rglob('*')) if p.suffix in ('.jpg','.md','.png','.svg'))
+    files.extend(p for p in sorted(Path(folder).rglob('*')) if p.suffix in ('.jpg','.md','.png','.svg','.json'))
 with ZipFile(archive,'w') as bundle:
     for f in [css, *files]:
         assert f.is_file() and not f.is_symlink() and f.resolve().is_relative_to(Path.cwd())

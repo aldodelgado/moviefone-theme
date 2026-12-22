@@ -1,0 +1,31 @@
+/* The grid and list engines retain their own item widths and row heights. */
+:is(#moviesPage, #tvshowsPage, #tvRecommendedPage, #boxsetsPage, #searchPage)
+:is(.vertical-list, .searchResults) .listItem {
+  color: var(--mf-text);
+  box-shadow: inset 0 -1px rgb(181 177 200 / 14%);
+}
+:is(#moviesPage, #tvshowsPage, #tvRecommendedPage, #boxsetsPage, #searchPage)
+.listItem:focus-within {
+  background-color: var(--mf-panel);
+  box-shadow: inset 0 0 0 2px var(--mf-secondary);
+}
+:is(#filter-popover, #sort-popover, #selectview-popover) .MuiPaper-root {
+  background-color: var(--mf-surface);
+  background-image: none;
+  color: var(--mf-text);
+  border-radius: var(--mf-radius-medium);
+  box-shadow: 0 1rem 3rem #02020980, inset 0 0 0 1px var(--mf-border);
+}
+:is(#filter-popover, #sort-popover, #selectview-popover) .MuiMenuItem-root.Mui-selected,
+html .alphaPickerButton-selected {
+  background-color: var(--mf-panel);
+  color: var(--mf-secondary);
+}
+#searchPage #searchTextInput {
+  color: var(--mf-text);
+  caret-color: var(--mf-secondary);
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-medium);
+}
+#searchPage .noItemsMessage,
+:is(#moviesPage, #tvshowsPage, #boxsetsPage) .noItemsMessage { color: var(--mf-text-muted); }

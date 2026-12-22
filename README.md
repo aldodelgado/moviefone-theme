@@ -4,11 +4,9 @@
 
 ![Neon Nights home concept, a design study](docs/concepts/neon-nights-home.jpg)
 
-**Development preview.** This illustration is a design concept. The [development branch](https://github.com/aldodelgado/moviefone-theme/tree/development) contains the full theme, including sign-in, library, playback and accessibility styles. The [main branch](https://github.com/aldodelgado/moviefone-theme/tree/main) advances one milestone at a time. Follow the [automated checks](https://github.com/aldodelgado/moviefone-theme/actions/workflows/verify.yml) and read [compatibility](docs/COMPATIBILITY.md) before testing. The admin dashboard and native apps such as Swiftfin and Android TV are outside the CSS scope.
+**[0.5.1 pre-release candidate](docs/releases/0.5.1.md)**. This illustration is a concept. Read [compatibility and release status](docs/COMPATIBILITY.md) before installing. A local package is not a GitHub release. The admin dashboard and native apps such as Swiftfin and Android TV are outside the CSS scope.
 
 Start with [installation and rollback](docs/INSTALL.md). Explore [design studies](docs/BRAND.md), [customization](docs/CUSTOMIZATION.md), [troubleshooting](docs/TROUBLESHOOTING.md) and [changes](CHANGELOG.md). View [source](https://github.com/aldodelgado/moviefone-theme) and [published versions when available](https://github.com/aldodelgado/moviefone-theme/releases).
-
-For a closer look, see [the current theme in Jellyfin Web](https://github.com/aldodelgado/moviefone-theme/blob/development/docs/BRAND.md) and [the development stylesheet](https://github.com/aldodelgado/moviefone-theme/blob/development/dist/moviefone.css). This branch contains the 0.1.0 foundation. All versions are still in testing.
 
 ## Build from source
 
