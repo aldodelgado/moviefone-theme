@@ -708,6 +708,21 @@ html.layout-mobile #loginPage > .margin-auto-y {
   #homeTab .verticalSection .sectionTitle { letter-spacing: normal; }
   #homeTab .verticalSection .sectionTitle::before { inline-size: .75em; }
 }
+@media (max-width: 22.5em) {
+  /* Give the text and actions separate rows at high zoom. Keep the
+     existing poster inset so the floated artwork stays clear of both rows. */
+  html.layout-desktop #itemDetailPage .detailRibbon {
+    display: block;
+    block-size: auto;
+    margin-block-start: 0;
+    padding-block: .65em;
+  }
+  html.layout-desktop #itemDetailPage .nameContainer :is(.itemName, .parentName) {
+    white-space: normal;
+    overflow: visible;
+  }
+  html.layout-desktop #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
+}
 @media (orientation: landscape) and (max-height: 32rem) {
   #loginPage > .margin-auto-y { padding-block: .35rem; }
   #loginPage > .margin-auto-y::before {
