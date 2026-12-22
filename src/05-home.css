@@ -1,6 +1,7 @@
 /* Section order is user-defined. Aisle labels belong to the uploaded artwork. */
 /* Leave padding to Jellyfin. Some headings inherit the gutter from their parent. */
-#homeTab .verticalSection .sectionTitle::before {
+#homeTab .verticalSection .sectionTitle::before,
+#itemDetailPage :is(.collectionItems, #listChildrenCollapsible) .sectionTitle::before {
   content: "";
   display: inline-block;
   inline-size: .9em;

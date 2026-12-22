@@ -18,6 +18,17 @@ test('audit keeps the one-pixel tolerance and reports clipping alongside low con
   assert.deepEqual(result.failures.contrast, pairs);
 });
 
+test('off-screen detail controls fail even if the document width stays fixed', () => {
+  const sample = { width: 390, scrollWidth: 390, buttons: [], pairs: [] };
+  const fits = { kind: 'BUTTON', left: -1, right: 391 };
+  const left = { kind: 'SELECT', left: -2, right: 200 };
+  const right = { kind: 'H1', left: 20, right: 392 };
+  assert.deepEqual(findings({ ...sample, details: [fits] }).failures, {});
+  assert.deepEqual(findings({ ...sample, details: [fits, left, right] }).failures, {
+    detailClipping: { width: 390, clipped: [left, right] },
+  });
+});
+
 test('an unresolved image or font fails the view before the whole job times out', async () => {
   await waitForAssets({ evaluate: async () => undefined });
   await assert.rejects(waitForAssets({ evaluate: () => new Promise(() => {}) }, 10), /assets timed out/);

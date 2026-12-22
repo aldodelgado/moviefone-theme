@@ -14,6 +14,10 @@ Test target on 2026-12-21 is Jellyfin Server v12.4 and Jellyfin Web v12.4, stock
 
 ## Candidate checks
 
+The rc.3 preview adds checks for the movie grid, track choices, title ribbon, series, season, episode and collection across the eight profiles below. A photographic Night Shift backdrop and synthetic episode thumbnails exercise artwork without private media. Use the [workflow for the candidate commit](https://github.com/aldodelgado/moviefone-theme/actions/workflows/verify.yml) for results. The lifecycle test needs the pinned rc.2 commit in the local history.
+
+The [last rc.2 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50790929464) passed package verification and both source rehearsals. The Chromium subtitle cue check, other browser diagnostics, missing reference images and the missing public predecessor kept acceptance open.
+
 The [later rc.1 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50783040872) identified the Chromium request as Jellyfin's own Cast sender. It remained blocked in both variants. Desktop carousel tracks extended the document past the visible frame and WebKit sometimes timed out on assets. The rc.2 tests keep both the document-width limit and the network block. Review each variant separately.
 
 In the [first rc.2 run](https://github.com/aldodelgado/moviefone-theme/actions/runs/50786450785), installation, recovery, artwork restoration and the upgrade and downgrade rehearsal passed on both mounts. The source predecessor was the pinned 0.5.0 snapshot. That rehearsal does not qualify a release. The upgrade check still requires a verified 0.5.x download.

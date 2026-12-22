@@ -163,6 +163,19 @@ async function playback(page, shot, setStep) {
     await option.press('Enter');
     await option.waitFor({ state: 'hidden' });
     await expect(page.locator('.actionSheetMenuItem:visible')).toHaveCount(0);
+    if (name === 'Audio') {
+      // Chromium can reload the media source after an audio switch. Let the
+      // replacement stream advance before selecting the subtitle track.
+      if (await video.evaluate(v => v.paused)) await button('Pause');
+      await expect.poll(active, { timeout: 30000 }).toBeTruthy();
+      let previous = await video.evaluate(v => v.currentTime);
+      await expect.poll(async () => {
+        const current = await video.evaluate(v => v.currentTime);
+        const advancing = current > previous;
+        previous = current;
+        return advancing;
+      }, { timeout: 15000 }).toBeTruthy();
+    }
   }
   setStep('playback-cues');
   if (await video.evaluate((v) => v.paused)) await button('Pause');
@@ -187,6 +200,45 @@ async function playback(page, shot, setStep) {
   setStep('playback-return');
   await page.goBack();
   await page.locator('#itemDetailPage .btnPlay:visible').first().waitFor();
+}
+
+async function inspectDetails(view, kind, themed) {
+  if (kind === 'movie' || kind === 'episode') {
+    const play = view.locator('.mainDetailButtons .btnPlay');
+    await expect(play).toBeVisible();
+    await expect(play).toBeEnabled();
+    const overview = view.locator('.detailSectionContent .overview');
+    await expect(overview).toHaveText(/\S/);
+    if (themed) {
+      await expect(play).toHaveCSS('background-color', /^rgb\((255, 46, 151|0, 229, 255)\)$/);
+      await expect(view.locator('.detailRibbon')).toHaveCSS('background-image', /linear-gradient/);
+      await expect(overview).toHaveCSS('box-shadow', /inset/);
+      if (kind === 'episode') {
+        await expect(view.locator('.nameContainer .itemName.subtitle')).toHaveCSS('color', 'rgb(0, 229, 255)');
+      }
+    }
+    if (kind === 'movie') {
+      await expect(view.locator('.itemMiscInfo-primary')).toContainText('1994');
+      for (const selector of ['.selectAudio', '.selectSubtitles']) {
+        const track = view.locator(selector);
+        await expect(track).toBeVisible();
+        await expect(track).toBeEnabled();
+        // Two audio languages and an external caption plus the native Off option.
+        await expect(track.locator('option')).toHaveCount(2);
+      }
+      await expect(view.locator('.selectSubtitles option[value="-1"]')).toHaveText('Off');
+    }
+    return overview;
+  }
+  if (kind === 'series') return view.locator('#listChildrenCollapsible .card .cardImageContainer').first();
+  if (kind === 'season') {
+    const rows = view.locator('#listChildrenCollapsible .vertical-list .listItem');
+    await expect(rows).toContainText(['Opening Night', 'Tape Deck']);
+    return rows.first();
+  }
+  const covers = view.locator('.collectionItemsContainer .card .cardImageContainer');
+  await expect(covers).toHaveCount(2);
+  return covers.first();
 }
 
 async function browse({ page, f, info, shot, version, smoke, stock, setStep, diagnostics }) {
@@ -269,8 +321,17 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
     else await moviesLink.click();
   }
   await page.locator('#moviesPage .card:visible').first().waitFor();
+  const card = (id) => page.locator('#moviesPage .card[data-id="' + id + '"]:visible').first();
+  const poster = card(f.ids.movie).locator('.cardScalable').first();
+  await expect(poster.locator('.cardImageContainer').first()).toBeVisible();
+  if (!stock && await card(f.ids.movie).evaluate(el => el.matches('.portraitCard, .overflowPortraitCard'))) {
+    const edge = await poster.evaluate(el => {
+      const style = getComputedStyle(el, '::after');
+      return style.content !== 'none' && style.pointerEvents === 'none';
+    });
+    if (!edge) diagnostics.issues.push('poster-sleeve-missing-or-blocking');
+  }
   if (primary) {
-    const card = (id) => page.locator('#moviesPage .card[data-id="' + id + '"]:visible').first();
     await card(f.ids.watched).locator('.playedIndicator').waitFor();
     await card(f.ids.movie).locator('.itemLinearProgress, .itemProgressBarForeground').first().waitFor();
     await expect(card(f.ids.movie).locator('.playedIndicator')).toHaveCount(0);
@@ -287,25 +348,44 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
     await route('details?id=' + id, '#itemDetailPage:not(.hide) .mainDetailButtons');
     const view = page.locator('#itemDetailPage:visible').first();
     await expect(view).toContainText(title);
+    setStep(kind + '-content');
+    let content;
+    try {
+      content = await inspectDetails(view, kind, !stock);
+      await expect(content).toBeVisible();
+    } catch (error) {
+      // Keep collecting screenshots for the other views. Every issue still fails the run.
+      const line = error.stack?.match(/flows\.cjs:(\d+)/)?.[1];
+      diagnostics.issues.push(kind + '-content-' + (line || 'unknown'));
+    }
     await shot(kind);
+    if (content && await content.isVisible() && await content.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.top < 0 || rect.bottom > innerHeight;
+    })) {
+      await content.scrollIntoViewIfNeeded();
+      await expect(content).toBeInViewport();
+      await shot(kind + '-content');
+    }
   };
   await detail(f.ids.movie, 'movie', 'Night Shift');
   if (!primary) {
     await page.goBack();
     await page.locator('#moviesPage .card:visible').first().waitFor();
-    return;
+  } else {
+    await route(
+      'movies?topParentId=' + f.ids.empty + '&collectionType=movies',
+      '#moviesPage .noItemsMessage:visible',
+    );
+    await shot('empty');
+    await route('tv?topParentId=' + f.ids.tv + '&collectionType=tvshows', '#tvshowsPage .card:visible');
+    await shot('tv-shows');
   }
-  await route(
-    'movies?topParentId=' + f.ids.empty + '&collectionType=movies',
-    '#moviesPage .noItemsMessage:visible',
-  );
-  await shot('empty');
-  await route('tv?topParentId=' + f.ids.tv + '&collectionType=tvshows', '#tvshowsPage .card:visible');
-  await shot('tv-shows');
   await detail(f.ids.series, 'series', 'Video Club');
   await detail(f.ids.season, 'season', /Season 1|Opening Night/);
   await detail(f.ids.episode, 'episode', 'Opening Night');
   await detail(f.ids.collection, 'collection', 'Weekend Picks');
+  if (!primary) return;
   await route('search', '#searchTextInput:visible');
   const query = page.locator('#searchTextInput');
   await query.fill('Night Shift');
@@ -341,6 +421,7 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
       return [Math.round(a.top), Math.round(a.width), Math.round(a.height), Math.round(a.left - b.right)];
     }),
   );
+  await shot('guide', ['.timeslotHeaders', '.guideDateTabs']);
   assert.ok(
     alignment.length >= 2 &&
       alignment.every(([y, w, h, gap]) => y === alignment[0][0] && w > 0 && h > 0 && Math.abs(gap) <= 4),
@@ -354,6 +435,5 @@ async function browse({ page, f, info, shot, version, smoke, stock, setStep, dia
     firstRow && channel && Math.abs(firstRow.y + firstRow.height / 2 - channel.y - channel.height / 2) <= 3,
     'channel grid is offset',
   );
-  await shot('guide', ['.timeslotHeaders', '.guideDateTabs']);
 }
 module.exports = { browse };

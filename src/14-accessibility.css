@@ -12,6 +12,7 @@
 }
 @media (prefers-contrast: more) {
   html:root { --mf-border: #b5b1c8; --mf-text-muted: var(--mf-text); }
+  #itemDetailPage .detailRibbon,
   #loginPage > .margin-auto-y,
   #itemDetailPage .detailSectionContent .overview,
   #videoOsdPage .videoOsdBottom .osdControls {
@@ -27,4 +28,10 @@
     outline-offset: -3px;
   }
   #loginPage > .margin-auto-y { border-color: CanvasText; }
+  html :is(.portraitCard, .overflowPortraitCard) .cardScalable::after { content: none; }
+  #itemDetailPage .trackSelectionFieldContainer:focus-within,
+  #itemDetailPage #listChildrenCollapsible .listItem[data-type="Episode"]:focus-within .listItemBody {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

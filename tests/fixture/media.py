@@ -3,6 +3,7 @@
 import itertools
 import json
 import os
+import shutil
 import subprocess
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -167,17 +168,24 @@ def generate(root: Path):
         )
         if title != "Unmarked Tape":
             test_pattern(folder / "poster.png", colors[i % len(colors)])
-            os.link(root / "movies.png", folder / "backdrop.png")
+            if title == "Night Shift":
+                # Exercise the title ribbon on a photographic backdrop in both variants.
+                source = Path(__file__).resolve().parents[2] / "assets/backgrounds/storefront.jpg"
+                shutil.copyfile(source, folder / "backdrop.jpg")
+            else:
+                os.link(root / "movies.png", folder / "backdrop.png")
     show = root / "tv" / "Video Club (1994)"
     season = show / "Season 01"
     season.mkdir(parents=True)
     nfo(show / "tvshow.nfo", "tvshow", "Video Club")
     test_pattern(show / "poster.png", "ca3988")
+    test_pattern(show / "season01-poster.png", "158a9c")
     os.link(root / "tv.png", show / "backdrop.png")
     for i, title in enumerate(("Opening Night", "Tape Deck"), start=1):
         base = f"Video Club - S01E{i:02} - {title}"
         os.link(video, season / (base + ".mp4"))
         os.link(subs, season / (base + ".en.srt"))
+        test_pattern(season / (base + "-thumb.png"), "5942c2" if i == 1 else "af245d", 640, 360)
         nfo(
             season / (base + ".nfo"),
             "episodedetails",

@@ -11,10 +11,12 @@ html.layout-mobile #loginPage > .margin-auto-y {
     inline-size: min(70%, 15rem);
     filter: none;
   }
-  #itemDetailPage .detailSectionContent .overview {
-    padding: var(--mf-space);
+  #itemDetailPage .detailSectionContent .overview:not(:empty) {
+    padding: var(--mf-space) calc(1.5 * var(--mf-space));
     line-height: 1.48;
   }
+  #itemDetailPage .trackSelectionFieldContainer { min-inline-size: 0; }
+  #itemDetailPage .detailTrackSelect { max-inline-size: 100%; }
   #itemDetailPage .itemMiscInfo .mediaInfoText { padding-inline: .18em; }
   #homeTab .verticalSection .sectionTitle { letter-spacing: normal; }
   #homeTab .verticalSection .sectionTitle::before { inline-size: .75em; }
@@ -27,6 +29,7 @@ html.layout-mobile #loginPage > .margin-auto-y {
   }
 }
 @media (pointer: coarse) {
+  #itemDetailPage .detailTrackSelect:enabled { min-block-size: 44px; }
   #loginPage :is(.btnQuick, .btnForgotPassword, .btnManual, .button-submit),
   #displayPreferencesPage .button-submit { min-block-size: 44px; }
   html .card .cardScalable .cardImageContainer { transition: none; }

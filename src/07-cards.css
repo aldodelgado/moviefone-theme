@@ -6,7 +6,37 @@ html .card .cardScalable .cardImageContainer {
 }
 html :is(.portraitCard, .overflowPortraitCard) .cardScalable {
   border-radius: var(--mf-radius-medium);
-  box-shadow: -.16rem 0 #453952, 0 .27rem .65rem #0005;
+  box-shadow: -.18rem 0 #49415f, 0 .36rem .8rem #02020980;
+}
+/* The slim sleeve sits on the existing padder. Leave art, hit testing,
+   indicators, aspect ratios and the bottom progress bar to Jellyfin. */
+html :is(.portraitCard, .overflowPortraitCard) .cardScalable::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-block: 4% 6%;
+  inset-inline-start: 0;
+  inline-size: clamp(4px, 4%, 9px);
+  border-start-start-radius: .2rem;
+  border-end-start-radius: .2rem;
+  background:
+    linear-gradient(165deg, transparent 12%, var(--mf-secondary) 12% 32%,
+      transparent 32% 40%, var(--mf-gold) 40% 60%, transparent 60% 68%,
+      var(--mf-primary) 68% 88%, transparent 88%) center 84% / 100% 1.25rem no-repeat,
+    linear-gradient(90deg, #090912e6, #292439dd 64%, #f5f3ff47 75%, #09091285);
+}
+/* Keep the layers inside the native card gutter. */
+html .card[data-type="BoxSet"] .cardScalable {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: .14rem -.14rem var(--mf-surface), .21rem -.21rem var(--mf-gold),
+    .35rem -.35rem var(--mf-panel), .42rem -.42rem var(--mf-primary), 0 .35rem .9rem #0008;
+}
+html .card[data-type="Season"] .cardScalable {
+  box-shadow: -.2rem 0 var(--mf-secondary), 0 .3rem .75rem #0007;
+}
+html .card[data-type="Season"] .cardText-first {
+  font-family: var(--mf-heading);
+  font-weight: 750;
 }
 html .card:is(:focus-visible, :focus-within, .selected) .cardScalable,
 html .card[aria-selected="true"] .cardScalable {

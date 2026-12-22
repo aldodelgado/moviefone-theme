@@ -29,3 +29,7 @@ Consolidates all 15 modules. Adds compact TV branding, stronger field focus, bra
 ## 1.0.0-rc.2 · 2026-12-21 · Aisle navigation
 
 Restores Jellyfin's own shelf margins, marks each section with three slanted stripes and gives shelf arrows clearer focus and hover states. Contains wide desktop carousels at the frame. Shortens the sign-in form and wraps secondary actions to fit smaller screens. Adds asset readiness tests and verifies filter results and restoration. No new runtime dependencies, artwork upload or settings migration.
+
+## 1.0.0-rc.3 · 2026-12-22 · Behind the counter
+
+Frames portrait posters like cassette sleeves and gives box sets layered edges. Adds a three-color rule above the title ribbon, clearer episode names, a gold rating, a cyan synopsis edge and larger touch controls. Season rows show stronger focus and progress. Extends detail checks across all eight browser profiles and exercises a return to the exact rc.2 CSS in the isolated lab. No new dependencies, server settings or media changes.

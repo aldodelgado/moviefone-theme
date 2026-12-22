@@ -17,6 +17,8 @@ Milestones are available as source on GitHub. For a verified release, require pa
 | 1.0.0-rc.1 Acceptance candidate | Proposed public contract, release procedure, compatibility matrix and [real Web captures](BRAND.md#moviefone-in-jellyfin-web) | Package checks passed. Visual checks failed. Upgrade rehearsal awaits a published 0.5.x |
 | 1.0.0-rc.2 Aisle navigation | [Shorter login, shelf alignment, navigation and browser tests](releases/1.0.0-rc.2.md) | [Installation and recovery](https://github.com/aldodelgado/moviefone-theme/actions/runs/50786450785) passed on both mounts with the source predecessor. Browser acceptance open |
 
+The [rc.3 review build](releases/1.0.0-rc.3.md) adds cassette sleeves and detail styling. Verify the extra rc.2 rollback step on both paths, check the new detail captures and resolve outstanding browser failures before release.
+
 ## Source snapshots
 
 These commits record the first implementation of each milestone. Subsequent test and documentation fixes live on the branches. The source archives include development files. For an installation package and verified checksums, wait for a [published release](https://github.com/aldodelgado/moviefone-theme/releases). No release tag or installation download has been issued for any row.

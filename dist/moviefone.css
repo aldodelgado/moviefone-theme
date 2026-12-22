@@ -1,4 +1,4 @@
-/*! Moviefone 1.0.0-rc.2 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
+/*! Moviefone 1.0.0-rc.3 | MIT code | CC BY 4.0 artwork by Aldo Delgado | https://github.com/aldodelgado/moviefone-theme */
 /*
  * MIT License
  *
@@ -23,7 +23,7 @@
  * SOFTWARE.
  */
 
-:root { --mf-version: '1.0.0-rc.2'; }
+:root { --mf-version: '1.0.0-rc.3'; }
 
 /* 00-variables.css */
 /* Public theme palette. Use a trailing html:root block for overrides. */
@@ -291,7 +291,8 @@ html:root { --mf-storefront: none; }
 /* 05-home.css */
 /* Section order is user-defined. Aisle labels belong to the uploaded artwork. */
 /* Leave padding to Jellyfin. Some headings inherit the gutter from their parent. */
-#homeTab .verticalSection .sectionTitle::before {
+#homeTab .verticalSection .sectionTitle::before,
+#itemDetailPage :is(.collectionItems, #listChildrenCollapsible) .sectionTitle::before {
   content: "";
   display: inline-block;
   inline-size: .9em;
@@ -380,7 +381,37 @@ html .card .cardScalable .cardImageContainer {
 }
 html :is(.portraitCard, .overflowPortraitCard) .cardScalable {
   border-radius: var(--mf-radius-medium);
-  box-shadow: -.16rem 0 #453952, 0 .27rem .65rem #0005;
+  box-shadow: -.18rem 0 #49415f, 0 .36rem .8rem #02020980;
+}
+/* The slim sleeve sits on the existing padder. Leave art, hit testing,
+   indicators, aspect ratios and the bottom progress bar to Jellyfin. */
+html :is(.portraitCard, .overflowPortraitCard) .cardScalable::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-block: 4% 6%;
+  inset-inline-start: 0;
+  inline-size: clamp(4px, 4%, 9px);
+  border-start-start-radius: .2rem;
+  border-end-start-radius: .2rem;
+  background:
+    linear-gradient(165deg, transparent 12%, var(--mf-secondary) 12% 32%,
+      transparent 32% 40%, var(--mf-gold) 40% 60%, transparent 60% 68%,
+      var(--mf-primary) 68% 88%, transparent 88%) center 84% / 100% 1.25rem no-repeat,
+    linear-gradient(90deg, #090912e6, #292439dd 64%, #f5f3ff47 75%, #09091285);
+}
+/* Keep the layers inside the native card gutter. */
+html .card[data-type="BoxSet"] .cardScalable {
+  border-radius: var(--mf-radius-medium);
+  box-shadow: .14rem -.14rem var(--mf-surface), .21rem -.21rem var(--mf-gold),
+    .35rem -.35rem var(--mf-panel), .42rem -.42rem var(--mf-primary), 0 .35rem .9rem #0008;
+}
+html .card[data-type="Season"] .cardScalable {
+  box-shadow: -.2rem 0 var(--mf-secondary), 0 .3rem .75rem #0007;
+}
+html .card[data-type="Season"] .cardText-first {
+  font-family: var(--mf-heading);
+  font-weight: 750;
 }
 html .card:is(:focus-visible, :focus-within, .selected) .cardScalable,
 html .card[aria-selected="true"] .cardScalable {
@@ -442,19 +473,55 @@ html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:en
 /* 08-details.css */
 /* Shared movie, series, season and episode detail controller.
    Preserve original backdrop and title images and native action order. */
+#itemDetailPage #itemBackdrop {
+  box-shadow: inset 0 -5rem 5rem -3rem #090912d9;
+}
 #itemDetailPage .detailRibbon {
-  background-color: rgb(9 9 18 / 90%);
-  background-image: linear-gradient(100deg, #1a123080, #09091280 78%);
+  background-color: rgb(9 9 18 / 94%);
+  background-image: var(--mf-stripe), linear-gradient(106deg, #102135cc, #1a1230e6 52%, #09091278);
+  background-repeat: no-repeat;
+  background-position: center top, center;
+  background-size: 100% 2px, cover;
+  box-shadow: 0 .6rem 2rem #02020940, inset 0 -1px var(--mf-border);
 }
 #itemDetailPage .detailLogo { filter: drop-shadow(0 .2rem .45rem #000a); }
+#itemDetailPage .detailImageContainer .portraitCard .cardScalable {
+  box-shadow: -.25rem 0 #4b4264, 0 0 0 1px var(--mf-border), 0 .7rem 1.3rem #02020999;
+}
+#itemDetailPage .nameContainer :is(.itemName, .parentName) {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#itemDetailPage .nameContainer h1 {
+  color: var(--mf-text);
+  font-family: var(--mf-heading);
+  font-weight: 800;
+  line-height: 1.17;
+  letter-spacing: .012em;
+}
+#itemDetailPage .nameContainer .itemName.subtitle {
+  color: var(--mf-secondary);
+  font-weight: 650;
+  line-height: 1.32;
+}
+#itemDetailPage .nameContainer .originalTitle,
+#itemDetailPage .itemMiscInfo { color: var(--mf-text-muted); }
+#itemDetailPage .detailSectionContent .tagline {
+  color: var(--mf-gold);
+  font-family: var(--mf-heading);
+}
 #itemDetailPage .detailSectionContent .overview {
   line-height: 1.58;
   color: var(--mf-text);
-  background-image: linear-gradient(100deg, #090912e6, #090912c9);
+  background-image: linear-gradient(100deg, #101025f5, #090912de);
   border-radius: var(--mf-radius-small);
-  padding: calc(1.5 * var(--mf-space));
+  box-shadow: inset 3px 0 var(--mf-secondary);
+  padding: calc(1.5 * var(--mf-space)) calc(2 * var(--mf-space));
   overflow-wrap: anywhere;
 }
+#itemDetailPage .overview:empty { padding: 0; box-shadow: none; }
+#itemDetailPage .detailSectionContent .overview-expand,
+#itemDetailPage .itemDetailsGroup .detailsGroupItem .label { color: var(--mf-secondary); }
 #itemDetailPage .itemMiscInfo .mediaInfoText {
   color: var(--mf-text);
   font-family: var(--mf-mono);
@@ -464,20 +531,71 @@ html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:en
   padding: .12em .35em;
   box-shadow: inset 0 0 0 1px var(--mf-border);
 }
+#itemDetailPage .itemMiscInfo .mediaInfoOfficialRating {
+  color: var(--mf-gold);
+  border-color: currentColor;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+#itemDetailPage .trackSelections .selectLabel {
+  color: var(--mf-text-muted);
+  font-weight: 650;
+}
 #itemDetailPage .detailTrackSelect {
   background-color: var(--mf-surface);
   color: var(--mf-text);
   border-radius: var(--mf-radius-small);
+}
+#itemDetailPage .detailTrackSelect:enabled {
+  border-color: #766c87;
+  min-block-size: 2.25em;
+}
+#itemDetailPage .detailTrackSelect:enabled:focus {
+  border-color: var(--mf-secondary);
+  box-shadow: inset 0 0 0 2px var(--mf-secondary);
 }
 #itemDetailPage .mainDetailButtons .btnPlay:not(:disabled) {
   background-color: var(--mf-primary);
   color: var(--mf-ink);
   border-radius: var(--mf-radius-medium);
   font-weight: 750;
+  box-shadow: inset 0 0 0 1px #ffffff29, 0 .22rem 0 #8c215c;
 }
-#itemDetailPage .mainDetailButtons .btnPlay:focus-visible {
+#itemDetailPage .mainDetailButtons .btnPlay:not(:disabled):focus-visible {
   background-color: var(--mf-secondary);
   box-shadow: var(--mf-glow);
+}
+#itemDetailPage .collectionItemsContainer .card[data-collectionid] .cardText-first {
+  font-family: var(--mf-heading);
+  font-weight: 750;
+}
+#itemDetailPage #listChildrenCollapsible .listItem[data-type="Episode"] {
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-small);
+  color: var(--mf-text);
+  box-shadow: inset 0 -1px var(--mf-border);
+}
+#itemDetailPage #listChildrenCollapsible .listItem[data-type="Episode"] .listItemBodyText:not(.secondary) {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#itemDetailPage #listChildrenCollapsible .listItem[data-type="Episode"]
+:is(.listItemMediaInfo, .listItem-overview, .listItem-bottomoverview) {
+  color: var(--mf-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+#itemDetailPage #listChildrenCollapsible .listItemProgressBar .itemProgressBarForeground {
+  background-color: var(--mf-secondary);
+}
+@media (hover: hover) and (pointer: fine) {
+  #itemDetailPage #listChildrenCollapsible .listItem[data-type="Episode"]:hover {
+    background-color: var(--mf-panel);
+    box-shadow: inset 3px 0 var(--mf-primary);
+  }
+}
+#itemDetailPage #listChildrenCollapsible .listItem[data-type="Episode"]:is(:focus, :focus-within, .focused) {
+  background-color: var(--mf-panel);
+  box-shadow: inset 0 0 0 3px var(--mf-secondary);
 }
 
 /* 09-player.css */
@@ -567,10 +685,12 @@ html.layout-mobile #loginPage > .margin-auto-y {
     inline-size: min(70%, 15rem);
     filter: none;
   }
-  #itemDetailPage .detailSectionContent .overview {
-    padding: var(--mf-space);
+  #itemDetailPage .detailSectionContent .overview:not(:empty) {
+    padding: var(--mf-space) calc(1.5 * var(--mf-space));
     line-height: 1.48;
   }
+  #itemDetailPage .trackSelectionFieldContainer { min-inline-size: 0; }
+  #itemDetailPage .detailTrackSelect { max-inline-size: 100%; }
   #itemDetailPage .itemMiscInfo .mediaInfoText { padding-inline: .18em; }
   #homeTab .verticalSection .sectionTitle { letter-spacing: normal; }
   #homeTab .verticalSection .sectionTitle::before { inline-size: .75em; }
@@ -583,6 +703,7 @@ html.layout-mobile #loginPage > .margin-auto-y {
   }
 }
 @media (pointer: coarse) {
+  #itemDetailPage .detailTrackSelect:enabled { min-block-size: 44px; }
   #loginPage :is(.btnQuick, .btnForgotPassword, .btnManual, .button-submit),
   #displayPreferencesPage .button-submit { min-block-size: 44px; }
   html .card .cardScalable .cardImageContainer { transition: none; }
@@ -637,6 +758,7 @@ html.layout-tv #homeTab .card:focus .cardImageContainer {
 }
 @media (prefers-contrast: more) {
   html:root { --mf-border: #b5b1c8; --mf-text-muted: var(--mf-text); }
+  #itemDetailPage .detailRibbon,
   #loginPage > .margin-auto-y,
   #itemDetailPage .detailSectionContent .overview,
   #videoOsdPage .videoOsdBottom .osdControls {
@@ -652,4 +774,10 @@ html.layout-tv #homeTab .card:focus .cardImageContainer {
     outline-offset: -3px;
   }
   #loginPage > .margin-auto-y { border-color: CanvasText; }
+  html :is(.portraitCard, .overflowPortraitCard) .cardScalable::after { content: none; }
+  #itemDetailPage .trackSelectionFieldContainer:focus-within,
+  #itemDetailPage #listChildrenCollapsible .listItem[data-type="Episode"]:focus-within .listItemBody {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

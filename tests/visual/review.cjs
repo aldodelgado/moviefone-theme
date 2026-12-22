@@ -131,11 +131,14 @@ function ratio(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-function findings({ width, scrollWidth, buttons, pairs }) {
+function findings({ width, scrollWidth, buttons, pairs, details = [] }) {
   const failures = {};
   if (scrollWidth > width + 1 || buttons.length) {
     failures.clipping = { width, scrollWidth, buttons };
   }
+  // overflow-x:clip can hide controls without increasing document width.
+  const clipped = details.filter(({ left, right }) => left < -1 || right > width + 1);
+  if (clipped.length) failures.detailClipping = { width, clipped };
   const low = pairs.filter(({ fg, bg, aa }) => ratio(fg, bg) < aa);
   if (low.length) failures.contrast = low.slice(0, 3);
   return { count: pairs.length, failures };
@@ -148,10 +151,20 @@ async function audit(page) {
     const width = document.documentElement.clientWidth;
     const pairs = [];
     const buttons = [];
+    const details = [];
     const scrollWidth = document.documentElement.scrollWidth;
+    for (const el of document.querySelectorAll(
+      '#itemDetailPage:not(.hide) :is(.mainDetailButtons .btnPlay, .detailTrackSelect, ' +
+      '.detailSectionContent .overview, .itemMiscInfo-primary, .nameContainer .itemName)',
+    )) {
+      const { width: w, height, left, right } = el.getBoundingClientRect();
+      if (!w || !height || getComputedStyle(el).visibility !== 'visible') continue;
+      details.push({ kind: el.tagName, left: Math.floor(left), right: Math.ceil(right) });
+    }
     const color = (s) => /^rgb\(\d+, \d+, \d+\)$/.test(s) && s.match(/\d+/g).map(Number);
     for (const el of document.querySelectorAll(
-      'label, button, h1, h2, .cardText, .inputLabel, .listItemBodyText, .sectionTitle, .MuiTypography-root',
+      'label, button, h1, h2, .cardText, .inputLabel, .listItemBodyText, .sectionTitle, .MuiTypography-root, ' +
+      '#itemDetailPage :is(.mediaInfoItem, .itemName bdi, .overview p)',
     )) {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height || r.right < 0 || r.left >= width || r.top >= innerHeight || r.bottom <= 0)
@@ -174,7 +187,7 @@ async function audit(page) {
         break;
       }
     }
-    return { width, scrollWidth, buttons, pairs };
+    return { width, scrollWidth, buttons, pairs, details };
   });
   return findings(result);
 }
