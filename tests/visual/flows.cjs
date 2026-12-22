@@ -280,19 +280,51 @@ async function playback(page, shot, setStep) {
   if (await video.evaluate((v) => v.paused)) await button('Pause');
   await expect.poll(active, { timeout: 30000 }).toBeTruthy();
   await expect.poll(caption, { timeout: 15000 }).toBeTruthy();
-  setStep('playback-fullscreen');
-  await button('Fullscreen');
-  await page.waitForFunction(() => !!document.fullscreenElement);
-  await button('Fullscreen');
-  await page.waitForFunction(() => !document.fullscreenElement);
-  // Wait for the viewport to finish leaving fullscreen before destroying the player.
-  const viewport = page.viewportSize();
-  await page.waitForFunction(({ width, height }) => innerWidth === width && innerHeight === height, viewport);
-  if (await active()) await button('Pause');
+  // WebKit can expose fullscreenElement before the transition has completed.
+  // Observe the event, Jellyfin's resulting control state, and a stable viewport
+  // before reversing the transition or stopping the player.
+  async function pressAndWait(name, event) {
+    const state = await video.evaluateHandle((v, type) => {
+      const seen = { done: false };
+      const target = type === 'pause' ? v : document;
+      target.addEventListener(type, () => { seen.done = true; }, { once: true });
+      return seen;
+    }, event);
+    try {
+      await button(name);
+      await page.waitForFunction(seen => seen.done, state);
+    } finally {
+      await state.dispose();
+    }
+  }
+  await advancing();
+  for (const enter of [true, false]) {
+    setStep(enter ? 'playback-fullscreen-enter' : 'playback-fullscreen-exit');
+    await pressAndWait('Fullscreen', 'fullscreenchange');
+    await osd.locator(enter ? '.btnFullscreen .fullscreen_exit' : '.btnFullscreen .fullscreen').waitFor();
+    await page.waitForFunction(async ({ enter, viewport }) => {
+      const width = innerWidth, height = innerHeight;
+      if (!enter && (width !== viewport.width || height !== viewport.height)) return false;
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return !!document.fullscreenElement === enter && innerWidth === width && innerHeight === height;
+    }, { enter, viewport: page.viewportSize() });
+    await advancing();
+  }
+  setStep('playback-pause');
+  await pressAndWait('Pause', 'pause');
   await expect.poll(() => video.evaluate(v => v.paused && !v.seeking)).toBeTruthy();
+  await osd.locator('.btnPause .play_arrow').waitFor();
   setStep('playback-return');
-  await page.goBack();
+  // Use the same Back action as a viewer. Keep the context alive until
+  // Jellyfin has finished reporting the stopped session to the server.
+  const [stopped] = await Promise.all([
+    page.waitForResponse(r => r.request().method() === 'POST' &&
+      /\/Sessions\/Playing\/Stopped$/i.test(new URL(r.url()).pathname)),
+    page.locator('.osdHeader button[aria-label="Back"]').click(),
+  ]);
+  assert.ok(stopped.ok(), 'Server did not accept playback stop');
   await page.locator('#itemDetailPage .btnPlay:visible').first().waitFor();
+  await expect(video).toBeHidden();
 }
 
 async function inspectDetails(view, kind, themed) {

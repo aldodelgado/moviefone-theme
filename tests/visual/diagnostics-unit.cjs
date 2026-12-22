@@ -1,7 +1,59 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { offlineConfig, routeLab, browserFault, stockCarousel, canRetryFonts } = require('./diagnostics.cjs');
+const {
+  offlineConfig, routeLab, browserFault, stockCarousel, canRetryFonts, hlsTrial, hlsSegment, hlsResult,
+} = require('./diagnostics.cjs');
+
+test('HLS lab settings are limited to matched desktop playback and stay out of the matrix', () => {
+  const member = 'a'.repeat(32);
+  const profile = { web: '12.4.0', server: '12.4.0', mode: 'verify', name: 'desktop',
+    engine: 'chromium', variant: 'dark' };
+  for (const engine of ['chromium', 'firefox']) {
+    for (const variant of ['dark', 'theme']) {
+      const row = { ...profile, engine, variant };
+      assert.deepEqual(hlsTrial(row, member), [{ name: member + '-preferFmp4HlsContainer', value: 'false' }]);
+      assert.deepEqual(row.hls, { arm: 'ts', ts: 0, fmp4: 0 });
+      assert.deepEqual(hlsTrial(row, member, 'default'), []);
+      assert.deepEqual(row.hls, { arm: 'default', ts: 0, fmp4: 0 });
+    }
+  }
+  for (const change of [{ web: '12.5.0' }, { server: '12.5.0' }, { mode: 'smoke' },
+    { name: 'legacy' }, { engine: 'webkit' }, { variant: 'rc2' }]) {
+    const row = { ...profile, ...change };
+    assert.deepEqual(hlsTrial(row, member), []);
+    assert.equal(row.hls, undefined);
+  }
+  assert.throws(() => hlsTrial(profile, 'invalid'));
+  assert.throws(() => hlsTrial(profile, member, 'off'));
+});
+
+test('only same-mount video HLS segment responses establish the observed transport', () => {
+  for (const mount of ['', '/jellyfin']) {
+    const base = 'http://127.0.0.1:18096' + mount;
+    const path = '/Videos/abcd/hls1/main/3';
+    assert.equal(hlsSegment(base, base + path + '.ts?api_key=secret'), 'ts');
+    assert.equal(hlsSegment(base, base + path + '.mp4'), 'fmp4');
+    assert.equal(hlsSegment(base, base + path + '.m4s'), 'fmp4');
+    assert.equal(hlsSegment(base, base + '/videos/abcd/stream.mp4'), undefined);
+    assert.equal(hlsSegment(base, base + '/other' + path + '.ts'), undefined);
+    assert.equal(hlsSegment(base, 'https://example.invalid' + mount + path + '.ts'), undefined);
+  }
+  assert.equal(hlsResult({ arm: 'ts', ts: 0, fmp4: 0 }), 'hls-no-segments');
+  assert.equal(hlsResult({ arm: 'ts', ts: 1, fmp4: 1 }), 'hls-unexpected-fmp4');
+  assert.equal(hlsResult({ arm: 'default', ts: 0, fmp4: 2 }), undefined);
+  assert.equal(hlsResult({ arm: 'ts', ts: 2, fmp4: 0 }), undefined);
+});
+
+test('HLS details only report known enums and retain nonfatal errors', () => {
+  assert.equal(browserFault('HLS Error: Type: mediaError Details: bufferStalledError Fatal: false'),
+    'hls-mediaError-bufferStalledError-nonfatal');
+  assert.equal(browserFault('HLS Error: Type: private Details: secret Fatal: true?api_key=secret'),
+    'hls-other-other-fatal');
+  assert.equal(browserFault('NS_ERROR_DOM_MEDIA_DECODE_ERR: sensitive text'), 'media-decode');
+  assert.equal(browserFault('SourceBuffer failed at http://example.invalid/'), 'media-source');
+  assert.equal(browserFault('undefined'), 'empty-rejection');
+});
 
 const cast = 'chromecastPlayer/plugin';
 const video = 'htmlVideoPlayer/plugin';
