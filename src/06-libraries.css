@@ -103,3 +103,36 @@ html .alphaPickerButton-selected {
 }
 #searchPage .noItemsMessage,
 :is(#moviesPage, #tvshowsPage, #boxsetsPage) .noItemsMessage { color: var(--mf-text-muted); }
+
+#searchPage > .searchFields + .noItemsMessage.centerMessage,
+:is(#moviesPage, #tvshowsPage, #boxsetsPage) .noItemsMessage.centerMessage {
+  box-sizing: border-box;
+  background-color: var(--mf-surface);
+  border-radius: var(--mf-radius-medium);
+  box-shadow: inset 0 0 0 1px var(--mf-border);
+  overflow-wrap: anywhere;
+}
+/* Match the width and ordinary gutters of Jellyfin's search row. */
+#searchPage > .searchFields + .noItemsMessage.centerMessage {
+  inline-size: min(60em, 93.4%);
+  margin: .65rem auto 0;
+  padding: .75em 1em;
+  text-align: start;
+  color: var(--mf-text);
+}
+:is(#moviesPage, #tvshowsPage, #boxsetsPage) .noItemsMessage.centerMessage {
+  inline-size: min(100%, 30rem);
+  margin: clamp(1rem, 3vw, 2rem) auto 0;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+}
+:is(#moviesPage, #tvshowsPage, #boxsetsPage) .noItemsMessage.centerMessage > h1 {
+  margin: 0 0 .4em;
+  color: var(--mf-text);
+  font-family: var(--mf-heading);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+:is(#moviesPage, #tvshowsPage, #boxsetsPage) .noItemsMessage.centerMessage > p:last-child {
+  margin-block-end: 0;
+}
