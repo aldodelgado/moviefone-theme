@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const { PNG } = require('pngjs');
 const { checkFixture } = require('./helpers.cjs');
 const { compare, ratio, waitForAssets, findings } = require('./review.cjs');
-const { hasFixtureCaption } = require('./flows.cjs');
+const { hasFixtureCaption, playbackWithGuide } = require('./flows.cjs');
 
 test('caption check requires active fixture text on a showing track or visible Jellyfin overlay', () => {
   const text = 'Caption 3 — Test transmission';
@@ -231,4 +231,20 @@ test('real PNG mismatch, size changes and stable image', () => {
   const changed = compare(a, frame(8, 255));
   assert.equal(changed.ratio, 1);
   assert.ok(PNG.sync.read(changed.diff));
+});
+
+test('a playback failure keeps its phase while the guide still runs', async () => {
+  let phase;
+  let stoppedAt;
+  const resumeError = new Error('resume event timeout');
+  await assert.rejects(playbackWithGuide(async () => {
+    phase = 'playback-resume';
+    throw resumeError;
+  }, async () => {
+    phase = 'guide';
+  }, () => {
+    stoppedAt = phase;
+  }), error => error === resumeError);
+  assert.equal(phase, 'guide');
+  assert.equal(stoppedAt, 'playback-resume');
 });
