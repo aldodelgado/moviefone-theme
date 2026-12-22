@@ -490,13 +490,32 @@ html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:en
   background-size: 100% 2px, cover;
   box-shadow: 0 .6rem 2rem #02020940, inset 0 -1px var(--mf-border);
 }
+/* The ribbon and detail content already reserve the desktop poster inset.
+   Offset the float so a taller ribbon still spans the page. */
+html.layout-desktop #itemDetailPage .detailPagePrimaryContainer > .detailImageContainer .card {
+  margin-inline-end: -25vw;
+}
+@media (width > 22.5em) {
+  /* Keep the desktop ribbon's backdrop inset and give wrapped titles room to grow. */
+  html.layout-desktop #itemDetailPage .detailRibbon {
+    box-sizing: border-box;
+    block-size: auto;
+    min-block-size: 7.2em;
+    padding-block: .5em;
+    flex-wrap: wrap;
+  }
+  html.layout-desktop #itemDetailPage .detailRibbon > .infoWrapper {
+    flex-basis: min(16rem, 100%);
+  }
+}
 #itemDetailPage .detailLogo { filter: drop-shadow(0 .2rem .45rem #000a); }
 #itemDetailPage .detailImageContainer .portraitCard .cardScalable {
   box-shadow: -.25rem 0 #4b4264, 0 0 0 1px var(--mf-border), 0 .7rem 1.3rem #02020999;
 }
 #itemDetailPage .nameContainer :is(.itemName, .parentName) {
+  white-space: normal;
+  overflow: visible;
   overflow-wrap: anywhere;
-  /* Preserve Jellyfin's single-line desktop titles and flexible mobile titles. */
   text-wrap-style: balance;
 }
 #itemDetailPage .nameContainer h1 {
@@ -567,12 +586,28 @@ html.layout-desktop :is(#homeTab, #itemDetailPage) .emby-scrollbuttons-button:en
   border-color: var(--mf-secondary);
   box-shadow: inset 0 0 0 2px var(--mf-secondary);
 }
+#itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
 #itemDetailPage .mainDetailButtons .btnPlay:not(:disabled) {
   background-color: var(--mf-primary);
   color: var(--mf-ink);
   border-radius: var(--mf-radius-medium);
   font-weight: 750;
   box-shadow: inset 0 0 0 1px #ffffff29, 0 .22rem 0 #8c215c;
+}
+/* On-demand titles get a localized label from Jellyfin. Live programs
+   show secondary schedule data and leave the button title at its default. */
+#itemDetailPage .detailRibbon:has(.itemMiscInfo-secondary.hide)
+.btnPlay[title]:not([title=""], :disabled) {
+  flex-direction: row;
+  gap: .4em;
+  min-block-size: 44px;
+  max-inline-size: 100%;
+}
+#itemDetailPage .detailRibbon:has(.itemMiscInfo-secondary.hide)
+.btnPlay[title]:not([title=""], :disabled)::after {
+  content: attr(title) / "";
+  line-height: 1.25;
+  overflow-wrap: anywhere;
 }
 #itemDetailPage .mainDetailButtons .btnPlay:not(:disabled):focus-visible {
   background-color: var(--mf-secondary);
@@ -687,14 +722,6 @@ html.layout-mobile #loginPage > .margin-auto-y {
   width: min(95%, 36rem);
   padding-inline: clamp(.65rem, 3vw, 1.25rem);
 }
-@media (max-width: 62.5em) {
-  /* Jellyfin moves the floated poster below the ribbon at this breakpoint.
-     The ribbon already reserves its width. Offset the float as in TV mode
-     so WebKit does not deduct another 25vw from the title and metadata. */
-  html.layout-desktop #itemDetailPage .detailPagePrimaryContainer > .detailImageContainer .card {
-    margin-inline-end: -25vw;
-  }
-}
 @media (max-width: 48rem) {
   #loginPage > .margin-auto-y {
     padding-block: var(--mf-space);
@@ -737,11 +764,6 @@ html.layout-mobile #loginPage > .margin-auto-y {
     margin-block-start: 0;
     padding-block: .65em;
   }
-  html.layout-desktop #itemDetailPage .nameContainer :is(.itemName, .parentName) {
-    white-space: normal;
-    overflow: visible;
-  }
-  html.layout-desktop #itemDetailPage .mainDetailButtons { flex-wrap: wrap; }
 }
 @media (orientation: landscape) and (max-height: 32rem) {
   #loginPage > .margin-auto-y { padding-block: .35rem; }
