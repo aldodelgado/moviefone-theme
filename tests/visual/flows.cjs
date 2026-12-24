@@ -556,7 +556,7 @@ async function browse({
     }
     // The mobile hero uses a detached Image, then a CSS background.
     // document.images cannot tell us when this fixture art is painted.
-    if (kind === 'movie' && name === 'portrait') {
+    if (kind === 'movie' && ['portrait', 'tablet'].includes(name)) {
       const banner = view.locator('#itemBackdrop');
       await expect(banner).toBeVisible();
       await expect.poll(() => banner.evaluate(el => !el.classList.contains('lazy-hidden') &&
