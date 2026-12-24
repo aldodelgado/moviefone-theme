@@ -64,3 +64,17 @@ There are now 564 references. The following 15 replacements correct a stale resu
 - `webkit-26.5/portrait/dark/home.png`
 - `webkit-26.5/reflow/dark/home.png`
 - `webkit-26.5/reflow/dark/movies.png`
+
+## Sign-in and recovery review on December 24
+
+[Development push `8eb0f87`, attempt 1](https://github.com/aldodelgado/moviefone-theme/actions/runs/51524096600/attempts/1) supplies 30 individually reviewed replacements. The manifest still contains 564 originals. The root ZIP was artifact `17743432566` and the subpath ZIP was `17742939188`. Each raw ZIP matched its published SHA-256 before the PNGs and matrices were read.
+
+Both jobs used Ubuntu 24.04 x86-64 runner image 20261129.29.1 and the system font package versions listed above. Playwright 1.62.1 selected Chromium 151.0.7922.34, Firefox 153.0 and WebKit 26.5 against Jellyfin Server and Web 12.4.0 at `/` and `/jellyfin`. The approved images are the original root PNGs. Across mounts, 28 pairs were byte-identical and all 30 scored 0% at the repository comparator. The Chromium portrait and TV sign-in pairs had only two and one raw pixel differences, respectively.
+
+- The 24 themed `login.png` frames cover desktop, legacy, reflow, portrait, landscape, tablet, legacy-mobile and TV in each engine. The inset cyan Password focus indicator replaces the glow. The username retains its neutral border and the native copy and control positions are preserved. Landscape and reflow still place some controls below the initial viewport.
+- The three desktop themed `notification.png` frames retain the native rejection text and position with the coral-accented error treatment. The native notification was fully visible in each capture.
+- The three desktop themed `recovery.png` frames highlight the enabled Submit button while retaining Cancel and the native instructions. The username is masked and the sign-in notification has cleared.
+
+The login review used the same run’s Stock Dark frames at both mounts. For notification and recovery, fresh pinned Linux Stock Dark and rc.3 controls at both mounts verified HTTP 401 rejection, HTTP 200 recovery and subsequent successful sign-in. The remaining playback, visual and public predecessor gates stay in effect.
+
+Fresh full visual runs matched all 30 updated references on each mount. Each run retained 231 existing mismatches outside authentication and six additional paused-player mismatches in both Stock Dark and rc.3. The paused-player differences are confined to the synthetic video picture. Its time stamp, captions, and controls were retained. All player references remain under their existing gates.
