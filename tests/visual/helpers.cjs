@@ -75,4 +75,9 @@ async function applied(page, version) {
   if (version) await expect.poll(async () => (await token('--mf-primary')).toLowerCase()).toBe('#ff2e97');
 }
 
-module.exports = { checkFixture, openLogin, submit, login, applied };
+function signInToast(page) {
+  return page.locator('.toastContainer > .toast')
+    .filter({ hasText: /Invalid username or password|You are not authorized/i }).first();
+}
+
+module.exports = { checkFixture, openLogin, submit, login, applied, signInToast };

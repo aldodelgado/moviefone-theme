@@ -2,9 +2,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
 const { PNG } = require('pngjs');
 const { checkFixture } = require('./helpers.cjs');
-const { compare, ratio, waitForAssets, findings } = require('./review.cjs');
+const { capture, compare, ratio, waitForAssets, findings } = require('./review.cjs');
 const { hasFixtureCaption, playbackWithGuide } = require('./flows.cjs');
 
 test('caption check requires active fixture text on a showing track or visible Jellyfin overlay', () => {
@@ -274,6 +277,68 @@ test('real PNG mismatch, size changes and stable image', () => {
   const changed = compare(a, frame(8, 255));
   assert.equal(changed.ratio, 1);
   assert.ok(PNG.sync.read(changed.diff));
+});
+
+test('notification capture checks the same toast on both sides of the retained frame', async t => {
+  const destination = fs.mkdtempSync(path.join(os.tmpdir(), 'moviefone-notification-'));
+  t.after(() => fs.rmSync(destination, { recursive: true, force: true }));
+  const png = PNG.sync.write(new PNG({ width: 1, height: 1 }));
+  const present = { connected: true, visible: true, ratio: 1 };
+
+  function pageFor(states, steps) {
+    const toast = {
+      async evaluate(check) {
+        steps.push('check');
+        const state = states.shift();
+        return vm.runInNewContext('(' + check.toString() + ')(el)', {
+          el: { isConnected: state.connected, matches: () => state.visible },
+          getComputedStyle: () => ({ visibility: 'visible', opacity: '1' }),
+          IntersectionObserver: class {
+            constructor(callback) { this.callback = callback; }
+            observe() {
+              this.callback([{
+                isIntersecting: true, intersectionRatio: state.ratio,
+                boundingClientRect: { width: 20, height: 10 },
+              }]);
+            }
+            disconnect() {}
+          },
+        });
+      },
+      async dispose() { steps.push('dispose'); },
+    };
+    const locator = {
+      first: () => locator,
+      filter: () => locator,
+      elementHandles: async () => [toast],
+    };
+    return {
+      locator: () => locator,
+      evaluate: async () => false,
+      waitForTimeout: async () => {},
+      async screenshot() { steps.push('frame'); return png; },
+    };
+  }
+
+  const steps = [];
+  const output = path.join(destination, 'visible');
+  const result = await capture(pageFor([present, present], steps), output, destination, 'notification', true);
+  assert.equal(result, 'notification:unreviewed');
+  assert.deepEqual(steps, ['check', 'frame', 'frame', 'check', 'dispose']);
+  assert.deepEqual(fs.readFileSync(path.join(output, 'notification.png')), png);
+
+  for (const [name, states, expected] of [
+    ['clipped', [{ ...present, ratio: 0.99 }], ['check', 'dispose']],
+    ['faded', [present, { ...present, visible: false }], ['check', 'frame', 'frame', 'check', 'dispose']],
+    ['detached', [present, { ...present, connected: false }], ['check', 'frame', 'frame', 'check', 'dispose']],
+  ]) {
+    const observed = [];
+    const rejected = path.join(destination, name);
+    await assert.rejects(capture(pageFor(states, observed), rejected, destination, 'notification', true),
+      /notification not fully visible during capture/);
+    assert.deepEqual(observed, expected);
+    assert.equal(fs.existsSync(rejected), false);
+  }
 });
 
 test('a playback failure keeps its phase while the guide still runs', async () => {

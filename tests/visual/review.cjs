@@ -3,6 +3,7 @@ const { PNG } = require('pngjs');
 const pixelmatch = require('pixelmatch').default;
 const fs = require('node:fs');
 const path = require('node:path');
+const { signInToast } = require('./helpers.cjs');
 
 function compare(before, actual) {
   const a = PNG.sync.read(before);
@@ -159,6 +160,21 @@ async function waitForAssets(page, timeout = 15000) {
   }
 }
 
+async function requireNotificationInFrame(toast) {
+  const visible = await toast?.evaluate(el => new Promise(resolve => {
+    const observer = new IntersectionObserver(([entry]) => {
+      observer.disconnect();
+      const style = getComputedStyle(el);
+      resolve(el.isConnected && el.matches('.toastVisible:not(.toastHide)') &&
+        style.visibility === 'visible' && Number(style.opacity) > 0 &&
+        entry.boundingClientRect.width > 0 && entry.boundingClientRect.height > 0 &&
+        entry.isIntersecting && entry.intersectionRatio === 1);
+    }, { threshold: 1 });
+    observer.observe(el);
+  }));
+  if (!visible) throw new Error('notification not fully visible during capture');
+}
+
 async function capture(page, output, baseline, name, verify, masks = []) {
   // Reflow puts the last clicked point over different cards as layouts shift.
   // Leave remote focus, touch input and player control visibility untouched.
@@ -180,14 +196,24 @@ async function capture(page, output, baseline, name, verify, masks = []) {
     maskColor: '#29263a',
     timeout: 10000,
   };
-  // Wait for two matching frames without modifying the application stylesheet.
-  let last = await page.screenshot(options);
-  for (let i = 0; i < 12; i++) {
-    await page.waitForTimeout(150);
-    const next = await page.screenshot(options);
-    if (next.equals(last)) break;
-    last = next;
-    if (i === 11) throw new Error('unstable frame');
+  const notification = name === 'notification';
+  const [toast] = notification ? await signInToast(page).elementHandles() : [];
+  let last;
+  try {
+    if (notification) await requireNotificationInFrame(toast);
+    // Wait for two matching frames without modifying the application stylesheet.
+    last = await page.screenshot(options);
+    for (let i = 0; i < 12; i++) {
+      await page.waitForTimeout(150);
+      const next = await page.screenshot(options);
+      if (next.equals(last)) break;
+      last = next;
+      if (i === 11) throw new Error('unstable frame');
+    }
+    // Compare or audit only after confirming the same toast survived capture.
+    if (notification) await requireNotificationInFrame(toast);
+  } finally {
+    await toast?.dispose();
   }
   fs.mkdirSync(output, { recursive: true });
   fs.writeFileSync(path.join(output, name + '.png'), last);

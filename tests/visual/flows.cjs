@@ -1,17 +1,16 @@
 'use strict';
 const assert = require('node:assert/strict');
 const { expect } = require('playwright/test');
-const { openLogin, login, submit, applied } = require('./helpers.cjs');
+const { openLogin, login, submit, applied, signInToast } = require('./helpers.cjs');
 
 async function recover(page, f, shot) {
   // Sign-in failure is deliberately isolated from general console-error auditing.
   await submit(page, f, { username: 'Nonexistent Test Account', password: 'invalid' });
-  const toast = page.getByText(/Invalid username or password|You are not authorized/i).first();
+  const toast = signInToast(page);
   // A translated, offscreen toast already counts as visible in Playwright.
   await expect(toast).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#txtManualPassword')).toHaveValue('');
   await shot('notification');
-  await expect(toast).toBeInViewport({ ratio: 1 });
   await toast.waitFor({ state: 'hidden' });
   await page.locator('#loginPage .btnForgotPassword').click();
   await page.locator('#forgotPasswordPage #txtName').fill(f.user.username);
