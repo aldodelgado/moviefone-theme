@@ -447,9 +447,11 @@ async function browse({
   await applied(page, version);
   const expectedLayout = 'layout-' + layout.split('-')[0];
   await page.waitForFunction((c) => document.documentElement.classList.contains(c), expectedLayout);
-  await page.locator('#txtManualName').focus();
+  const username = page.locator('#txtManualName');
+  await username.focus();
   await page.keyboard.press('Tab');
   await expect(page.locator('#txtManualPassword')).toBeFocused();
+  if (candidate) await expect(username).toHaveCSS('border-color', 'rgb(118, 108, 135)');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const focused = page.locator('#txtManualPassword');
   if (version) {

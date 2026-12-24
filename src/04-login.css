@@ -133,8 +133,7 @@ body:has(#forgotPasswordPage:not(.hide), .forgotPasswordPinPage:not(.hide))
   outline: var(--mf-focus);
   outline-offset: 2px;
 }
-/* Required fields get an error accent only after native validation. */
-#loginPage #txtManualName:user-invalid,
+/* Keep the error accent on the recovery PIN. Sign-in uses its native notification. */
 .forgotPasswordPinPage #txtPin:user-invalid { border-color: #ff94a7; }
 @media (forced-colors: active) {
   :is(#loginPage, #forgotPasswordPage, .forgotPasswordPinPage) .emby-input:focus-visible {
