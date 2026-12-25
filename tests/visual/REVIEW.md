@@ -78,3 +78,17 @@ Both jobs used Ubuntu 24.04 x86-64 runner image 20261129.29.1 and the system fon
 The login review used the same run’s Stock Dark frames at both mounts. For notification and recovery, fresh pinned Linux Stock Dark and rc.3 controls at both mounts verified HTTP 401 rejection, HTTP 200 recovery and subsequent successful sign-in. The remaining playback, visual and public predecessor gates stay in effect.
 
 Fresh full visual runs matched all 30 updated references on each mount. Each run retained 231 existing mismatches outside authentication and six additional paused-player mismatches in both Stock Dark and rc.3. The paused-player differences are confined to the synthetic video picture. Its time stamp, captions, and controls were retained. All player references remain under their existing gates.
+
+## Home, library, and search review
+
+[Development push `b812848`, attempt 1](https://github.com/aldodelgado/moviefone-theme/actions/runs/51675010233/attempts/1) supplies 63 individually reviewed replacements. The 564-entry manifest retains the other 501 PNGs. The root artifact was `17805621432` and the subpath artifact was `17805542302`. Both raw ZIPs matched their published SHA-256 before the matrices and PNGs were read.
+
+Both jobs used Ubuntu 24.04 x86-64 runner image 20261129.29.1 with the font versions listed above, Playwright 1.62.1, and Jellyfin Server and Web 12.4.0. Each reference uses the original root PNG and was reviewed against the current same-engine Stock Dark image, the prior reference, and the candidate at both mounts. Sixty candidate pairs matched byte for byte. Three pairs differed within tolerance, with the largest difference at 0.00448% in the Chromium desktop filter dialog.
+
+- The 24 Home images show the missing-art surface across eight layouts on Chromium 151.0.7922.34, Firefox 153.0, and WebKit 26.5. Native fallback icons, shelf labels, and controls remain visible.
+- The 24 Movies images show primary Play All, secondary Shuffle, the missing-art surface, and two-line titles where the narrow mobile rule applies. The longer title area accounts for the intentional vertical shift of later poster rows.
+- The 15 desktop images cover filter, grid, list, empty-library and no-results Search states in all three engines. The active filter and checked option stay legible. Empty-library and no-results treatments retain the native text. The 11 filtered and 12 unfiltered results agree with Stock Dark.
+
+Twenty-six reviewed images also correct a stale Night Shift resume stripe in the old reference. The current stripe matches the documented 18-second fixture position in Stock Dark and rc.3 at both mounts. The review covered eight Home, twelve Movies, and six desktop filter, grid, or list images with that correction.
+
+Fresh full visual runs matched all 63 updated rc.3 references on each mount. The subpath WebKit TV Stock Dark Home frame retained blurred artwork placeholders and remains flagged against its existing reference. Neither run changed the paused-player references or the browser, visual, and release gates.
