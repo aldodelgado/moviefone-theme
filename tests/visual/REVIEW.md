@@ -92,3 +92,15 @@ Both jobs used Ubuntu 24.04 x86-64 runner image 20261129.29.1 with the font vers
 Twenty-six reviewed images also correct a stale Night Shift resume stripe in the old reference. The current stripe matches the documented 18-second fixture position in Stock Dark and rc.3 at both mounts. The review covered eight Home, twelve Movies, and six desktop filter, grid, or list images with that correction.
 
 Fresh full visual runs matched all 63 updated rc.3 references on each mount. The subpath WebKit TV Stock Dark Home frame retained blurred artwork placeholders and remains flagged against its existing reference. Neither run changed the paused-player references or the browser, visual, and release gates.
+
+## Detail page review
+
+[Development push `22ee34f`, attempt 1](https://github.com/aldodelgado/moviefone-theme/actions/runs/51691179553/attempts/1) supplies 168 individually reviewed replacements. The root artifact was `17811179119` and the subpath artifact was `17811722674`. The exact run and attempt's raw ZIPs matched their published SHA-256 before the PNGs and matrices were opened. Both jobs used Ubuntu 24.04 x86-64 runner image 20261129.29.1, the system font versions above, Playwright 1.62.1, and Jellyfin Server and Web 12.4.0.
+
+Each original root PNG was reviewed against the current same-engine Stock Dark image, the prior rc.3 reference, and the candidate at both mounts. The 54 Chromium, 56 Firefox, and 58 WebKit reference pairs all scored 0% at the repository comparator. Of these, 167 were byte-identical. The Chromium tablet collection pair differed in four pixels by one color level. The other 396 references retain their prior hashes.
+
+- The 120 primary movie, series, season, episode, and collection views retain the native metadata and actions. Play and Resume have visible labels. The reviewed collection progress stripes agree with the 18-second resume position shown in Stock Dark.
+- The 12 long-title views keep the entire title, metadata, and Play visible. In the 720 × 450 layout, the larger ribbon places the details below the action row without overlapping the track controls.
+- The 36 scrolled companions show the expected move of the tracks, overview, or shelves after native scrolling. The initial collection view keeps the entire title visible before the scrolled reflow view moves it partly behind the fixed header. For six movie and episode reflow companions, Stock Dark shows the corresponding content in its primary view.
+
+Fresh full visual verification matched all 168 new rc.3 references and all 162 distinct Stock Dark controls on each mount. Each matrix produced all 564 expected references and 87 supplemental rc.2 images, with 42 of 48 main browser cases passing. There were no visual audit failures or new threshold failures. Each mount reproduced the six paused-player overlays from the previous local run with identical bytes. Chromium and Firefox HLS audio switching, WebKit Resume, and the public predecessor remain release gates.
