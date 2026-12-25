@@ -18,8 +18,6 @@ html.layout-mobile #loginPage > .margin-auto-y {
   #itemDetailPage .trackSelectionFieldContainer { min-inline-size: 0; }
   #itemDetailPage .detailTrackSelect { max-inline-size: 100%; }
   #itemDetailPage .itemMiscInfo .mediaInfoText { padding-inline: .18em; }
-  #homeTab .verticalSection .sectionTitle { letter-spacing: normal; }
-  #homeTab .verticalSection .sectionTitle::before { inline-size: .75em; }
 }
 @media (max-width: 36rem) {
   /* Reserve both title lines so the year stays aligned across a row. */

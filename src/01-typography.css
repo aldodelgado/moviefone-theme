@@ -12,3 +12,21 @@ html .cardText-secondary,
 html .fieldDescription { color: var(--mf-text-muted); }
 html .mediaInfoText,
 html .cardText-secondary { font-variant-numeric: tabular-nums; }
+
+/* Use a shared fallback for browsing labels. Leave icon fonts and other views alone. */
+#homeTab .verticalSection :is(.sectionTitle, .sectionTitleText),
+html:has(#moviesPage:not(.hide)) :is(header .MuiTypography-h2, .skinHeader .pageTitle:not(.pageTitleWithDefaultLogo)) {
+  font-family: var(--mf-browse-font);
+  font-weight: 700;
+  letter-spacing: normal;
+}
+:is(#homeTab, #moviesPage) .card :is(.cardText-first, .cardText-secondary) {
+  font-family: var(--mf-browse-font);
+}
+:is(#homeTab, #moviesPage) .card .cardText-first {
+  font-weight: 700;
+  letter-spacing: normal;
+}
+html:not(.layout-tv) #homeTab .verticalSection .sectionTitle {
+  font-size: clamp(1.25rem, 1.1rem + .55vw, 1.5rem);
+}

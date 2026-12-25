@@ -20,6 +20,7 @@ html:root {
   --mf-border: rgb(181 177 200 / 34%);
   --mf-font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mf-heading: "Avenir Next Condensed", "Arial Narrow", var(--mf-font);
+  --mf-browse-font: "Liberation Sans", Arial, var(--mf-font);
   --mf-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --mf-stripe: linear-gradient(100deg, var(--mf-secondary) 53%, var(--mf-gold) 53% 73%, var(--mf-primary) 73%);
   --mf-aisle-mark: linear-gradient(90deg, var(--mf-secondary) 25%, transparent 25% 37.5%, var(--mf-gold) 37.5% 62.5%, transparent 62.5% 75%, var(--mf-primary) 75%);

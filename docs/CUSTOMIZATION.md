@@ -33,6 +33,8 @@ For an optional licensed heading font place your own WOFF2 and its license in th
 html:root { --mf-heading: "Local Display", var(--mf-font); }
 ```
 
+Use `--mf-browse-font` to customize the Home shelf headings, the Movies page title, and card labels on both pages. The default stack starts with Liberation Sans and Arial.
+
 ## Public interface proposed for 1.0
 
 The archive contains moviefone.css at root, assets/brand/{icon,wordmark,flat}.svg, assets/backgrounds/storefront.jpg and assets/libraries/{collections,movies,tv-shows,live-tv}.{png,svg}. Source checkout builds dist/moviefone.css. The public output names are moviefone.css, moviefone-theme-X.Y.Z.zip and SHA256SUMS. Copyable CSS embeds the decorative SVGs. Built-in uploads configure backgrounds separately.
@@ -43,7 +45,7 @@ All names in the table use the --mf- prefix. The version string is read-only. Us
 | --- | --- |
 | background, surface, panel, text, text-muted, ink | CSS colors |
 | primary, secondary, accent, gold | CSS colors for action, focus, decoration and rating |
-| font, heading, mono | Complete family stacks |
+| font, heading, browse-font, mono | Complete family stacks |
 | radius-small, radius-medium, radius-large, space | Nonnegative lengths |
 | motion | Time, overridden under reduced motion and TV |
 | border, focus, glow | Border color, outline shorthand and box shadow |

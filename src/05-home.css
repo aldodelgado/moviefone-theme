@@ -11,13 +11,13 @@
   background-image: var(--mf-aisle-mark);
   pointer-events: none;
 }
+#homeTab .verticalSection .sectionTitle::before {
+  inline-size: .65em;
+  opacity: .65;
+}
 #homeTab .card[data-collectiontype] .cardImageContainer {
   border-radius: var(--mf-radius-medium);
-  box-shadow: inset 0 0 0 1px var(--mf-border), 0 .25rem .65rem #0006;
-}
-#homeTab .card[data-collectiontype] .cardText-first {
-  color: var(--mf-text);
-  letter-spacing: .025em;
+  box-shadow: inset 0 0 0 1px var(--mf-border);
 }
 #homeTab .card[data-collectiontype]:focus-within .cardImageContainer {
   box-shadow: inset 0 0 0 3px var(--mf-secondary);
@@ -28,7 +28,6 @@
 #homeTab .card .itemProgressBarForeground,
 #homeTab .itemLinearProgress .MuiLinearProgress-bar {
   background-color: var(--mf-secondary);
-  background-image: repeating-linear-gradient(115deg, transparent 0 .65rem, #10102540 .65rem .8rem);
 }
 html:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader):not(.semiTransparent),
 html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
@@ -42,8 +41,13 @@ html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left
   box-shadow: inset 0 0 0 1px var(--mf-border);
   border-radius: var(--mf-radius-medium);
 }
-#homeTab .scrollSlider > a.raised.emby-button:is(:hover, :focus-visible) {
+#homeTab .scrollSlider > a.raised.emby-button:focus-visible {
   color: var(--mf-secondary);
   background-color: var(--mf-panel);
   box-shadow: inset 0 0 0 1px var(--mf-secondary);
+}
+@media (hover: hover) and (pointer: fine) {
+  #homeTab .scrollSlider > a.raised.emby-button:hover {
+    background-color: var(--mf-panel);
+  }
 }
