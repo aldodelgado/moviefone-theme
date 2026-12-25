@@ -48,6 +48,7 @@ html:root {
   --mf-border: rgb(181 177 200 / 34%);
   --mf-font: system-ui, -apple-system, "Segoe UI", sans-serif;
   --mf-heading: "Avenir Next Condensed", "Arial Narrow", var(--mf-font);
+  --mf-browse-font: "Liberation Sans", Arial, var(--mf-font);
   --mf-mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --mf-stripe: linear-gradient(100deg, var(--mf-secondary) 53%, var(--mf-gold) 53% 73%, var(--mf-primary) 73%);
   --mf-aisle-mark: linear-gradient(90deg, var(--mf-secondary) 25%, transparent 25% 37.5%, var(--mf-gold) 37.5% 62.5%, transparent 62.5% 75%, var(--mf-primary) 75%);
@@ -103,6 +104,24 @@ html .cardText-secondary,
 html .fieldDescription { color: var(--mf-text-muted); }
 html .mediaInfoText,
 html .cardText-secondary { font-variant-numeric: tabular-nums; }
+
+/* Use a shared fallback for browsing labels. Leave icon fonts and other views alone. */
+#homeTab .verticalSection :is(.sectionTitle, .sectionTitleText),
+html:has(#moviesPage:not(.hide)) :is(header .MuiTypography-h2, .skinHeader .pageTitle:not(.pageTitleWithDefaultLogo)) {
+  font-family: var(--mf-browse-font);
+  font-weight: 700;
+  letter-spacing: normal;
+}
+:is(#homeTab, #moviesPage) .card :is(.cardText-first, .cardText-secondary) {
+  font-family: var(--mf-browse-font);
+}
+:is(#homeTab, #moviesPage) .card .cardText-first {
+  font-weight: 700;
+  letter-spacing: normal;
+}
+html:not(.layout-tv) #homeTab .verticalSection .sectionTitle {
+  font-size: clamp(1.25rem, 1.1rem + .55vw, 1.5rem);
+}
 
 /* 02-base.css */
 /* Avoid html/body background paints. The player can render below the shell. */
@@ -348,13 +367,13 @@ body:has(#forgotPasswordPage:not(.hide), .forgotPasswordPinPage:not(.hide))
   background-image: var(--mf-aisle-mark);
   pointer-events: none;
 }
+#homeTab .verticalSection .sectionTitle::before {
+  inline-size: .65em;
+  opacity: .65;
+}
 #homeTab .card[data-collectiontype] .cardImageContainer {
   border-radius: var(--mf-radius-medium);
-  box-shadow: inset 0 0 0 1px var(--mf-border), 0 .25rem .65rem #0006;
-}
-#homeTab .card[data-collectiontype] .cardText-first {
-  color: var(--mf-text);
-  letter-spacing: .025em;
+  box-shadow: inset 0 0 0 1px var(--mf-border);
 }
 #homeTab .card[data-collectiontype]:focus-within .cardImageContainer {
   box-shadow: inset 0 0 0 3px var(--mf-secondary);
@@ -365,7 +384,6 @@ body:has(#forgotPasswordPage:not(.hide), .forgotPasswordPinPage:not(.hide))
 #homeTab .card .itemProgressBarForeground,
 #homeTab .itemLinearProgress .MuiLinearProgress-bar {
   background-color: var(--mf-secondary);
-  background-image: repeating-linear-gradient(115deg, transparent 0 .65rem, #10102540 .65rem .8rem);
 }
 html:has(#indexPage:not(.hide)) .skinHeader:not(.osdHeader):not(.semiTransparent),
 html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left):not(.osdHeader) {
@@ -379,10 +397,15 @@ html:has(#indexPage:not(.hide)) .MuiAppBar-root:has(.MuiToolbar-root.padded-left
   box-shadow: inset 0 0 0 1px var(--mf-border);
   border-radius: var(--mf-radius-medium);
 }
-#homeTab .scrollSlider > a.raised.emby-button:is(:hover, :focus-visible) {
+#homeTab .scrollSlider > a.raised.emby-button:focus-visible {
   color: var(--mf-secondary);
   background-color: var(--mf-panel);
   box-shadow: inset 0 0 0 1px var(--mf-secondary);
+}
+@media (hover: hover) and (pointer: fine) {
+  #homeTab .scrollSlider > a.raised.emby-button:hover {
+    background-color: var(--mf-panel);
+  }
 }
 
 /* 06-libraries.css */
@@ -532,6 +555,10 @@ html .card .cardScalable .cardImageContainer {
   box-shadow: inset 0 0 0 1px rgb(245 243 255 / 15%);
   transition: box-shadow var(--mf-motion) ease;
 }
+:is(#homeTab, #moviesPage) .card {
+  --mf-sleeve-mark: none;
+  --mf-card-hover-border: var(--mf-border);
+}
 /* Both card builders mark their native missing-art surface. */
 :is(#homeTab, #moviesPage) .cardScalable > .cardContent.defaultCardBackground {
   background-color: var(--mf-surface);
@@ -554,9 +581,9 @@ html :is(.portraitCard, .overflowPortraitCard) .cardScalable::after {
   border-start-start-radius: .2rem;
   border-end-start-radius: .2rem;
   background:
-    linear-gradient(165deg, transparent 12%, var(--mf-secondary) 12% 32%,
+    var(--mf-sleeve-mark, linear-gradient(165deg, transparent 12%, var(--mf-secondary) 12% 32%,
       transparent 32% 40%, var(--mf-gold) 40% 60%, transparent 60% 68%,
-      var(--mf-primary) 68% 88%, transparent 88%) center 84% / 100% 1.25rem no-repeat,
+      var(--mf-primary) 68% 88%, transparent 88%) center 84% / 100% 1.25rem no-repeat),
     linear-gradient(90deg, #090912e6, #292439dd 64%, #f5f3ff47 75%, #09091285);
 }
 /* Keep the layers inside the native card gutter. */
@@ -580,7 +607,7 @@ html .card[aria-selected="true"] .cardScalable {
 }
 @media (hover: hover) and (pointer: fine) {
   html .card:hover .cardScalable .cardImageContainer {
-    box-shadow: inset 0 0 0 2px var(--mf-secondary);
+    box-shadow: inset 0 0 0 2px var(--mf-card-hover-border, var(--mf-secondary));
   }
 }
 html .card .cardText-first {
@@ -597,6 +624,11 @@ html .card .countIndicator {
   box-shadow: 0 1px .32rem #0009;
 }
 html .card .unplayedItemCount { background-color: var(--mf-gold); }
+:is(#homeTab, #moviesPage) .card .playedIndicator {
+  background-color: var(--mf-text-muted);
+  color: var(--mf-ink);
+  box-shadow: 0 0 0 1px var(--mf-border);
+}
 html .card .cardOverlayButton:focus-visible {
   background-color: var(--mf-surface);
   color: var(--mf-secondary);
@@ -891,8 +923,6 @@ html.layout-mobile #loginPage > .margin-auto-y {
   #itemDetailPage .trackSelectionFieldContainer { min-inline-size: 0; }
   #itemDetailPage .detailTrackSelect { max-inline-size: 100%; }
   #itemDetailPage .itemMiscInfo .mediaInfoText { padding-inline: .18em; }
-  #homeTab .verticalSection .sectionTitle { letter-spacing: normal; }
-  #homeTab .verticalSection .sectionTitle::before { inline-size: .75em; }
 }
 @media (max-width: 36rem) {
   /* Reserve both title lines so the year stays aligned across a row. */
